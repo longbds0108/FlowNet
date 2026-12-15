@@ -1,0 +1,21 @@
+# Dependencies & builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Starter archive (already extracted into this repo)
+FlowNet_2.0_Starter.zip
