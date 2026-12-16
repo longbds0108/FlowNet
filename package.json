@@ -21,6 +21,7 @@
     "verify": "node packages/verifier/src/cli.ts",
     "lint": "npm run lint -w apps/web",
     "typecheck": "npm run typecheck -w apps/web",
+    "typecheck:tools": "tsc -p tsconfig.tools.json",
     "e2e": "npm run e2e -w apps/web",
     "e2e:live": "npm run e2e:live -w apps/web",
     "verify:offline": "bash scripts/verify-offline.sh",

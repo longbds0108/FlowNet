@@ -20,7 +20,7 @@ import { arg, ROOT } from './lib/env.ts'
 
 const SIZES = [10, 25, 50, 100]
 const SEEDS = Number(arg('seeds', '20'))
-const OUT_DIR = arg('out', path.join(ROOT, 'docs'))
+const OUT_DIR = arg('out', path.join(ROOT, 'docs')) ?? path.join(ROOT, 'docs')
 
 const pct = (xs: number[], p: number) => {
   if (xs.length === 0) return null
