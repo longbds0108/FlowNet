@@ -101,6 +101,7 @@ export default function Planner() {
   const [csvRows, setCsvRows] = useState<PlannerInvoice[] | null>(null)
   const [csvErrors, setCsvErrors] = useState(0)
   const [csvName, setCsvName] = useState('')
+  const [search, setSearch] = useState<'greedy' | 'milp'>('greedy')
 
   const liquidity = parseLiquidity(liquidityText)
 
@@ -127,7 +128,7 @@ export default function Planner() {
     [wallets, overrides, liquidity],
   )
   const ready = liquidity !== null && !badOverride
-  const result: PlannerResult | null = useMemo(() => (ready ? planNetwork(invoices, funds) : null), [invoices, funds, ready])
+  const result: PlannerResult | null = useMemo(() => (ready ? planNetwork(invoices, funds, undefined, { search }) : null), [invoices, funds, ready, search])
   const pos = useMemo(() => positions(wallets), [wallets])
   const totalFace = invoices.reduce((s, i) => s + i.remaining, 0n)
   const before = Object.fromEntries(invoices.map((i) => [i.id, i.remaining]))
@@ -209,6 +210,20 @@ export default function Planner() {
         {source === 'live' && (
           <p className="muted">Open and partially settled invoices on this contract that no plan currently holds. Plans can be proposed from this list, one at a time.</p>
         )}
+
+        <div className="seg" role="radiogroup" aria-label="Plan search">
+          <button role="radio" aria-checked={search === 'greedy'} className={`seg__btn ${search === 'greedy' ? 'is-active' : ''}`} onClick={() => setSearch('greedy')}>
+            Greedy
+          </button>
+          <button role="radio" aria-checked={search === 'milp'} className={`seg__btn ${search === 'milp' ? 'is-active' : ''}`} onClick={() => setSearch('milp')}>
+            MILP-assisted
+          </button>
+        </div>
+        <p className="field-hint">
+          {search === 'greedy'
+            ? 'Greedy: every group of up to four wallets around each seed, each solved exactly.'
+            : 'MILP-assisted: a mixed-integer program (javascript-lp-solver) also proposes the wallet group for the best-connected seeds. Every plan is still solved exactly with bigint arithmetic. Estimate only: not a proof of the best plan.'}
+        </p>
 
         <div className="field-row">
           <label htmlFor="liquidity">Liquidity available to each wallet (FUSD)</label>
