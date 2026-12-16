@@ -1,5 +1,8 @@
 # FlowNet: multilateral invoice settlement on Stellar Testnet
 
+[![CI](https://github.com/longbds0108/FlowNet/actions/workflows/ci.yml/badge.svg)](https://github.com/longbds0108/FlowNet/actions/workflows/ci.yml)
+<!-- coverage:begin -->[![Coverage](https://img.shields.io/badge/coverage%20schema%2086.5%25%20%C2%B7%20verifier%2060.6%25%20%C2%B7%20mcp%2063.9%25-orange)](docs/coverage.json)<!-- coverage:end -->
+
 Three companies owe each other 10, 8 and 7 (25 in total). A can put in only 1.
 FlowNet proposes clearing 23 of the 25, pays C a net 1 from the vault and records
 that A still owes B 2. Each party approves exactly its own change before

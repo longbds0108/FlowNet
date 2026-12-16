@@ -17,7 +17,15 @@ flowchart LR
   IDX[workers/indexer] -- getEvents + cursor --> RPC
   IDX -. reconcile with get_vault and get_liability .-> C
   MCP[packages/mcp<br/>AI agent tools] -- reads, checks, unsigned XDR only --> RPC
+  RPC_CLIENT[packages/schema rpc.ts<br/>readRpc: fallbacks, retries with jitter<br/>submit: sends once, never resends] -.-> RPC
+  APP --> RPC_CLIENT
+  MCP --> RPC_CLIENT
+  PLAN[planner.ts + milp.ts<br/>greedy or MILP-assisted member choice] -- every candidate solved exactly --> SOLV[solver.ts<br/>bigint, exact]
+  APP --> PLAN
+  MCP -- plan_network, explain_plan, watch_plan --> PLAN
 ```
+
+Agent flow: an MCP client (Claude Desktop, Cursor) proposes a plan with `plan_network` and gives the person a review link (`/plan/<hash>?review=1`). Each wallet then reviews and signs in the web app. The agent never holds a key and never submits.
 
 ## Contract ([contracts/flownet](../contracts/flownet/src))
 
@@ -71,7 +79,9 @@ produces the same bytes.
 
 ## Planner and MCP
 
-- **Planner:** [planner.ts](../packages/schema/src/planner.ts) cuts a large network into plans that fit the contract limits (4 members, 6 lines, 3 receivers). It is greedy, and each candidate group is evaluated with the exact solver. The `/planner` page uses it. Its proposals are sent only for live invoices, and only when the connected wallet is a member and each line's version is current.
+- **Planner:** [planner.ts](../packages/schema/src/planner.ts) cuts a large network into plans that fit the contract limits (4 members, 6 lines, 3 receivers). Its default search is greedy: every group of up to four wallets around each seed, each solved exactly. The `search: 'milp'` option also asks a mixed-integer program ([milp.ts](../packages/schema/src/milp.ts), javascript-lp-solver) to propose the member set for the best-connected seeds. Every proposal is still solved exactly with bigint arithmetic, and the MILP is skipped when amounts are too large to scale. Results: [benchmark-planner.md](benchmark-planner.md). The `/planner` page uses both. Its proposals are sent only for live invoices, and only when the connected wallet is a member and each line's version is current.
+- **Whole-network bound:** [bound.ts](../packages/schema/src/bound.ts) runs the exact solver once with no contract limits. It is an upper bound for the planner, not a plan.
+- **RPC client:** [rpc.ts](../packages/schema/src/rpc.ts) reads from the primary RPC and falls back to the configured https endpoints, with retries and full jitter. A submission is sent once; if its result is unknown, the app looks the hash up and never resends.
 - **MCP:** [packages/mcp](../packages/mcp) exposes read, plan, verify and unsigned-build tools to AI agents. It refuses secret-shaped keys, has no signing or submit code, and returns unsigned XDR only. See [mcp.md](mcp.md).
 
 ## Web app ([apps/web/src/app](../apps/web/src/app))
