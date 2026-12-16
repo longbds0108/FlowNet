@@ -1494,3 +1494,126 @@ textarea.input {
   font-size: 16px;
   font-weight: 600;
 }
+
+/* ---------- Focus, phone header and touch targets ---------- */
+
+/* Same focus ring as the landing page, defined here too so the app does not depend on landing.css. */
+.app :focus-visible,
+.app-side :focus-visible {
+  outline: 3px solid var(--success);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.app-top__brand {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  color: var(--app-text);
+}
+
+.sync__dot {
+  display: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.sync__dot.is-ok {
+  background: var(--success);
+}
+
+.sync__dot.is-warn {
+  background: var(--warning);
+}
+
+.sync__dot.is-error {
+  background: var(--error);
+}
+
+@media (max-width: 960px) {
+  .app-top__brand {
+    display: inline-flex;
+    margin-right: auto;
+  }
+
+  .app-top__menu {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Ledger status becomes a coloured dot; the words stay in the DOM and in the tooltip. */
+  .sync__text,
+  .sync__gauge {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .sync__dot {
+    display: inline-block;
+  }
+
+  .sync {
+    min-height: 44px;
+    padding: 0 var(--space-2);
+  }
+
+  .app-top__menu,
+  .app-top .icon-btn,
+  .sync .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Touch targets: at least 44 × 44 px on phones. */
+  .app-nav__link,
+  .app-side__close,
+  .app-side__contract,
+  .tab,
+  .link-btn,
+  .app .btn,
+  .app .icon-btn,
+  .app .icon-btn--sm {
+    min-height: 44px;
+  }
+
+  .app .icon-btn--sm {
+    width: 44px;
+    height: 44px;
+  }
+
+  .app-nav__link {
+    padding-block: 12px;
+  }
+
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 10px;
+  }
+
+  .app-side__contract {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Plan rows on Overview wrap on phones instead of running into each other. */
+.row-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+@media (max-width: 639px) {
+  .row-link {
+    align-items: flex-start;
+  }
+}

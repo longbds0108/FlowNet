@@ -4,7 +4,7 @@
  * a shortened XDR → wallet signs that exact envelope → hash saved before
  * sending → success only after the network confirms.
  */
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Check, Copy, ExternalLink, Loader2, ShieldAlert, X } from 'lucide-react'
 import type { xdr } from '@stellar/stellar-sdk'
 import { prepare, prepareClassic, submit, SimulationFailed, waitFor, type Prepared, type Submitted } from '@flownet/schema'
@@ -122,12 +122,46 @@ export function TxProvider({ children }: { children: ReactNode }) {
   }
   const value = useMemo(() => run, [run])
 
+  // Focus moves into the dialog when it opens and returns to the control that opened it.
+  const dialog = useRef<HTMLDivElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
+  const isOpen = req !== null
+  useEffect(() => {
+    if (!isOpen) return
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const first = dialog.current?.querySelector<HTMLElement>(FOCUSABLE)
+    ;(first ?? dialog.current)?.focus()
+    const back = opener.current
+    return () => back?.focus?.()
+  }, [isOpen])
+
+  /** Escape closes (unless a signature is pending); Tab and Shift+Tab stay inside the dialog. */
+  const onDialogKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape' && phase.k !== 'signing') {
+      e.stopPropagation()
+      close()
+      return
+    }
+    if (e.key !== 'Tab' || !dialog.current) return
+    const items = [...dialog.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !el.hasAttribute('disabled'))
+    if (items.length === 0) return
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
+
   return (
     <TxCtx.Provider value={value}>
       {children}
       {req && (
         <div className="tx-backdrop" role="presentation" onClick={(e) => e.target === e.currentTarget && phase.k !== 'signing' && close()}>
-          <div className="tx-dialog" role="dialog" aria-modal="true" aria-labelledby="tx-title">
+          <div ref={dialog} className="tx-dialog" role="dialog" aria-modal="true" aria-labelledby="tx-title" tabIndex={-1} onKeyDown={onDialogKey}>
             <header className="tx-dialog__head">
               <h2 id="tx-title">{req.title}</h2>
               <button className="icon-btn" onClick={close} aria-label="Close" disabled={phase.k === 'signing'}>
@@ -253,6 +287,8 @@ export function TxProvider({ children }: { children: ReactNode }) {
     </TxCtx.Provider>
   )
 }
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 export function useTx(): { run: (r: TxRequest) => void } {
   const run = useContext(TxCtx)

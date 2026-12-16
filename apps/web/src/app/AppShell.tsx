@@ -104,10 +104,12 @@ function SyncStatus() {
         : c.data
           ? `Ledger ${c.data.latestLedger} · synced ${at}`
           : 'Syncing…'
+  const tone = c.health === 'unreachable' ? 'is-error' : c.health === 'reconnecting' ? 'is-warn' : c.data ? 'is-ok' : 'is-wait'
   return (
-    <div className={`sync ${c.error ? 'sync--error' : ''}`} role="status">
-      <Gauge size={14} aria-hidden="true" />
-      <span>{text}</span>
+    <div className={`sync ${c.error ? 'sync--error' : ''}`} role="status" title={text}>
+      <Gauge size={14} aria-hidden="true" className="sync__gauge" />
+      <span className={`sync__dot ${tone}`} aria-hidden="true" />
+      <span className="sync__text">{text}</span>
       <button className="icon-btn icon-btn--sm" onClick={c.refresh} aria-label="Refresh from chain" disabled={c.loading}>
         <RefreshCw size={13} className={c.loading ? 'spin' : ''} />
       </button>
@@ -156,9 +158,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="app-main-wrap">
         <header className="app-top">
-          <button className="icon-btn app-top__menu" onClick={() => setOpen(true)} aria-label="Open menu">
+          <button className="icon-btn app-top__menu" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
             <Menu size={18} />
           </button>
+          <Link to="/" className="app-top__brand" aria-label="FlowNet home">
+            <FlowNetLogo />
+          </Link>
           <SyncStatus />
         </header>
         <main id="app-main" className="app-main" tabIndex={-1}>
