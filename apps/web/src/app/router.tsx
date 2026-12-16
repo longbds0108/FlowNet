@@ -1,5 +1,6 @@
 /** Minimal history router: no dependency, works with Vite's SPA fallback. */
 import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from 'react'
+import { stripBase, withBase } from '../lib/base'
 
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
@@ -12,14 +13,16 @@ function subscribe(cb: () => void) {
 }
 
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
-  if (opts.replace) window.history.replaceState(null, '', to)
-  else window.history.pushState(null, '', to)
+  const url = withBase(to)
+  if (opts.replace) window.history.replaceState(null, '', url)
+  else window.history.pushState(null, '', url)
   emit()
   if (!to.includes('#')) window.scrollTo(0, 0)
 }
 
+/** The app path without the deployment base, e.g. "/overview". */
 export function usePath(): string {
-  return useSyncExternalStore(subscribe, () => window.location.pathname, () => '/')
+  return useSyncExternalStore(subscribe, () => stripBase(window.location.pathname), () => '/')
 }
 
 export function useSearch(): URLSearchParams {
@@ -36,7 +39,7 @@ export function Link({ to, onClick, ...rest }: LinkProps) {
     e.preventDefault()
     navigate(to)
   }
-  return <a href={to} onClick={handle} {...rest} />
+  return <a href={withBase(to)} onClick={handle} {...rest} />
 }
 
 /** Match "/settlements/:hash" style patterns. */

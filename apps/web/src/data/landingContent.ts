@@ -5,6 +5,7 @@
  */
 
 import testnet from '../../../../config/testnet.json'
+import { withBase } from '../lib/base'
 
 const githubUrl = import.meta.env.VITE_GITHUB_URL?.trim() || 'https://github.com/longbds0108/FlowNet'
 const cid = testnet.flownet_contract_id
@@ -22,20 +23,20 @@ export const deployment = {
 
 export const links = {
   /** The Testnet app lives on the same site under /overview. */
-  app: '/overview',
+  app: withBase('/overview'),
   appIsLive: true,
-  verify: '/verify',
+  verify: withBase('/verify'),
   github: githubUrl || null,
   simulator: '#simulator',
   howItWorks: '#how-it-works',
   benchmark: '#benchmark',
-  benchmarkCsv: '/data/comparison.csv',
-  sampleDataset: '/data/demo.json',
+  benchmarkCsv: withBase('/data/comparison.csv'),
+  sampleDataset: withBase('/data/demo.json'),
   stellar: 'https://stellar.org',
   stellarDocs: 'https://developers.stellar.org/docs',
   stellarNetworks: 'https://developers.stellar.org/docs/networks',
   testnetExplorer: 'https://stellar.expert/explorer/testnet',
-  evidence: '/evidence' as string | null,
+  evidence: withBase('/evidence') as string | null,
 } as const
 
 export const navLinks = [
