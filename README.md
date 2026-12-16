@@ -149,7 +149,7 @@ left by an interrupted run, and a withdraw of 3 FUSD. Both are described in
 
 <!-- status:begin -->
 Generated from docs/status.json by scripts/render-status.ts. Edit that file, not this table.
-Updated 2026-12-16: 8 done · 8 partly done · 6 not run · 2 TODO (human). Live version: [/judge](https://flownet-alpha.vercel.app/judge).
+Updated 2026-12-16: 9 done · 10 partly done · 5 not run · 2 TODO (human). Live version: [/judge](https://flownet-alpha.vercel.app/judge).
 
 | Area | ID | State | Item | Evidence |
 |---|---|---|---|---|
@@ -169,10 +169,12 @@ Updated 2026-12-16: 8 done · 8 partly done · 6 not run · 2 TODO (human). Live
 | Working product | W12 | TODO (human) | Live round trip with 2 or 3 wallets, then the UI bundle committed to evidence/ui/ | HUMAN_TASKS.md |
 | Innovation | I1 | Partly done | Group planner is greedy; it has no proof against the best split of a whole network | packages/schema/src/planner.test.ts (invariants only) |
 | Innovation | I2 | Partly done | MCP server: tested in process and over stdio; no session with a real AI client | packages/mcp/src/*.test.ts; docs/mcp.md |
-| Innovation | I3 | NOT_RUN | Network-wide optimal planner and a benchmark on 10 to 100 wallets | none yet |
+| Innovation | I3 | Partly done | Whole-network exact bound (no contract limits) and a seeded benchmark on 10 to 100 wallets; the planner is not proven optimal | docs/benchmark-planner.md; packages/schema/src/bound.test.ts |
 | Market fit | M1 | TODO (human) | User interviews: 0 conducted | docs/interviews.md |
 | Market fit | M2 | Partly done | CSV import: the app's own layout only; accounting presets not built | packages/schema/src/csv.ts |
 | Market fit | M3 | Partly done | Market notes use only sources that were opened and checked | docs/market.md |
+| Market fit | M4 | Partly done | Business model draft; every number is a cited source or marked ASSUMPTION; no pricing tested | docs/business-model.md |
+| Market fit | M5 | Done | Interview summary template and the 15-question script; no interview data recorded | docs/interview-summary-template.md; docs/interviews.md |
 | Code quality | Q1 | Done | Lint, typecheck, unit tests, build, offline verify and the test-asset label check pass locally | npm run lint, typecheck, test, build, verify:offline, check:branding |
 | Code quality | Q2 | Done | The test asset is labelled FUSD everywhere the app shows an amount | npm run check:branding scans apps/web/dist |
 | Code quality | Q3 | NOT_RUN | CI has not run on GitHub yet | .github/workflows/ci.yml |

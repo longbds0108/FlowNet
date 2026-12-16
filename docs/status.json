@@ -108,9 +108,9 @@
         },
         {
           "id": "I3",
-          "state": "NOT_RUN",
-          "item": "Network-wide optimal planner and a benchmark on 10 to 100 wallets",
-          "evidence": "none yet"
+          "state": "PARTIAL",
+          "item": "Whole-network exact bound (no contract limits) and a seeded benchmark on 10 to 100 wallets; the planner is not proven optimal",
+          "evidence": "docs/benchmark-planner.md; packages/schema/src/bound.test.ts"
         }
       ]
     },
@@ -134,6 +134,18 @@
           "state": "PARTIAL",
           "item": "Market notes use only sources that were opened and checked",
           "evidence": "docs/market.md"
+        },
+        {
+          "id": "M4",
+          "state": "PARTIAL",
+          "item": "Business model draft; every number is a cited source or marked ASSUMPTION; no pricing tested",
+          "evidence": "docs/business-model.md"
+        },
+        {
+          "id": "M5",
+          "state": "DONE",
+          "item": "Interview summary template and the 15-question script; no interview data recorded",
+          "evidence": "docs/interview-summary-template.md; docs/interviews.md"
         }
       ]
     },
