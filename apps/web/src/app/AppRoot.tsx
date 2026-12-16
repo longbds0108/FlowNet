@@ -40,7 +40,7 @@ const ROUTES: [string, ComponentType, string][] = [
 
 function Page() {
   const path = usePath().replace(/\/+$/, '') || '/'
-  const detail = match('/settlements/:hash', path)
+  const detail = match('/settlements/:hash', path) ?? match('/plan/:hash', path)
   const route = ROUTES.find(([p]) => p === path)
   const title = detail ? 'Settlement plan' : route?.[2] ?? 'Not found'
 

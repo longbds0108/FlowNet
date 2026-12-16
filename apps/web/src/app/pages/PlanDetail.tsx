@@ -38,6 +38,27 @@ function Statement({ plan, invoices, me, past = false }: { plan: PlanView; invoi
   return <p className="statement">{parts.join(' ')}</p>
 }
 
+/** Copies /plan/<hash>: the other parties open it and approve from their own wallet. */
+function ShareLink({ hash }: { hash: string }) {
+  const [copied, setCopied] = useState(false)
+  const url = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}/plan/${hash}`
+  return (
+    <button
+      className="btn btn--ghost"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(url)
+          setCopied(true)
+        } catch {
+          window.prompt('Copy this link', url)
+        }
+      }}
+    >
+      {copied ? 'Link copied' : 'Share link'}
+    </button>
+  )
+}
+
 export default function PlanDetail({ hash }: { hash: string }) {
   const w = useWallet()
   const chain = useChain()
@@ -130,7 +151,12 @@ export default function PlanDetail({ hash }: { hash: string }) {
       <PageHead
         title="Settlement plan"
         lead={<>Proposed by {who(plan.proposer, me)}{proposeEvent ? <> · <a href={explorerTx(proposeEvent.txHash)} target="_blank" rel="noreferrer">propose tx <ExternalLink size={12} /></a></> : null}</>}
-        actions={<button className="btn btn--ghost" onClick={() => download(`plan-${hash.slice(0, 12)}.json`, toJson({ hash, plan, receipt }))}>Export</button>}
+        actions={
+          <>
+            <ShareLink hash={hash} />
+            <button className="btn btn--ghost" onClick={() => download(`plan-${hash.slice(0, 12)}.json`, toJson({ hash, plan, receipt }))}>Export</button>
+          </>
+        }
       />
       {!hashOk && <Notice tone="error">Hash mismatch: this browser computes {recomputed}. Approval is disabled.</Notice>}
       {stale && open && <Notice tone="warn">An invoice in this plan changed after it was proposed. It cannot become Ready; cancel it (or wait for expiry) and recompute.</Notice>}

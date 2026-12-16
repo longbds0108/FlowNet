@@ -103,6 +103,12 @@ export default function VaultPage() {
               <Stat label="XLM for fees">{acct?.xlm ? <span className="mono">{Number(acct.xlm).toLocaleString(undefined, { maximumFractionDigits: 2 })} XLM</span> : acct && !acct.exists ? 'Account not funded' : '—'}</Stat>
             </dl>
             {acct && !acct.exists && <Notice tone="warn">This account does not exist on Testnet yet. Fund it with Friendbot before any transaction.</Notice>}
+            {acct?.trustline?.authorized && Number(acct.trustline.balance) === 0 && (
+              <Notice tone="info">
+                <strong>Get test {code}.</strong> {code} is issued by the project's test issuer, and this site never holds that key. Ask the project maintainer
+                to send {code} to your address, or follow the funding step in docs/deploy.md. Your address: <span className="mono">{w.address}</span>
+              </Notice>
+            )}
             {acct?.exists && !acct.trustline && (
               <div className="notice notice--warn trustline-cta" role="status">
                 <p>
