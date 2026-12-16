@@ -183,15 +183,15 @@ export default function NetworkPage() {
       <Card title="Same data as a table">
         {plan && plan.status === 'Settled' && <Notice tone="info">For a settled plan, "before" is rebuilt from the current amount plus what the plan applied. Invoices changed again since then are left out.</Notice>}
         <div className="table-wrap">
-          <table className="table">
+          <table className="table table--cards">
             <thead><tr><th>Debtor</th><th>Creditor</th><th className="num">Amount owed</th><th className="num">Invoices</th></tr></thead>
             <tbody>
               {edges.map((e) => (
                 <tr key={e.key}>
-                  <td>{label(e.debtor, me)}</td>
-                  <td>{label(e.creditor, me)}</td>
-                  <td className="num"><Amount units={e.amount} /></td>
-                  <td className="num">{e.invoices.length}</td>
+                  <td data-label="Debtor">{label(e.debtor, me)}</td>
+                  <td data-label="Creditor">{label(e.creditor, me)}</td>
+                  <td data-label="Amount owed" className="num"><Amount units={e.amount} /></td>
+                  <td data-label="Invoices" className="num">{e.invoices.length}</td>
                 </tr>
               ))}
               {edges.length === 0 && <tr><td colSpan={4} className="muted">Nothing owed.</td></tr>}

@@ -10,14 +10,15 @@ test('a transient RPC failure is retried and the page still shows live data', as
   await expect(page.getByRole('status')).not.toContainText('Reconnecting')
 })
 
-test('while RPC is down the page says so and shows dashes, never zeros', async ({ page }) => {
+test('while RPC is down the page says so, offers Retry, and shows no zeros', async ({ page }) => {
   await mockTestnet(page, { failAll: true })
   await page.goto('/overview')
   await expect(page.getByRole('status')).toContainText('Reconnecting…', { timeout: 20_000 })
   await expect(page.getByRole('status')).toContainText('Testnet RPC unreachable', { timeout: 40_000 })
-  // Without a successful read, "Whole contract" shows dashes, not zeros.
-  const whole = page.locator('dl.stats').first()
-  await expect(whole).toContainText('Open invoices')
-  await expect(whole).not.toContainText('0')
-  await expect(whole).toContainText('—')
+  // Without a successful read the page shows the error with Retry, not stats or zeros.
+  const alert = page.getByRole('alert').filter({ hasText: 'Testnet RPC did not answer' })
+  await expect(alert).toBeVisible()
+  await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible()
+  await expect(page.locator('dl.stats')).toHaveCount(0)
+  await expect(page.getByText('Open invoices')).toHaveCount(0)
 })

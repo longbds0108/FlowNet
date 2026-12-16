@@ -21,6 +21,9 @@
   --text-secondary: #52676f;
   --text-muted: #586b72;
 
+  /* Scroll hint on wide tables (edge shadow) */
+  --scroll-edge: rgba(16, 42, 53, 0.14);
+
   /* Lines */
   --border: #dfe8e5;
   --border-hover: #a5cfc3;

@@ -23,7 +23,8 @@ import { DEPLOYMENT } from '../config'
 import { download, nowSec, referenceOf, useInvoices } from '../data'
 import { setLabel, useWallet } from '../state'
 import { useTx } from '../tx'
-import { Amount, Card, Empty, Full, Notice, PageHead, Short, StatusBadge, time } from '../ui'
+import { ViewDemoA } from '../WalletActions'
+import { Amount, Card, DateTime, Empty, Full, Notice, PageHead, Short, StatusBadge, time } from '../ui'
 
 type Tab = 'payables' | 'receivables' | 'pending' | 'disputed' | 'all'
 
@@ -135,10 +136,10 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
           <input type="checkbox" checked={partial} onChange={(e) => setPartial(e.target.checked)} /> Allow partial settlement
         </label>
         <div className="form-actions">
-          <button className="btn btn--primary" disabled={!w.canSign}>
+          <button className={`btn btn--primary ${w.canSign ? '' : 'is-locked'}`} type={w.canSign ? 'submit' : 'button'} onClick={w.canSign ? undefined : () => void w.connect()} aria-describedby="create-hint">
             Review and sign
           </button>
-          {!w.canSign && <span className="field-hint">Connect a Stellar wallet on Testnet to create invoices.</span>}
+          {!w.canSign && <span id="create-hint" className="field-hint">Connect a Testnet wallet to create invoices. The button opens Connect wallet.</span>}
         </div>
       </form>
     </Card>
@@ -384,7 +385,7 @@ export default function Invoices() {
         actions={
           <>
             <button className="btn btn--ghost" onClick={() => setPanel('import')}>Import CSV</button>
-            <button className="btn btn--primary" onClick={() => setPanel('create')} disabled={!w.canSign} title={w.canSign ? undefined : 'Connect a Stellar wallet on Testnet'}>Create invoice</button>
+            <button className={`btn btn--primary ${w.canSign ? '' : 'is-locked'}`} onClick={() => (w.canSign ? setPanel('create') : void w.connect())} title={w.canSign ? undefined : 'Connect a Testnet wallet to create an invoice'}>Create invoice</button>
           </>
         }
       />
@@ -402,12 +403,12 @@ export default function Invoices() {
 
       <Card>
         {rows.length === 0 ? (
-          <Empty title="Nothing here yet." action={w.canSign ? <button className="btn btn--ghost btn--sm" onClick={() => setPanel('create')}>Create an invoice</button> : undefined}>
+          <Empty title="Nothing here yet." action={w.canSign ? <button className="btn btn--ghost btn--sm" onClick={() => setPanel('create')}>Create an invoice</button> : !w.address ? <ViewDemoA /> : undefined}>
             {w.address ? 'No invoice in this list for this wallet.' : 'Connect a wallet to see payables and receivables.'}
           </Empty>
         ) : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table--cards table--sticky-first">
               <caption className="sr-only">Invoices</caption>
               <thead>
                 <tr><th>Invoice</th><th>Debtor → Creditor</th><th className="num">Face</th><th className="num">Remaining</th><th>Due</th><th className="num">Ver.</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr>
@@ -423,9 +424,9 @@ export default function Invoices() {
                         <button className="link-btn mono" onClick={() => setInspect(i)}>{referenceOf(i.id) ?? `${i.id.slice(0, 8)}…`}</button>
                       </td>
                       <td data-label="Parties"><Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} /></td>
-                      <td data-label="Face" className="num"><Amount units={i.face} code={false} /></td>
-                      <td data-label="Remaining" className="num"><Amount units={i.remaining} code={false} /></td>
-                      <td data-label="Due">{time(i.dueAt).slice(0, 16)}{!overdue && <span className="tag">not due</span>}</td>
+                      <td data-label="Face" className="num"><Amount units={i.face} /></td>
+                      <td data-label="Remaining" className="num"><Amount units={i.remaining} /></td>
+                      <td data-label="Due"><DateTime sec={i.dueAt} />{!overdue && <span className="tag">not due</span>}</td>
                       <td data-label="Version" className="num">{i.version.toString()}</td>
                       <td data-label="Status"><StatusBadge status={i.status} />{i.lockPlan && <span className="tag">locked</span>}</td>
                       <td className="row-actions">

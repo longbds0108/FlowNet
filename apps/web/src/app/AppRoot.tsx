@@ -7,6 +7,7 @@ import { AppShell } from './AppShell'
 import { Link, match, usePath } from './router'
 import { ChainProvider, WalletProvider } from './state'
 import { TxProvider } from './tx'
+import { ChainGate } from './ChainGate'
 import { Empty, PageHead } from './ui'
 
 const Overview = lazy(() => import('./pages/Overview'))
@@ -38,6 +39,8 @@ const ROUTES: [string, ComponentType, string][] = [
   ['/judge', Judge, 'For judges'],
 ]
 
+const NEEDS_CHAIN = new Set(['/overview', '/invoices', '/network', '/vault', '/settlements'])
+
 function Page() {
   const path = usePath().replace(/\/+$/, '') || '/'
   const detail = match('/settlements/:hash', path) ?? match('/plan/:hash', path)
@@ -49,10 +52,11 @@ function Page() {
     document.getElementById('app-main')?.focus({ preventScroll: true })
   }, [title])
 
-  if (detail) return <PlanDetail hash={detail.hash.toLowerCase()} />
+  // Pages that read the contract wait for the first snapshot (skeleton, retry or error).
+  if (detail) return <ChainGate><PlanDetail hash={detail.hash.toLowerCase()} /></ChainGate>
   if (route) {
     const C = route[1]
-    return <C />
+    return NEEDS_CHAIN.has(path) ? <ChainGate><C /></ChainGate> : <C />
   }
   return (
     <>
@@ -68,7 +72,7 @@ export default function AppRoot() {
       <ChainProvider>
         <TxProvider>
           <AppShell>
-            <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
+            <Suspense fallback={<p className="muted">Loading…</p>}>
               <Page />
             </Suspense>
           </AppShell>

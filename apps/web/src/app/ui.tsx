@@ -1,5 +1,5 @@
 /** Small presentational helpers for the app routes. */
-import { useState, type ReactNode } from 'react'
+import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { formatAmount, formatAmountShort, type InvoiceStatusName, type PlanStatusName } from '@flownet/schema'
 
@@ -33,6 +33,7 @@ export function CopyButton({ text, label = 'Copy' }: { text: string; label?: str
       onClick={() => {
         navigator.clipboard.writeText(text).then(() => {
           setDone(true)
+          showToast('Copied')
           window.setTimeout(() => setDone(false), 1400)
         })
       }}
@@ -42,13 +43,13 @@ export function CopyButton({ text, label = 'Copy' }: { text: string; label?: str
   )
 }
 
-/** Shortened hash/address for tables; copy always gives the full value. */
+/** Shortened hash/address for tables; copy always gives the full value. Long values are cut in the middle. */
 export function Short({ value, head = 6, tail = 4, copy = true }: { value: string; head?: number; tail?: number; copy?: boolean }) {
   const name = alias(value)
   return (
     <span className="short">
       {name && <span className="short__alias">{name}</span>}
-      <span className="mono" title={value}>
+      <span className="mono nowrap" title={value}>
         {value.length > head + tail + 1 ? `${value.slice(0, head)}…${value.slice(-tail)}` : value}
       </span>
       {copy && <CopyButton text={value} />}
@@ -145,6 +146,58 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | '
 
 export function time(sec: bigint | number): string {
   return new Date(Number(sec) * 1000).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "15 Dec 15:41" in UTC; the year is added when it is not the current one. */
+export function shortTime(sec: bigint | number): string {
+  const d = new Date(Number(sec) * 1000)
+  const hm = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
+  const year = d.getUTCFullYear() === new Date().getUTCFullYear() ? '' : ` ${d.getUTCFullYear()}`
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year} ${hm}`
+}
+
+/** Date cell: short text that never wraps; the full UTC time is in the tooltip. */
+export function DateTime({ sec }: { sec: bigint | number }) {
+  return (
+    <time className="nowrap" dateTime={new Date(Number(sec) * 1000).toISOString()} title={time(sec)}>
+      {shortTime(sec)}
+    </time>
+  )
+}
+
+// ---------------------------------------------------------------- toast
+
+let toastText: string | null = null
+let toastTimer: number | undefined
+const toastListeners = new Set<() => void>()
+
+/** Short confirmation, e.g. "Copied". Shown by Toaster in the app shell. */
+export function showToast(message: string) {
+  toastText = message
+  toastListeners.forEach((l) => l())
+  window.clearTimeout(toastTimer)
+  toastTimer = window.setTimeout(() => {
+    toastText = null
+    toastListeners.forEach((l) => l())
+  }, 1800)
+}
+
+export function Toaster() {
+  const text = useSyncExternalStore(
+    (cb) => {
+      toastListeners.add(cb)
+      return () => toastListeners.delete(cb)
+    },
+    () => toastText,
+    () => null,
+  )
+  return text ? (
+    <div className="toast" role="status" aria-live="polite">
+      {text}
+    </div>
+  ) : null
 }
 
 export function relative(sec: bigint | number): string {

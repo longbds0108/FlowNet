@@ -8,11 +8,13 @@ import { nowSec, usePlans, useVault } from '../data'
 import { Link } from '../router'
 import { useChain, useWallet } from '../state'
 import { useTx } from '../tx'
+import { ViewDemoA } from '../WalletActions'
 import { Amount, Card, Empty, Notice, PageHead, Short, Stat, StatusBadge, relative } from '../ui'
 
 const code = DEPLOYMENT.asset.code
 
-function AmountForm({ label, max, onSubmit, disabled, why }: { label: string; max: bigint | null; onSubmit: (units: bigint) => void; disabled: boolean; why: string | null }) {
+/** needWallet: the button stays clickable and opens Connect wallet instead of doing nothing. */
+function AmountForm({ label, max, onSubmit, disabled, why, needWallet = false, onConnect }: { label: string; max: bigint | null; onSubmit: (units: bigint) => void; disabled: boolean; why: string | null; needWallet?: boolean; onConnect?: () => void }) {
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const id = `amt-${label.toLowerCase()}`
@@ -21,6 +23,7 @@ function AmountForm({ label, max, onSubmit, disabled, why }: { label: string; ma
       className="amount-form"
       onSubmit={(e) => {
         e.preventDefault()
+        if (needWallet) return onConnect?.()
         try {
           const units = parseAmount(text, 'Amount')
           if (units <= 0n) throw new Error('Amount must be greater than zero')
@@ -36,7 +39,7 @@ function AmountForm({ label, max, onSubmit, disabled, why }: { label: string; ma
       <div className="amount-form__row">
         <input id={id} className="input mono" inputMode="decimal" placeholder="0.0000000" value={text} onChange={(e) => setText(e.target.value)} aria-invalid={!!error} aria-describedby={`${id}-help`} />
         {max !== null && max > 0n && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setText(formatAmount(max))}>Max</button>}
-        <button className="btn btn--primary" disabled={disabled}>{label}</button>
+        <button className={`btn btn--primary ${needWallet ? 'is-locked' : ''}`} disabled={!needWallet && disabled} aria-describedby={`${id}-help`}>{label}</button>
       </div>
       <p id={`${id}-help`} className={error ? 'field-error' : 'field-help'}>{error ?? why ?? (max !== null ? `Up to ${formatAmountShort(max)} ${code}.` : '')}</p>
     </form>
@@ -90,7 +93,7 @@ export default function VaultPage() {
       </Card>
 
       {!w.address ? (
-        <Card><Empty title="No wallet selected." >Connect a wallet or view an address from the sidebar.</Empty></Card>
+        <Card><Empty title="No wallet selected." action={<ViewDemoA />}>Connect a wallet or view an address from the sidebar. Deposits need a connected wallet.</Empty></Card>
       ) : (
         <>
           <Card title="This wallet" actions={<a className="link-btn" href={explorerAccount(w.address)} target="_blank" rel="noreferrer">Explorer</a>}>
@@ -117,10 +120,8 @@ export default function VaultPage() {
                 </p>
                 <button
                   className="btn btn--primary btn--sm"
-                  disabled={!w.canSign}
                   title={w.canSign ? undefined : 'Connect a Stellar wallet on Testnet first.'}
-                  onClick={() =>
-                    tx.run({
+                  onClick={() => !w.canSign ? void w.connect() : tx.run({
                       title: `Add ${code} trustline`,
                       method: 'changeTrust',
                       args: [],
@@ -146,6 +147,8 @@ export default function VaultPage() {
                 label="Deposit"
                 max={wallet}
                 disabled={!!writeBlock || !trustOk}
+                needWallet={!w.canSign}
+                onConnect={w.connect}
                 why={writeBlock ?? (!trustOk ? `Needs an authorised ${code} trustline.` : null)}
                 onSubmit={(units) =>
                   tx.run({
@@ -163,6 +166,8 @@ export default function VaultPage() {
                 label="Withdraw"
                 max={vault?.available ?? null}
                 disabled={!!writeBlock || !vault || vault.available === 0n}
+                needWallet={!w.canSign}
+                onConnect={w.connect}
                 why={writeBlock ?? (vault && vault.available === 0n ? 'Nothing available. Locked funds return only when a plan settles, is cancelled or expires.' : null)}
                 onSubmit={(units) =>
                   tx.run({

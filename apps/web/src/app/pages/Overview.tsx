@@ -5,6 +5,7 @@ import { demoSteps, nextStep } from '../guide'
 import { useInvoices, usePlans, useVault } from '../data'
 import { Link } from '../router'
 import { useChain, useWallet } from '../state'
+import { ViewDemoA } from '../WalletActions'
 import { Amount, Card, Empty, Notice, PageHead, Short, Stat, StatusBadge } from '../ui'
 
 export default function Overview() {
@@ -34,6 +35,7 @@ export default function Overview() {
       <PageHead
         title="Overview"
         lead={w.address ? 'Your wallet position next to the totals of every invoice this contract holds. Every number is read from the contract.' : 'Totals for every invoice this contract holds. Connect a wallet or enter an address to see one wallet.'}
+        actions={!w.address ? <ViewDemoA /> : undefined}
       />
       {chain.data?.historyGap && <Notice tone="warn">Part of the contract history is older than the RPC retention window. Lists may be incomplete; balances are still read live.</Notice>}
       {unknown.length > 0 && <Notice tone="warn">{unknown.length} invoice(s) could not be read (archived or unreadable) and are shown as Unknown, not zero.</Notice>}

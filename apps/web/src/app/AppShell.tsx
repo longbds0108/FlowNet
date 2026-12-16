@@ -20,9 +20,11 @@ import {
 
 import { FlowNetLogo } from '../components/ui/Logo'
 import { DEPLOYMENT, explorerContract } from './config'
+import { ReconnectNotice } from './ChainGate'
 import { Link, usePath } from './router'
 import { useChain, useWallet } from './state'
-import { Short } from './ui'
+import { ViewDemoA } from './WalletActions'
+import { Short, Toaster } from './ui'
 
 const NAV = [
   { to: '/overview', label: 'Overview', icon: LayoutDashboard },
@@ -65,6 +67,7 @@ function WalletPanel() {
       <button className="btn btn--primary btn--block" onClick={w.connect} disabled={w.status === 'connecting'}>
         <Wallet size={16} /> {w.status === 'connecting' ? 'Connecting…' : 'Connect wallet'}
       </button>
+      <ViewDemoA className="btn btn--ghost btn--block" label="View demo wallet A" />
       {!watching ? (
         <button className="link-btn" onClick={() => setWatching(true)}>
           View an address without a wallet
@@ -159,8 +162,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SyncStatus />
         </header>
         <main id="app-main" className="app-main" tabIndex={-1}>
+          <ReconnectNotice />
           {children}
         </main>
+        <Toaster />
       </div>
     </div>
   )

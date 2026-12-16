@@ -180,25 +180,25 @@ export default function PlanDetail({ hash }: { hash: string }) {
 
       <Card title="Before · Apply · After">
         <div className="table-wrap">
-          <table className="table">
+          <table className="table table--cards table--sticky-first">
             <caption className="sr-only">Invoice lines</caption>
             <thead><tr><th>Invoice</th><th>Debtor → Creditor</th><th className="num">Version</th><th className="num">Before</th><th className="num">Apply</th><th className="num">After</th></tr></thead>
             <tbody>
               {rows.map(({ l, inv, before, after }) => (
                 <tr key={l.invoiceId}>
-                  <td className="mono">{referenceOf(l.invoiceId) ?? `${l.invoiceId.slice(0, 10)}…`}</td>
-                  <td>{inv ? `${who(inv.debtor, me)} → ${who(inv.creditor, me)}` : 'Unknown'}</td>
-                  <td className="num">{l.expectedVersion.toString()}{inv && !settled && inv.version !== l.expectedVersion && <span className="tag tag--warn">now {inv.version.toString()}</span>}</td>
-                  <td className="num">{before === null ? 'Unknown' : <Amount units={before} code={false} />}</td>
-                  <td className="num"><Amount units={l.applied} code={false} /></td>
-                  <td className="num">{after === null ? 'Unknown' : <Amount units={after} code={false} />}</td>
+                  <td data-label="Invoice" className="mono">{referenceOf(l.invoiceId) ?? `${l.invoiceId.slice(0, 10)}…`}</td>
+                  <td data-label="Parties">{inv ? `${who(inv.debtor, me)} → ${who(inv.creditor, me)}` : 'Unknown'}</td>
+                  <td data-label="Version" className="num">{l.expectedVersion.toString()}{inv && !settled && inv.version !== l.expectedVersion && <span className="tag tag--warn">now {inv.version.toString()}</span>}</td>
+                  <td data-label="Before" className="num">{before === null ? 'Unknown' : <Amount units={before} />}</td>
+                  <td data-label="Apply" className="num"><Amount units={l.applied} /></td>
+                  <td data-label="After" className="num">{after === null ? 'Unknown' : <Amount units={after} />}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table table--cards table--sticky-first">
             <caption>Per wallet</caption>
             <thead><tr><th>Wallet</th><th className="num">Net</th><th className="num">Locked for plan</th><th className="num">Payables</th><th className="num">Receivables</th></tr></thead>
             <tbody>
@@ -206,11 +206,11 @@ export default function PlanDetail({ hash }: { hash: string }) {
                 const c = changes.find((x) => x.address === m)
                 return (
                   <tr key={m}>
-                    <td>{who(m, me)}</td>
-                    <td className="num">{plan.nets[i] > 0n ? 'pays ' : plan.nets[i] < 0n ? 'receives ' : ''}<Amount units={plan.nets[i] < 0n ? -plan.nets[i] : plan.nets[i]} code={false} /></td>
-                    <td className="num"><Amount units={plan.reserved[i]} code={false} /></td>
-                    <td className="num">{c ? <><Amount units={c.payableBefore} code={false} /> → <Amount units={c.payableAfter} code={false} /></> : '—'}</td>
-                    <td className="num">{c ? <><Amount units={c.receivableBefore} code={false} /> → <Amount units={c.receivableAfter} code={false} /></> : '—'}</td>
+                    <td data-label="Wallet">{who(m, me)}</td>
+                    <td data-label="Net" className="num">{plan.nets[i] > 0n ? 'pays ' : plan.nets[i] < 0n ? 'receives ' : ''}<Amount units={plan.nets[i] < 0n ? -plan.nets[i] : plan.nets[i]} /></td>
+                    <td data-label="Locked for plan" className="num"><Amount units={plan.reserved[i]} /></td>
+                    <td data-label="Payables" className="num">{c ? <><Amount units={c.payableBefore} code={false} /> → <Amount units={c.payableAfter} /></> : '—'}</td>
+                    <td data-label="Receivables" className="num">{c ? <><Amount units={c.receivableBefore} code={false} /> → <Amount units={c.receivableAfter} /></> : '—'}</td>
                   </tr>
                 )
               })}
@@ -233,7 +233,7 @@ export default function PlanDetail({ hash }: { hash: string }) {
 
       {open && (
         <div className="action-bar">
-          <button className="btn btn--primary" disabled={!!approveBlock} onClick={approve} title={approveBlock ?? undefined}>Approve</button>
+          <button className="btn btn--primary" disabled={!!approveBlock && w.canSign} onClick={w.canSign ? (approveBlock ? undefined : approve) : () => void w.connect()} title={approveBlock ?? undefined}>Approve</button>
           {plan.status === 'Ready' && !expired && (
             <button className="btn btn--primary" disabled={!w.canSign} onClick={() => tx.run({ title: 'Settle plan', method: 'settle', args: [sc.bytes32(hash)], summary: [['Plan hash', <span className="mono break">{hash}</span>], ['Payouts', plan.members.filter((_, i) => plan.nets[i] < 0n).map((m) => `${who(m, me)} ${formatAmountShort(-plan.nets[plan.members.indexOf(m)])} ${code}`).join(', ') || 'none (netting only)']], statement: 'All invoices and transfers succeed together or nothing changes. You pay only the network fee.' })}>
               Settle
