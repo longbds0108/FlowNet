@@ -3,16 +3,20 @@
 FlowNet is one Soroban contract, a browser app that talks to Stellar directly,
 and a set of offline tools that check the result.
 
-```
- wallet (Stellar Wallets Kit) ──sign──┐
-                            ▼
- browser app ──simulate──▶ Stellar RPC ──▶ FlowNet contract ──▶ token SAC (FUSD)
-     │  ▲                     │
-     │  └──getEvents/views────┘
-     └──Horizon (XLM, trustline)
-
- scripts/run-demo.ts ──▶ same RPC path ──▶ evidence bundle ──▶ packages/verifier
- workers/indexer     ──getEvents + cursor──▶ reconciliation against get_vault / get_liability
+```mermaid
+flowchart LR
+  W[Stellar wallet<br/>via Stellar Wallets Kit] -- signs review hash --> APP
+  APP[Browser app<br/>apps/web] -- simulate / send --> RPC[Stellar Testnet RPC]
+  APP -- balances and trustlines --> HZN[Horizon]
+  RPC --> C[FlowNet contract<br/>CBB7QS…QUZ]
+  C -- token transfers --> T[Token SAC<br/>FUSD, simulated]
+  APP -. getEvents + views .-> RPC
+  DEMO[scripts/run-demo.ts<br/>demo wallets A–E] -- same RPC path --> RPC
+  DEMO --> EV[Evidence bundle]
+  EV --> V[packages/verifier<br/>offline or RPC]
+  IDX[workers/indexer] -- getEvents + cursor --> RPC
+  IDX -. reconcile with get_vault and get_liability .-> C
+  MCP[packages/mcp<br/>AI agent tools] -- reads, checks, unsigned XDR only --> RPC
 ```
 
 ## Contract ([contracts/flownet](../contracts/flownet/src))
@@ -62,8 +66,13 @@ produces the same bytes.
 
 - **Reference solver:** `solver.py` is the spec's reference. It uses Bellman–Ford negative-cycle cancelling with a hub node.
 - **Python worker:** [services/solver/worker.py](../services/solver/worker.py) wraps it with JSON in and out. The scenario runner uses it.
-- **TypeScript port:** [solver.ts](../packages/schema/src/solver.ts) is a bigint port used by the browser simulator. Its output matched the Python solver on 60 random graphs.
+- **TypeScript port:** [solver.ts](../packages/schema/src/solver.ts) is a bigint port used by the browser simulator and the planner. [solver.test.ts](../packages/schema/src/solver.test.ts) checks it against the Python worker on random graphs, and [solver.exhaustive.test.ts](../packages/schema/src/solver.exhaustive.test.ts) checks it against brute-force search on 300 random graphs.
 - **Checking:** the verifier never calls the solver. It brute-forces the integer grid of small plans, which is enough because the constraint matrix is totally unimodular.
+
+## Planner and MCP
+
+- **Planner:** [planner.ts](../packages/schema/src/planner.ts) cuts a large network into plans that fit the contract limits (4 members, 6 lines, 3 receivers). It is greedy, and each candidate group is evaluated with the exact solver. The `/planner` page uses it. Its proposals are sent only for live invoices, and only when the connected wallet is a member and each line's version is current.
+- **MCP:** [packages/mcp](../packages/mcp) exposes read, plan, verify and unsigned-build tools to AI agents. It refuses secret-shaped keys, has no signing or submit code, and returns unsigned XDR only. See [mcp.md](mcp.md).
 
 ## Web app ([apps/web/src/app](../apps/web/src/app))
 
