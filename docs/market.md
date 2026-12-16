@@ -1,7 +1,5 @@
 # Market notes
 
-Written for: judges and reviewers checking the market-fit claim.
-
 **Status: desk research only.** No interviews have been conducted (see
 [interviews.md](interviews.md)). Every number below comes from a page we
 opened, and the page and year are given. Numbers seen only in search snippets

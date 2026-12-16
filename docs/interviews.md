@@ -1,8 +1,5 @@
 # Market interviews
 
-Written for: judges and reviewers checking whether the market claim rests on
-real conversations.
-
 **Status: 0 interviews conducted. TODO (human).** No responses exist yet, so
 none are reported here. Interview notes, quotes or results must never be
 simulated or filled in before they happen.
