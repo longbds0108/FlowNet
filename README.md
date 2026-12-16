@@ -12,6 +12,29 @@ payout. Either all of it succeeds or none of it does.
 > USDC is only available from a captcha faucet. All data is synthetic: demo
 > wallets A–E and no real companies or invoices.
 
+## Quickstart for judges
+
+Run the app locally with one command after installing (requires Node 22.18+):
+
+```bash
+npm ci && npm run dev        # http://localhost:5173 (landing at /, app at /overview)
+```
+
+| What to check | Where | Value |
+|---|---|---|
+| Live deployment | Vercel or GitHub Pages | TODO (human): deploy, then set `live_url` in [config/testnet.json](config/testnet.json). Until then there is no public URL. |
+| Canonical plan hash | /verify → By plan hash | `ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27` |
+| Canonical settle transaction | [stellar.expert](https://stellar.expert/explorer/testnet/tx/ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d) (ledger 6265178) | `ae3901920ecfd580…dd586d`, sent by a non-member, which settle allows |
+| Re-verify the bundle | terminal, no network | `npm run verify -- evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z --offline` (expect exit 0, `VERIFIED_LOCAL`) |
+| Re-verify against Testnet | terminal, needs network | same command without `--offline` (expect `VERIFIED_ONCHAIN`) |
+| Offline proof on every bundle | terminal | `npm run verify:offline` (expects exit 0 for each bundle, and exit 2 for the group2 bundle, which is PARTIAL by design) |
+| Test suites | terminal | `npm test`, `cargo test`, `python3 test_solver.py`, `npm run e2e` |
+
+To sign a transaction, you need a Stellar wallet switched to Testnet. Without a
+wallet you can still browse, view any address read-only, and use the
+**10/8/7 simulation** on /simulator. The simulation is labelled as such and sends
+nothing.
+
 ## Deployment (Stellar Testnet)
 
 | Item | Value |
@@ -32,24 +55,26 @@ app, scripts, indexer and verifier all read that file.
 | Path | What it is |
 |---|---|
 | [contracts/flownet](contracts/flownet) | Soroban contract (Rust, soroban-sdk 30): invoice, vault, plan and settlement modules, 28 tests |
-| [packages/schema](packages/schema) | Shared TypeScript: amounts, canonical hashes (plan, invoice, receipt), codecs, bigint solver port, CSV checks, RPC helpers |
+| [packages/schema](packages/schema) | Shared TypeScript: amounts, canonical hashes (plan, invoice, receipt), codecs, bigint solver, group planner, CSV checks, RPC helpers, contract error map |
 | [packages/verifier](packages/verifier) | Independent verifier (CLI and browser) for evidence bundles |
-| [apps/web](apps/web) | Landing page (`/`) and the Testnet app (`/overview`, `/invoices`, `/network`, `/simulator`, `/vault`, `/settlements`, `/benchmark`, `/evidence`, `/verify`) |
+| [packages/mcp](packages/mcp) | MCP server for AI agents: reads, planning, verification, and unsigned transaction builds. It never signs or submits. See [docs/mcp.md](docs/mcp.md) |
+| [apps/web](apps/web) | Landing page (`/`) and the Testnet app: `/overview`, `/invoices`, `/network`, `/simulator`, `/planner`, `/vault`, `/settlements`, `/benchmark`, `/evidence`, `/verify`, `/pilot` |
+| [apps/web/e2e](apps/web/e2e) | Playwright suite. Runs offline against a mocked Testnet RPC built from committed evidence |
 | [scripts](scripts) | Testnet scenario runner, direct-RPC recovery tools (cancel, expire, withdraw), evidence publisher |
 | [workers/indexer](workers/indexer) | getEvents indexer with cursor checkpoints and balance reconciliation |
 | [services/solver](services/solver) | JSON wrapper around the reference `solver.py` |
-| [evidence](evidence) | Evidence bundles from the Testnet runs, plus test logs |
-| [solver.py](solver.py), [compare.py](compare.py), [test_solver.py](test_solver.py) | Original reference solver and local comparison (starter material) |
-| [docs](docs) | Architecture, deployment, limitations, interview status |
+| [evidence](evidence) | Evidence bundles from the Testnet runs, plus test logs and one manual wallet record |
+| [solver.py](solver.py), [compare.py](compare.py), [test_solver.py](test_solver.py) | Reference solver and local comparison (starter material, origin TODO (human)) |
+| [docs](docs) | Architecture, deployment, limitations, MCP, market notes, interview protocol |
 
 ## Run it
 
-Requirements: Node ≥ 22.18 (tested on 24.18), Python 3.12+. For the contract you also need Rust 1.99 with the
-`wasm32v1-none` target and Stellar CLI 30.
+Requirements: Node ≥ 22.18 (tested on 24.18), Python 3.12+. For the contract you
+also need Rust 1.99 with the `wasm32v1-none` target and Stellar CLI 30.
 
 ```bash
-npm install          # one lockfile for the whole workspace
-npm run dev          # http://localhost:5173  (landing at /, app at /overview)
+npm ci               # install from the lockfile
+npm run dev          # http://localhost:5173
 ```
 
 The app reads Testnet directly through public RPC and Horizon; there is no
@@ -60,16 +85,19 @@ account), Ledger and others. Switch the wallet to Testnet first. Some wallets
 cannot report their network (Albedo, Lobstr). For every wallet, the app checks
 the returned signature before sending. It must be from the connected account,
 over the Testnet hash of the exact transaction you reviewed; otherwise nothing
-is sent ([signCheck.ts](apps/web/src/app/signCheck.ts)). Without a wallet, you can
-view any address read-only, and the Simulator has a **10/8/7 simulation**
-mode, labelled as such, that needs no wallet and sends nothing.
+is sent ([signCheck.ts](apps/web/src/app/signCheck.ts)).
 
 ```bash
-npm test             # schema 15, verifier 9, web 12 tests
+npm test             # schema 26, verifier 9, mcp 10, web 15 tests
 cargo test           # contract: 28 tests including golden hash vectors
 npm run build        # production build of the web app
-python3 test_solver.py && python3 compare.py   # reference solver, local only
+npm run lint && npm run typecheck
+npm run e2e          # 28 offline Playwright tests (builds and previews the app)
+npm run test:python  # reference solver: 3 tests
 ```
+
+CI runs these in [.github/workflows/ci.yml](.github/workflows/ci.yml). The
+workflow is in the repository; a run on GitHub has not been recorded yet.
 
 ## Verify by ID
 
@@ -94,11 +122,6 @@ In the browser, **/verify** runs the same checks:
 - **By transaction hash:** looks the transaction up on RPC and finds the bundle that contains it.
 - **By bundle:** checks the files you select. Nothing is uploaded.
 
-To re-check the canonical settlement yourself:
-
-- Plan hash: `ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27`
-- Settle transaction: [`ae3901920ecfd580…dd586d`](https://stellar.expert/explorer/testnet/tx/ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d) (sent by D, a non-member: settle needs no member signature)
-
 ## Testnet runs
 
 Each scenario below was run **once** on 2026-12-15 with demo wallets A–E. Every
@@ -122,34 +145,66 @@ scenarios. Two transactions sit outside any bundle: a manual cancel of a plan
 left by an interrupted run, and a withdraw of 3 FUSD. Both are described in
 [docs/limitations.md](docs/limitations.md).
 
-## Definition of Done (spec §1.2)
+## Status
 
-| ID | Requirement (short) | Status | Evidence |
-|---|---|---|---|
-| F01 | Three wallets create and confirm three obligations; both sides see the same document hash | PASS | Testnet: [canonical invoices.json](evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z/invoices.json) (created by creditor, accepted by debtor, `doc_commitment` on chain). Contract tests `t01`, `t02`. The web Inspect tab rechecks a file against its commitment (T03) |
-| F02 | CSV import with preview and per-row checks; nothing sent automatically | PASS | `previewCsv` tests in [schema.test.ts](packages/schema/src/schema.test.ts); /invoices → Import CSV. Each row needs its own wallet signature |
-| F03 | Deposit and withdraw the right asset; locked shown separately; recovery after expiry without a backend | PASS | Testnet: [cancel](evidence/2026-12-15-p30-L6265094/cancel-20261215T155419Z), [expire](evidence/2026-12-15-p30-L6265094/expire-20261215T155558Z) (direct RPC via `scripts/expire.ts`, `scripts/withdraw.ts`). Tests `t07`, `deposit_withdraw_auth_tree`, `withdraw_by_someone_else_is_refused`, `t26` |
-| F04 | All five funding levels; before and after per invoice | PASS | Contract test `t10_t11_t12_five_funding_levels`; solver parity with `solver.py` ([solver.test.ts](packages/schema/src/solver.test.ts)). Testnet runs at 0, 1 and 3 FUSD, plus 3 deposited with 1 used (t27). /simulator shows per-invoice before, applied and after |
-| F05 | Every party approves the same plan hash at different times, including a zero-net party | PASS | Testnet canonical [approvals.json](evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z/approvals.json): B approves with net 0. Test `t08` |
-| F06 | One call settles the group; invoices and token transfers succeed or revert together | PASS | Testnet canonical settle tx (above). Test `t17_failed_payout_reverts_everything` |
-| F07 | Cancel, expiry, rejection, insufficient funds, dispute and stale data all have a path | PASS | Testnet cancel and expire runs. Tests `reject_void_and_dispute_paths`, `t13`, `t14` (stale version), `t16`, `dispute_blocked_while_locked`; insufficient funds: `proposal_guards` (approve without enough available is refused) and the Testnet cancel run (withdrawing locked funds is refused in simulation, `simulation_rejections` in its tx.json) |
-| F08 | Two independent groups; a stuck group does not block the other; separate export and verification | PASS | Testnet canonical + [group2](evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z-group2) (verifier: PARTIAL, PLAN_APPROVING). Test `t18` |
-| F09a | Wallet-free demo, labelled as simulation | PASS | /simulator → "10/8/7 simulation"; landing simulator. Both are local and send nothing |
-| F09b | Testnet mode reports success only after network confirmation | PASS | 2026-12-16: a trustline and a 1 FUSD deposit were signed in the **Hana Wallet** extension through the web app, confirmed on Testnet and reconciled by the indexer ([evidence/manual/2026-12-16-hana-wallet.md](evidence/manual/2026-12-16-hana-wallet.md)). Signatures are checked against the Testnet hash before sending ([signCheck.test.ts](apps/web/src/app/signCheck.test.ts)). Only Hana has been tried so far |
-| F10 | Public rerun instructions, source, test logs, evidence and limitations | PASS | This README, [evidence/test-logs](evidence/test-logs), [evidence](evidence), [docs/limitations.md](docs/limitations.md) |
+### Done and checked in the repository
 
-## Acceptance tests (spec §12)
+| Area | Evidence (run on 2026-12-16 unless noted) |
+|---|---|
+| Contract (invoice, vault, plan, settle, cancel, expire, dispute) | `cargo test`: 28 of 28 pass. No file under `contracts/` or the Cargo files has changed since the P0 build (075a1ba). Config got one new key, `live_url`, and no existing value changed |
+| Hash vectors | Golden vectors in [golden.json](packages/schema/vectors/golden.json), checked by the TypeScript tests |
+| Solver and planner | Schema tests: 26 pass, including a brute-force oracle on 300 random graphs and 200-case property tests for the planner |
+| Verifier | 9 of 9 pass; `verify:offline` checks every committed bundle |
+| Web app | 15 of 15 unit tests pass; lint and typecheck clean; production build with every chunk under 500 kB |
+| Offline end-to-end | `npm run e2e`: 28 of 28 pass against the mocked RPC |
+| MCP server | 10 of 10 pass. Stdio start and `tools/list` checked by hand. No live AI-client session |
+| Guided demo, error map, landing page | Unit tests in `guide.test.ts`, `errors.test.ts`. Contract error codes match `contracts/flownet/src/errors.rs` |
+| Pilot page | Candidate groups, four-week process, and a labelled estimate from a user's CSV. The contact form stays disabled until `VITE_PILOT_EMAIL` is set |
+| Static deploy config | `vercel.json` and the GitHub Pages workflow are in the repository. Neither has been deployed |
 
-| Case | Status | Where |
-|---|---|---|
-| T01 T02 T04 T05 T13 T14 T15 T17 T23 T25 T26 T28 | PASS (contract tests) | [cargo-test.log](evidence/test-logs/cargo-test.log) |
-| T07 T08 T09 T10 T11 T12 T16 T18 T19 T27 | PASS (contract tests **and** Testnet run) | tests above + Testnet runs table |
-| T03 | PASS (unit), NOT_RUN in a browser session | `docCommitment` golden vectors; /invoices Inspect |
-| T06 | NOT_RUN as a scripted case | The web app blocks signing on another network and warns about a missing or unauthorised trustline; `scripts/preflight.ts` checks the asset issuer and decimals |
-| T20 | NOT_RUN | Hash is stored before sending, and resubmission is never automatic. A real RPC timeout was not reproduced |
-| T21 | PASS | [workers/indexer/t21.sh](workers/indexer/t21.sh) restarts from a 2-page-old checkpoint: 90 events, 0 duplicates, balances equal to RPC. [Logs](evidence/2026-12-15-p30-L6265094/indexer-t21) |
-| T22 | NOT_RUN | Entries extend their TTL on every write, and `keep_alive` exists. No entry was archived during testing |
-| T24 | PASS | [verifier.test.ts](packages/verifier/src/verifier.test.ts): changed hash, network and amount are each reported on the right field |
+### Partly done
+
+| Item | What is missing |
+|---|---|
+| Testnet evidence | 7 runs of 6 scenarios, not the spec's 3 runs of 10. All with demo wallets |
+| Wallet coverage | Only Hana was used for a trustline and a deposit, on 2026-12-16 ([record](evidence/manual/2026-12-16-hana-wallet.md)). Other wallets are wired through the kit but not tried |
+| Planner page | Uses one liquidity value for every wallet. Per-wallet budgets are not built |
+| Acceptance T03 | Unit-tested. Not run in a browser session |
+| CI | Workflow written. No GitHub run recorded |
+
+### Not done
+
+| Item | Why |
+|---|---|
+| Live URL | TODO (human): deploy to Vercel or GitHub Pages, then set `live_url` |
+| Scripted T06 and T20 | Not written. T06 is blocked in the app, not in a script. T20 needs a real RPC timeout, which has not been reproduced |
+| `scripts/run-all.ts` | Not written. No multi-run automation exists |
+| T22 | Not run. No entry was archived during testing |
+| User interviews | 0 conducted. See [docs/interviews.md](docs/interviews.md). TODO (human) |
+| Market evidence | Desk research only, with sources and limits in [docs/market.md](docs/market.md) |
+| CSV presets for QuickBooks, Xero and MISA | Not built |
+| Formatting and stricter typing | Prettier not added. Strict TypeScript for `schema`, `verifier` and `mcp` not added |
+
+## Built during the hackathon
+
+Commits on `master`, in order. `fe3dd1f` is the starter material supplied for
+the hackathon; its origin is TODO (human).
+
+| Commit | What |
+|---|---|
+| fe3dd1f | Starter materials and first landing page |
+| 075a1ba | P0 build: contract, app, verifier, evidence |
+| 1ea04a3 | Stellar Wallets Kit for any Stellar wallet |
+| 0e420fb | Trustline button, Hana wallet record, fewer app labels |
+| a3ff677 | Static deploy config |
+| b0d9495, cfaf198 | Guided demo checklist and contract error-map test |
+| fc8dced | Offline Playwright suite |
+| 8008c77, 25b40b2 | One solver in `packages/schema`; vendor chunks under 500 kB |
+| f61232e | CI, offline evidence check, SECURITY and CONTRIBUTING |
+| 6008d40, 57f7a65 | Group planner and `/planner` page |
+| b93041b | MCP server |
+| f87e697 | `/pilot` page |
+| 59835d8 | Market notes and interview protocol |
 
 ## Hashes and units
 
@@ -170,8 +225,10 @@ left by an interrupted run, and a withdraw of 3 FUSD. Both are described in
   - The standalone indexer covers T21.
 - **No user interviews.** None have been run yet ([docs/interviews.md](docs/interviews.md)). Nothing here claims market validation.
 - **No fee or time savings claim.** We have not measured them against an equivalent process.
+- **Not audited.** Do not describe this project as audited.
 
 More detail: [docs/architecture.md](docs/architecture.md),
-[docs/deploy.md](docs/deploy.md), [docs/limitations.md](docs/limitations.md).
+[docs/deploy.md](docs/deploy.md), [docs/limitations.md](docs/limitations.md),
+[docs/mcp.md](docs/mcp.md), [SECURITY.md](SECURITY.md).
 
 FlowNet is not affiliated with, sponsored or endorsed by the Stellar Development Foundation.
