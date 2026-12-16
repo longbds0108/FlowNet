@@ -37,12 +37,23 @@ const SOURCES: { id: Source; label: string }[] = [
 
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 5)}…${a.slice(-4)}` : a)
 
-const VIEW_W = 360
-const BOX_W = 152
-const BOX_H = 46
-const ROW = 58
-const HEAD = 26
-const PAD = 4
+// Diagram in the style of the architecture sketch: dark boxes with a square marker,
+// zones with dashed borders, right-angle connectors that start and end on box edges.
+const VIEW_W = 632
+const BOX_W = 220
+const BOX_H = 56
+const ROW = 78
+const HEAD = 30
+const PAD = 12
+const LEFT_X = 24 // owing zone
+const RIGHT_X = 356 // owed zone
+const ZONE_W = 252
+const BAL_W = 584
+const MID = 316 // channel between the two zones
+const ML = 8 // left margin lane
+const MR = 624 // right margin lane
+
+type Zone = 'owing' | 'owed' | 'even'
 
 /** Outstanding amount per directed pair (debtor → creditor), summed over invoices. */
 function pairsOf(invoices: PlannerInvoice[], amounts: Record<string, bigint>) {
@@ -59,12 +70,13 @@ function pairsOf(invoices: PlannerInvoice[], amounts: Record<string, bigint>) {
 }
 
 /**
- * Wallets as boxes in three zones: those that owe more than they are owed (left),
- * those owed more (right), and those that balance (bottom). Each open debt is one
- * straight line between the boxes, with its amount at the midpoint.
+ * Wallets in three zones: owes more (left), is owed more (right, blue, gridded), and
+ * balanced (bottom). Each open debt is a right-angle connector. It starts with a filled
+ * square at the debtor and ends with a hollow square at the creditor; its amount sits
+ * on the longest segment.
  */
 function Graph({ title, invoices, amounts }: { title: string; invoices: PlannerInvoice[]; amounts: Record<string, bigint> }) {
-  const markerId = `arrow-${title.replace(/\W/g, '')}`
+  const id = title.replace(/\W/g, '')
   const pairs = pairsOf(invoices, amounts)
   const largest = pairs.reduce((m, p) => (p.amount > m ? p.amount : m), 0n)
 
@@ -78,32 +90,70 @@ function Graph({ title, invoices, amounts }: { title: string; invoices: PlannerI
     add(p.debtor, 'owes', p.amount)
     add(p.creditor, 'owed', p.amount)
   }
-  const byNet = (a: string, b: string) => {
-    const na = totals.get(a)!
-    const nb = totals.get(b)!
-    const da = na.owes > na.owed ? na.owes - na.owed : na.owed - na.owes
-    const db = nb.owes > nb.owed ? nb.owes - nb.owed : nb.owed - nb.owes
-    return da === db ? (a < b ? -1 : 1) : db > da ? 1 : -1
+  const gap = (w: string) => {
+    const t = totals.get(w)!
+    return t.owes > t.owed ? t.owes - t.owed : t.owed - t.owes
   }
+  const byGap = (a: string, b: string) => (gap(a) === gap(b) ? (a < b ? -1 : 1) : gap(b) > gap(a) ? 1 : -1)
   const wallets = [...totals.keys()]
-  const owing = wallets.filter((w) => totals.get(w)!.owes > totals.get(w)!.owed).sort(byNet)
-  const owed = wallets.filter((w) => totals.get(w)!.owed > totals.get(w)!.owes).sort(byNet)
+  const owing = wallets.filter((w) => totals.get(w)!.owes > totals.get(w)!.owed).sort(byGap)
+  const owed = wallets.filter((w) => totals.get(w)!.owed > totals.get(w)!.owes).sort(byGap)
   const even = wallets.filter((w) => totals.get(w)!.owed === totals.get(w)!.owes).sort()
 
   const rows = Math.max(owing.length, owed.length, 1)
   const mainH = HEAD + rows * ROW + PAD
-  const evenH = even.length ? HEAD + Math.ceil(even.length / 2) * ROW + PAD : 0
-  const H = mainH + evenH
+  const balH = even.length ? HEAD + even.length * ROW + PAD : 0
+  const H = mainH + balH
 
-  const at = new Map<string, { x: number; y: number }>()
-  owing.forEach((w, k) => at.set(w, { x: 16, y: HEAD + k * ROW }))
-  owed.forEach((w, k) => at.set(w, { x: 192, y: HEAD + k * ROW }))
-  even.forEach((w, k) => at.set(w, { x: 16 + (k % 2) * 176, y: mainH + HEAD + Math.floor(k / 2) * ROW }))
+  const at = new Map<string, { x: number; y: number; zone: Zone }>()
+  owing.forEach((w, k) => at.set(w, { x: LEFT_X + 16, y: HEAD + k * ROW, zone: 'owing' }))
+  owed.forEach((w, k) => at.set(w, { x: RIGHT_X + 16, y: HEAD + k * ROW, zone: 'owed' }))
+  even.forEach((w, k) => at.set(w, { x: LEFT_X + 16, y: mainH + HEAD + k * ROW, zone: 'even' }))
 
-  const zone = (x: number, y: number, w: number, h: number, label: string) => (
-    <g key={label} className="planner-zone">
-      <rect x={x} y={y} width={w} height={h} rx="8" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="4 4" />
-      <text x={x + 10} y={y + 16} fontSize="10" fill="currentColor" fillOpacity="0.6">
+  /** Right-angle route from debtor to creditor, as points. idx spreads parallel routes apart. */
+  const routeOf = (debtor: string, creditor: string, idx: number): [number, number][] => {
+    const a = at.get(debtor)!
+    const b = at.get(creditor)!
+    const ay = a.y + BOX_H / 2
+    const by = b.y + BOX_H / 2
+    if ((a.zone === 'owing' && b.zone === 'owed') || (a.zone === 'owed' && b.zone === 'owing')) {
+      const mx = MID + ((idx % 7) - 3) * 5
+      const sx = a.zone === 'owing' ? a.x + BOX_W : a.x
+      const ex = b.zone === 'owed' ? b.x : b.x + BOX_W
+      return [
+        [sx, ay],
+        [mx, ay],
+        [mx, by],
+        [ex, by],
+      ]
+    }
+    // Same zone, or a balanced wallet: go around the outside of the diagram.
+    const right = a.zone === 'owed' || b.zone === 'owed'
+    const mx = right ? MR - (idx % 4) * 3 : ML + (idx % 4) * 3
+    const sx = right ? a.x + BOX_W : a.x
+    const ex = right ? b.x + BOX_W : b.x
+    return [
+      [sx, ay],
+      [mx, ay],
+      [mx, by],
+      [ex, by],
+    ]
+  }
+
+  const zoneBox = (x: number, y: number, w: number, h: number, label: string, tone: 'gray' | 'blue') => (
+    <g>
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx="6"
+        fill={tone === 'blue' ? `url(#grid-${id})` : 'none'}
+        stroke={tone === 'blue' ? '#9ecbff' : '#2a313a'}
+        strokeOpacity={tone === 'blue' ? 0.55 : 1}
+        strokeDasharray={tone === 'blue' ? '5 4' : undefined}
+      />
+      <text x={x + 12} y={y + 18} fontSize="12" fill={tone === 'blue' ? '#9ecbff' : '#8b96a5'} fontFamily="inherit">
         {label}
       </text>
     </g>
@@ -114,59 +164,66 @@ function Graph({ title, invoices, amounts }: { title: string; invoices: PlannerI
       <figcaption className="muted">{title}</figcaption>
       <svg viewBox={`0 0 ${VIEW_W} ${H}`} role="img" aria-label={`${title}: ${pairs.length} open debts between ${wallets.length} wallets`}>
         <defs>
-          {/* Fixed arrowhead size: userSpaceOnUse keeps it from scaling with the line width. */}
-          <marker id={markerId} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0 0L10 5L0 10z" fill="currentColor" fillOpacity="0.6" />
-          </marker>
+          <pattern id={`grid-${id}`} width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M24 0H0V24" fill="none" stroke="#9ecbff" strokeOpacity="0.08" />
+          </pattern>
         </defs>
-        {owing.length > 0 && zone(8, 0, 168, mainH - PAD, 'Owes more')}
-        {owed.length > 0 && zone(184, 0, 168, mainH - PAD, 'Is owed more')}
-        {even.length > 0 && zone(8, mainH, VIEW_W - 16, evenH - PAD, 'Balanced')}
-        {pairs.map((p) => {
-          const a = at.get(p.debtor)!
-          const b = at.get(p.creditor)!
-          const ca = { x: a.x + BOX_W / 2, y: a.y + BOX_H / 2 }
-          const cb = { x: b.x + BOX_W / 2, y: b.y + BOX_H / 2 }
-          const dx = cb.x - ca.x
-          const dy = cb.y - ca.y
-          const len = Math.hypot(dx, dy)
-          if (len === 0) return null
-          const ux = dx / len
-          const uy = dy / len
-          // Distance from a box centre to its edge along the line, so lines start and end on the box border.
-          const edge = Math.min(ux !== 0 ? BOX_W / 2 / Math.abs(ux) : Infinity, uy !== 0 ? BOX_H / 2 / Math.abs(uy) : Infinity)
-          const sx = ca.x + ux * (edge + 2)
-          const sy = ca.y + uy * (edge + 2)
-          const ex = cb.x - ux * (edge + 4)
-          const ey = cb.y - uy * (edge + 4)
-          const width = 1 + 2.5 * Math.sqrt(Number(p.amount) / Number(largest))
+        {owing.length > 0 && zoneBox(LEFT_X, 6, ZONE_W, mainH - 12, 'Owes more', 'gray')}
+        {owed.length > 0 && zoneBox(RIGHT_X, 6, ZONE_W, mainH - 12, 'Is owed more', 'blue')}
+        {even.length > 0 && zoneBox(LEFT_X, mainH + 6, BAL_W, balH - 12, 'Balanced', 'gray')}
+        {pairs.map((p, idx) => {
+          const pts = routeOf(p.debtor, p.creditor, idx)
+          const d = pts.map(([x, y], k) => `${k === 0 ? 'M' : 'L'}${x} ${y}`).join(' ')
+          // Label on the longest segment.
+          let best = -1
+          let mid: [number, number] = pts[0]
+          for (let k = 0; k < pts.length - 1; k++) {
+            const len = Math.abs(pts[k + 1][0] - pts[k][0]) + Math.abs(pts[k + 1][1] - pts[k][1])
+            if (len > best) {
+              best = len
+              mid = [(pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2]
+            }
+          }
           const label = formatAmountShort(p.amount)
-          const lw = label.length * 5.4 + 6
-          const mx = (sx + ex) / 2
-          const my = (sy + ey) / 2
+          const lw = label.length * 6.2 + 8
+          // Keep the label inside the drawing, even on the margin lanes.
+          const labelX = Math.min(Math.max(mid[0], lw / 2 + 2), VIEW_W - lw / 2 - 2)
+          const width = 1 + 1.5 * Math.sqrt(Number(p.amount) / Number(largest))
+          const [sx, sy] = pts[0]
+          const [ex, ey] = pts[pts.length - 1]
           return (
             <g key={`${p.debtor}>${p.creditor}`}>
-              <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="currentColor" strokeWidth={width.toFixed(2)} strokeOpacity={0.4} markerEnd={`url(#${markerId})`}>
+              <path d={d} fill="none" stroke="#8b96a5" strokeOpacity="0.75" strokeWidth={width.toFixed(2)} strokeLinejoin="round">
                 <title>{`${short(p.debtor)} → ${short(p.creditor)}: ${formatAmount(p.amount)} FUSD`}</title>
-              </line>
-              <rect x={mx - lw / 2} y={my - 7} width={lw} height={14} rx="3" fill="var(--surface, #fff)" fillOpacity="0.9" />
-              <text x={mx} y={my + 3.5} textAnchor="middle" fontSize="9" fill="currentColor" fontFamily="var(--font-mono)">
+              </path>
+              <rect x={sx - 3} y={sy - 3} width="6" height="6" fill="#e6edf3" />
+              <rect x={ex - 3} y={ey - 3} width="6" height="6" fill="#0a0c0f" stroke="#e6edf3" strokeWidth="1.2" />
+              <rect x={labelX - lw / 2} y={mid[1] - 8} width={lw} height="16" rx="3" fill="#0a0c0f" stroke="#2a313a" />
+              <text x={labelX} y={mid[1] + 4} textAnchor="middle" fontSize="11" fill="#cdd5df" fontFamily="var(--font-mono)">
                 {label}
               </text>
             </g>
           )
         })}
-        {[...at].map(([w, p]) => (
-          <g key={w}>
-            <rect x={p.x} y={p.y} width={BOX_W} height={BOX_H} rx="6" fill="var(--surface, #fff)" stroke="currentColor" />
-            <text x={p.x + 10} y={p.y + 18} fontSize="11" fontWeight="600" fill="currentColor">
-              {short(w)}
-            </text>
-            <text x={p.x + 10} y={p.y + 34} fontSize="9" fill="currentColor" fillOpacity="0.7">
-              {`owes ${formatAmountShort(totals.get(w)!.owes)} · owed ${formatAmountShort(totals.get(w)!.owed)}`}
-            </text>
-          </g>
-        ))}
+        {[...at].map(([w, p]) => {
+          const t = totals.get(w)!
+          return (
+            <g key={w}>
+              <rect x={p.x} y={p.y} width={BOX_W} height={BOX_H} rx="4" fill="#05070a" stroke="#2a313a" />
+              {p.zone === 'owed' ? (
+                <rect x={p.x + 12} y={p.y + 12} width="7" height="7" fill="#9ecbff" />
+              ) : (
+                <rect x={p.x + 12.5} y={p.y + 12.5} width="6" height="6" fill="none" stroke="#8b96a5" />
+              )}
+              <text x={p.x + 26} y={p.y + 20} fontSize="13" fill="#eef2f6" fontFamily="inherit">
+                {short(w)}
+              </text>
+              <text x={p.x + 26} y={p.y + 39} fontSize="11" fill="#7d8590" fontFamily="inherit">
+                {`owes ${formatAmountShort(t.owes)} · owed ${formatAmountShort(t.owed)}`}
+              </text>
+            </g>
+          )
+        })}
       </svg>
     </figure>
   )
@@ -438,7 +495,7 @@ export default function Planner() {
                 <Graph title="Before" invoices={invoices} amounts={before} />
                 <Graph title="After all plans" invoices={invoices} amounts={result.leftover} />
               </div>
-              <p className="muted">Each box shows what the wallet owes and is owed. Arrows point from debtor to creditor; line width follows the amount, relative to the largest pair.</p>
+              <p className="muted">Each box shows what the wallet owes and is owed. ■ pays, □ receives. Line width follows the amount, relative to the largest pair.</p>
             </Card>
 
             <Card title="Plans in execution order">

@@ -1026,6 +1026,29 @@ textarea.input {
   font-size: 12px;
 }
 
+/* Planner before/after diagram: dark panel, scrolls sideways on phones instead of shrinking the labels. */
+.planner-graph {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid #1d2229;
+  border-radius: 12px;
+  background: #0a0c0f;
+}
+
+.planner-graph figcaption {
+  color: #9aa4b1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.planner-graph svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+
 /* Copy-paste command blocks (Judge page). Scroll inside the block instead of widening the page. */
 .code {
   max-width: 100%;
