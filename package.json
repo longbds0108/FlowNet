@@ -29,6 +29,8 @@
     "testnet:all": "node scripts/run-all.ts",
     "t06": "node scripts/t06.ts",
     "test:python": "python3 test_solver.py",
+    "parity:solver": "node scripts/solver-parity.ts",
+    "coverage": "node scripts/coverage.ts",
     "mcp": "node packages/mcp/src/server.ts",
     "status:render": "node scripts/render-status.ts",
     "status:check": "node scripts/render-status.ts --check",

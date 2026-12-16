@@ -1,0 +1,31 @@
+{
+  "generated_utc": "2026-12-16T15:48:09.095Z",
+  "measure": "node --test --experimental-test-coverage, line / branch / function %",
+  "target_line_percent": 85,
+  "packages": [
+    {
+      "name": "schema",
+      "line": 86.51,
+      "branch": 89.37,
+      "functions": 80.13,
+      "target": 85,
+      "meets_target": true
+    },
+    {
+      "name": "verifier",
+      "line": 60.6,
+      "branch": 78.45,
+      "functions": 47.45,
+      "target": 85,
+      "meets_target": false
+    },
+    {
+      "name": "mcp",
+      "line": 63.91,
+      "branch": 66.75,
+      "functions": 57.21,
+      "target": 85,
+      "meets_target": false
+    }
+  ]
+}

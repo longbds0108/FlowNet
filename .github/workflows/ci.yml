@@ -31,6 +31,8 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run test:python
+      - run: npm run parity:solver
+      - run: npm run coverage
       - run: npm run verify:offline
       - run: npm run check:branding
       - run: npm run status:check
