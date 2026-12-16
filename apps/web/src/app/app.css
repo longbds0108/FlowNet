@@ -1449,3 +1449,48 @@ textarea.input {
 .app-side .wallet-panel--column {
   min-width: 0;
 }
+
+/* ---------- Settled plan banner ---------- */
+
+.settled-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-5);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+}
+
+.settled-banner__label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.settled-banner__time {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.settled-banner__stats {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.settled-banner__stats dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.settled-banner__stats dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}

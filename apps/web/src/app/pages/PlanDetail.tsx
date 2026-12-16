@@ -8,7 +8,7 @@ import { download, nowSec, referenceOf, useVault } from '../data'
 import { Link } from '../router'
 import { useChain, useWallet } from '../state'
 import { useTx } from '../tx'
-import { alias, Amount, Card, Full, Notice, PageHead, StatusBadge, relative, time } from '../ui'
+import { alias, Amount, Card, DateTime, Full, Notice, PageHead, StatusBadge, relative, time } from '../ui'
 import { Approvals } from './Settlements'
 
 const who = (a: string, me: string | null) => (a === me ? 'you' : alias(a) ?? `${a.slice(0, 5)}…${a.slice(-3)}`)
@@ -153,19 +153,38 @@ export default function PlanDetail({ hash }: { hash: string }) {
         lead={<>Proposed by {who(plan.proposer, me)}{proposeEvent ? <> · <a href={explorerTx(proposeEvent.txHash)} target="_blank" rel="noreferrer">propose tx <ExternalLink size={12} /></a></> : null}</>}
         actions={
           <>
+            <Link to={`/verify?plan=${hash}`} className="btn btn--ghost">Verify</Link>
             <ShareLink hash={hash} />
             <button className="btn btn--ghost" onClick={() => download(`plan-${hash.slice(0, 12)}.json`, toJson({ hash, plan, receipt }))}>Export</button>
           </>
         }
       />
+      {settled && receipt && (
+        <section className="settled-banner" aria-label="Settlement result">
+          <div>
+            <p className="settled-banner__label">Settled</p>
+            <p className="settled-banner__time"><DateTime sec={receipt.settledAt} /> · ledger {receipt.ledger}</p>
+          </div>
+          <dl className="settled-banner__stats">
+            <div><dt>Cleared</dt><dd><Amount units={receipt.totalApplied} /></dd></div>
+            <div><dt>Paid from vault</dt><dd><Amount units={receipt.totalPaid} /></dd></div>
+          </dl>
+          {settleEvent && (
+            <a className="btn btn--ghost btn--sm" href={explorerTx(settleEvent.txHash)} target="_blank" rel="noreferrer">
+              Settle transaction <ExternalLink size={12} aria-hidden="true" />
+              <span className="sr-only">(opens StellarExpert)</span>
+            </a>
+          )}
+        </section>
+      )}
       {!hashOk && <Notice tone="error">Hash mismatch: this browser computes {recomputed}. Approval is disabled.</Notice>}
       {stale && open && <Notice tone="warn">An invoice in this plan changed after it was proposed. It cannot become Ready; cancel it (or wait for expiry) and recompute.</Notice>}
 
       <Card title="Plan">
         <dl className="kv">
           <div><dt>Plan hash</dt><dd><Full value={hash} /></dd></div>
-          <div><dt>Status</dt><dd><StatusBadge status={plan.status} /> {hashOk && <span className="tag tag--ok">hash recomputed here</span>}</dd></div>
-          <div><dt>Deadline</dt><dd>{time(plan.expiresAt)} ({relative(plan.expiresAt)})</dd></div>
+          <div><dt>Status</dt><dd><StatusBadge status={plan.status} /> {hashOk && <span className="tag tag--ok" title="This browser computed the plan hash again from the stored plan. It matches the hash in the link, so the content is the one that was approved.">✓ Hash matches (recomputed in this browser)</span>}</dd></div>
+          {!settled && <div><dt>Deadline</dt><dd>{time(plan.expiresAt)} ({relative(plan.expiresAt)})</dd></div>}
           <div><dt>Contract</dt><dd className="mono break">{DEPLOYMENT.flownet_contract_id}</dd></div>
           <div><dt>Asset</dt><dd>{code} · <span className="mono break">{DEPLOYMENT.asset.issuer}</span>{DEPLOYMENT.asset.simulated && <span className="tag tag--warn">simulated</span>}</dd></div>
           <div><dt>Approvals</dt><dd><Approvals plan={plan} /></dd></div>
@@ -224,7 +243,7 @@ export default function PlanDetail({ hash }: { hash: string }) {
           <dl className="kv">
             <div><dt>Cleared</dt><dd><Amount units={receipt.totalApplied} full /></dd></div>
             <div><dt>Paid out of the vault</dt><dd><Amount units={receipt.totalPaid} full /></dd></div>
-            <div><dt>Settled</dt><dd>{time(receipt.settledAt)} · ledger {receipt.ledger}</dd></div>
+            <div><dt>Settled</dt><dd><DateTime sec={receipt.settledAt} /> · ledger {receipt.ledger}</dd></div>
             <div><dt>Digest</dt><dd><Full value={receipt.digest} /></dd></div>
             {settleEvent && <div><dt>Settle transaction</dt><dd><a href={explorerTx(settleEvent.txHash)} target="_blank" rel="noreferrer" className="mono">{settleEvent.txHash.slice(0, 16)}… <ExternalLink size={12} /></a></dd></div>}
           </dl>
