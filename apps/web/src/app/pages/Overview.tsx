@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
+import { Check } from 'lucide-react'
 
+import { demoSteps, nextStep } from '../guide'
 import { useInvoices, usePlans, useVault } from '../data'
 import { Link } from '../router'
 import { useChain, useWallet } from '../state'
@@ -22,6 +24,8 @@ export default function Overview() {
   const groupOutstanding = open.reduce((s, i) => s + i.remaining, 0n)
   const openPlans = plans.filter((p) => ['Proposed', 'Approving', 'Ready'].includes(p.status))
   const myOpenPlans = w.address ? openPlans.filter((p) => p.members.includes(w.address!)) : []
+  const steps = demoSteps({ connected: !!w.address, invoices: all, plans, vault })
+  const next = nextStep(steps)
 
   return (
     <>
@@ -31,6 +35,25 @@ export default function Overview() {
       />
       {chain.data?.historyGap && <Notice tone="warn">Part of the contract history is older than the RPC retention window. Lists may be incomplete; balances are still read live.</Notice>}
       {unknown.length > 0 && <Notice tone="warn">{unknown.length} invoice(s) could not be read (archived or unreadable) and are shown as Unknown, not zero.</Notice>}
+
+      <Card title="Guided demo" actions={<span className="muted">{steps.filter((st) => st.done).length} of {steps.length} done</span>}>
+        <p className="muted">
+          Each step is checked against the contract, not stored in the browser. Use it as a checklist for a Testnet run.
+          {next ? <> Next: <strong>{next.title}</strong>.</> : ' Every step is done.'}
+        </p>
+        <ol className="guide-steps">
+          {steps.map((st, i) => (
+            <li key={st.id} className={st.done ? 'guide-step guide-step--done' : st.id === next?.id ? 'guide-step guide-step--next' : 'guide-step'}>
+              <span className="guide-step__mark" aria-hidden="true">{st.done ? <Check size={14} /> : i + 1}</span>
+              <div className="guide-step__body">
+                <div className="guide-step__title">{st.title}{st.done && <span className="sr-only"> (done)</span>}</div>
+                <p className="muted">{st.detail}</p>
+              </div>
+              <Link to={st.to} className="btn btn--ghost btn--sm">{st.done ? 'Open' : 'Go'}</Link>
+            </li>
+          ))}
+        </ol>
+      </Card>
 
       {w.address && (
         <Card

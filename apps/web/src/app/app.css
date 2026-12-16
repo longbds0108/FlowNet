@@ -1160,3 +1160,60 @@ textarea.input {
     transition: none;
   }
 }
+
+/* Guided demo checklist on /overview */
+.guide-steps {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.guide-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #d9dfdc);
+  border-radius: 10px;
+}
+
+.guide-step--next {
+  border-color: currentColor;
+}
+
+.guide-step__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-step--done .guide-step__mark {
+  background: var(--ok-bg, #e4f5ec);
+  color: var(--ok, #1d6b43);
+}
+
+.guide-step__title {
+  font-weight: 600;
+}
+
+.guide-step p {
+  margin: 2px 0 0;
+}
+
+@media (max-width: 560px) {
+  .guide-step {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .guide-step .btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
