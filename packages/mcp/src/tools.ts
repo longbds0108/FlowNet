@@ -203,7 +203,7 @@ interface EvidenceIndex {
 export async function verifyTx(txHashInput: string) {
   const hash = hash32(txHashInput, 'tx_hash')
   const r = await server(CHAIN).getTransaction(hash)
-  const index = path.join(ROOT, 'apps/web/public/evidence/index.json')
+  const index = path.join(ROOT, 'apps/web/public/data/evidence-index.json')
   const bundle = existsSync(index)
     ? (JSON.parse(readFileSync(index, 'utf8')) as EvidenceIndex).bundles.find((b) => b.tx_hashes.includes(hash))
     : undefined

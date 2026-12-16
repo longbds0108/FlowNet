@@ -1,5 +1,6 @@
 /** Public evidence index written by scripts/publish-evidence.ts. */
 import { useEffect, useState } from 'react'
+import { withBase } from '../lib/base'
 
 export interface BundleEntry {
   epoch: string
@@ -26,7 +27,7 @@ export interface EvidenceIndex {
 let cached: Promise<EvidenceIndex> | null = null
 
 export function loadIndex(): Promise<EvidenceIndex> {
-  cached ??= fetch('/evidence/index.json').then((r) => {
+  cached ??= fetch(withBase('/data/evidence-index.json')).then((r) => {
     if (!r.ok) throw new Error(`evidence index: HTTP ${r.status}`)
     return r.json() as Promise<EvidenceIndex>
   })

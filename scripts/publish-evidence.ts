@@ -1,6 +1,8 @@
 /**
- * Copies every evidence bundle into apps/web/public/evidence and writes an
- * index.json the web /evidence page reads. Each bundle is verified first with
+ * Copies every evidence bundle into apps/web/public/evidence and writes
+ * apps/web/public/data/evidence-index.json, which the web /evidence page reads.
+ * The index lives outside evidence/ because Vercel serves evidence/index.json for
+ * the /evidence route and the app page would never load. Each bundle is verified first with
  * the independent verifier (online unless --offline); the verdict is stored
  * next to the copy as verification.json. Source bundles are never modified.
  *
@@ -71,7 +73,7 @@ for (const epoch of readdirSync(SRC).sort()) {
   }
 }
 
-writeFileSync(path.join(OUT, 'index.json'), toJson({ generated_at_utc: new Date().toISOString(), bundles: index }) + '\n')
+writeFileSync(path.join(ROOT, 'apps/web/public/data/evidence-index.json'), toJson({ generated_at_utc: new Date().toISOString(), bundles: index }) + '\n')
 
 // Local (non-chain) reference data shown on /benchmark.
 mkdirSync(DATA, { recursive: true })
