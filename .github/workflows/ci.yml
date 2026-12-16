@@ -32,6 +32,7 @@ jobs:
       - run: npm run test:python
       - run: npm run verify:offline
       - run: npm run check:branding
+      - run: npm run status:check
 
   e2e-mocked:
     name: Playwright E2E (mocked Testnet RPC)

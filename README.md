@@ -147,42 +147,35 @@ left by an interrupted run, and a withdraw of 3 FUSD. Both are described in
 
 ## Status
 
-### Done and checked in the repository
+<!-- status:begin -->
+Generated from docs/status.json by scripts/render-status.ts. Edit that file, not this table.
+Updated 2026-12-16: 7 done · 6 partly done · 7 not run · 2 TODO (human). Live version: [/judge](https://flownet-alpha.vercel.app/judge).
 
-| Area | Evidence (run on 2026-12-16 unless noted) |
-|---|---|
-| Contract (invoice, vault, plan, settle, cancel, expire, dispute) | `cargo test`: 28 of 28 pass. No file under `contracts/` or the Cargo files has changed since the P0 build (075a1ba). Config got one new key, `live_url`, and no existing value changed |
-| Hash vectors | Golden vectors in [golden.json](packages/schema/vectors/golden.json), checked by the TypeScript tests |
-| Solver and planner | Schema tests: 26 pass, including a brute-force oracle on 300 random graphs and 200-case property tests for the planner |
-| Verifier | 9 of 9 pass; `verify:offline` checks every committed bundle |
-| Web app | 15 of 15 unit tests pass; lint and typecheck clean; production build with every chunk under 500 kB |
-| Offline end-to-end | `npm run e2e`: 28 of 28 pass against the mocked RPC |
-| MCP server | 10 of 10 pass. Stdio start and `tools/list` checked by hand. No live AI-client session |
-| Guided demo, error map, landing page | Unit tests in `guide.test.ts`, `errors.test.ts`. Contract error codes match `contracts/flownet/src/errors.rs` |
-| Pilot page | Candidate groups, four-week process, and a labelled estimate from a user's CSV. The contact form stays disabled until `VITE_PILOT_EMAIL` is set |
-| Deployment | Vercel production is live at https://flownet-alpha.vercel.app (deployed 2026-12-16 from the local folder with the Vercel CLI). The GitHub Pages workflow is in the repository and has not been run |
-
-### Partly done
-
-| Item | What is missing |
-|---|---|
-| Testnet evidence | 7 runs of 6 scenarios, not the spec's 3 runs of 10. All with demo wallets |
-| Wallet coverage | Only Hana was used for a trustline and a deposit, on 2026-12-16 ([record](evidence/manual/2026-12-16-hana-wallet.md)). Other wallets are wired through the kit but not tried |
-| Planner page | Uses one liquidity value for every wallet. Per-wallet budgets are not built |
-| Acceptance T03 | Unit-tested. Not run in a browser session |
-| CI | Workflow written. No GitHub run recorded |
-
-### Not done
-
-| Item | Why |
-|---|---|
-| Scripted T06 and T20 | Not written. T06 is blocked in the app, not in a script. T20 needs a real RPC timeout, which has not been reproduced |
-| `scripts/run-all.ts` | Not written. No multi-run automation exists |
-| T22 | Not run. No entry was archived during testing |
-| User interviews | 0 conducted. See [docs/interviews.md](docs/interviews.md). TODO (human) |
-| Market evidence | Desk research only, with sources and limits in [docs/market.md](docs/market.md) |
-| CSV presets for QuickBooks, Xero and MISA | Not built |
-| Formatting and stricter typing | Prettier not added. Strict TypeScript for `schema`, `verifier` and `mcp` not added |
+| Area | ID | State | Item | Evidence |
+|---|---|---|---|---|
+| Working product | W1 | Done | Contract on Testnet, 28 contract tests, source unchanged since the P0 build | cargo test; git log -- contracts/ |
+| Working product | W2 | Done | Live app on Vercel production, public without login | config/testnet.json live_url |
+| Working product | W3 | Done | RPC reads retry with backoff; reconnecting state; no zeros while data is unknown | packages/schema/src/retry.test.ts; apps/web/e2e/rpc-resilience.spec.ts |
+| Working product | W4 | Done | Offline verifier checks every committed evidence bundle | npm run verify:offline |
+| Working product | W5 | Done | Browser verification by plan hash, transaction hash and bundle | /verify and /judge; apps/web/e2e/verify.spec.ts |
+| Working product | W6 | Partly done | Testnet runs: 7 runs of 6 scenarios, not the target of 3 runs of 10 | evidence/2026-12-15-p30-L6265094 |
+| Working product | W7 | Partly done | Wallet signing on Testnet with one wallet only (Hana: trustline and deposit) | evidence/manual/2026-12-16-hana-wallet.md |
+| Working product | W8 | NOT_RUN | Full propose, approve, settle through the UI with 2 or 3 wallets | none yet |
+| Working product | W9 | NOT_RUN | Scripted T06: wrong network, issuer or trustline is blocked before any send | none yet |
+| Working product | W10 | NOT_RUN | Scripted T20: timeout after send, hash stored first, no automatic resend | none yet |
+| Working product | W11 | NOT_RUN | T22: archived entry restored and then read again | none yet |
+| Working product | W12 | TODO (human) | Live round trip with 2 or 3 wallets, then the UI bundle committed to evidence/ui/ | HUMAN_TASKS.md |
+| Innovation | I1 | Partly done | Group planner is greedy; it has no proof against the best split of a whole network | packages/schema/src/planner.test.ts (invariants only) |
+| Innovation | I2 | Partly done | MCP server: tested in process and over stdio; no session with a real AI client | packages/mcp/src/*.test.ts; docs/mcp.md |
+| Innovation | I3 | NOT_RUN | Network-wide optimal planner and a benchmark on 10 to 100 wallets | none yet |
+| Market fit | M1 | TODO (human) | User interviews: 0 conducted | docs/interviews.md |
+| Market fit | M2 | Partly done | CSV import: the app's own layout only; accounting presets not built | packages/schema/src/csv.ts |
+| Market fit | M3 | Partly done | Market notes use only sources that were opened and checked | docs/market.md |
+| Code quality | Q1 | Done | Lint, typecheck, unit tests, build, offline verify and the test-asset label check pass locally | npm run lint, typecheck, test, build, verify:offline, check:branding |
+| Code quality | Q2 | Done | The test asset is labelled FUSD everywhere the app shows an amount | npm run check:branding scans apps/web/dist |
+| Code quality | Q3 | NOT_RUN | CI has not run on GitHub yet | .github/workflows/ci.yml |
+| Code quality | Q4 | NOT_RUN | Prettier and strict TypeScript for schema, verifier and mcp | none yet |
+<!-- status:end -->
 
 ## Built during the hackathon
 

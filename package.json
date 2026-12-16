@@ -26,6 +26,8 @@
     "verify:offline": "bash scripts/verify-offline.sh",
     "check:branding": "node scripts/check-branding.ts",
     "test:python": "python3 test_solver.py",
-    "mcp": "node packages/mcp/src/server.ts"
+    "mcp": "node packages/mcp/src/server.ts",
+    "status:render": "node scripts/render-status.ts",
+    "status:check": "node scripts/render-status.ts --check"
   }
 }
