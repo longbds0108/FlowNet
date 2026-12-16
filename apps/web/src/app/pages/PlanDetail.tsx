@@ -4,6 +4,7 @@ import { formatAmountShort, planHash, sc, toJson, walletChanges, type InvoiceVie
 
 import { accountInfo, getInvoice, getPlan, type AccountInfo } from '../chain'
 import { DEPLOYMENT, explorerTx } from '../config'
+import { exportSettledPlan, recordBeforeSettle } from '../evidenceExport'
 import { download, nowSec, referenceOf, useVault } from '../data'
 import { Link, useSearch } from '../router'
 import { useChain, useWallet } from '../state'
@@ -70,6 +71,9 @@ export default function PlanDetail({ hash }: { hash: string }) {
   const [acct, setAcct] = useState<AccountInfo | null>(null)
   const { vault } = useVault(w.address)
   const receipt = chain.data?.receipts.get(hash) ?? null
+  const [busy, setBusy] = useState<'settle' | 'export' | null>(null)
+  const [message, setMessage] = useState<{ tone: 'ok' | 'error' | 'warn'; text: string } | null>(null)
+  const [publishExport, setPublishExport] = useState(false)
   const settleEvent = chain.data?.events.find((e) => e.type === 'settled' && e.key === hash)
   const proposeEvent = chain.data?.events.find((e) => e.type === 'proposed' && e.key === hash)
 
@@ -101,6 +105,34 @@ export default function PlanDetail({ hash }: { hash: string }) {
   const recomputed = planHash({ networkId: DEPLOYMENT.network_id, contract: DEPLOYMENT.flownet_contract_id, token: DEPLOYMENT.expected_sac_id, proposer: plan.proposer, nonce: plan.nonce, expiresAt: plan.expiresAt, lines: plan.lines })
   const hashOk = recomputed === hash
   const settled = plan.status === 'Settled'
+
+  /** Reads the state the settlement will change, then sends Settle. The record is local and is used by the export. */
+  const settleNow = async () => {
+    setBusy('settle')
+    setMessage(null)
+    try {
+      await recordBeforeSettle(plan)
+    } catch (e) {
+      setBusy(null)
+      setMessage({ tone: 'error', text: `Settle was not sent. The state before settlement could not be read from Testnet: ${e instanceof Error ? e.message : String(e)}` })
+      return
+    }
+    setBusy(null)
+    tx.run({ title: 'Settle plan', method: 'settle', args: [sc.bytes32(hash)], summary: [['Plan hash', <span className="mono break">{hash}</span>], ['Payouts', plan.members.filter((_, i) => plan.nets[i] < 0n).map((m) => `${who(m, me)} ${formatAmountShort(-plan.nets[plan.members.indexOf(m)])} ${code}`).join(', ') || 'none (netting only)']], statement: 'All invoices and transfers succeed together or nothing changes. You pay only the network fee.' })
+  }
+
+  const exportNow = async () => {
+    setBusy('export')
+    setMessage(null)
+    try {
+      const name = await exportSettledPlan(plan, publishExport ? 'public' : 'private')
+      setMessage({ tone: 'ok', text: `Downloaded ${name}. Check it with npm run verify -- ${name}, or on the Verify page.` })
+    } catch (e) {
+      setMessage({ tone: 'error', text: e instanceof Error ? e.message : String(e) })
+    } finally {
+      setBusy(null)
+    }
+  }
   const now = nowSec()
   const expired = now >= plan.expiresAt
   const open = ['Proposed', 'Approving', 'Ready'].includes(plan.status)
@@ -254,6 +286,16 @@ export default function PlanDetail({ hash }: { hash: string }) {
             <div><dt>Digest</dt><dd><Full value={receipt.digest} /></dd></div>
             {settleEvent && <div><dt>Settle transaction</dt><dd><a href={explorerTx(settleEvent.txHash)} target="_blank" rel="noreferrer" className="mono">{settleEvent.txHash.slice(0, 16)}… <ExternalLink size={12} /></a></dd></div>}
           </dl>
+          <div className="export-row">
+            <button className="btn btn--ghost" disabled={busy !== null} onClick={() => void exportNow()}>
+              {busy === 'export' ? 'Reading Testnet…' : 'Export evidence bundle'}
+            </button>
+            <label className="check">
+              <input type="checkbox" checked={publishExport} onChange={(e) => setPublishExport(e.target.checked)} /> Mark as public (share: public), so the next evidence publish includes it
+            </label>
+            <p className="field-hint">One JSON file, signed in the web UI. It contains addresses, invoice references and amounts. Check it with the verifier before you share it.</p>
+          </div>
+          {message && <Notice tone={message.tone}>{message.text}</Notice>}
         </Card>
       )}
 
@@ -261,8 +303,8 @@ export default function PlanDetail({ hash }: { hash: string }) {
         <div className="action-bar">
           <button className="btn btn--primary" disabled={!!approveBlock && w.canSign} onClick={w.canSign ? (approveBlock ? undefined : approve) : () => void w.connect()} title={approveBlock ?? undefined}>Approve</button>
           {plan.status === 'Ready' && !expired && (
-            <button className="btn btn--primary" disabled={!w.canSign} onClick={() => tx.run({ title: 'Settle plan', method: 'settle', args: [sc.bytes32(hash)], summary: [['Plan hash', <span className="mono break">{hash}</span>], ['Payouts', plan.members.filter((_, i) => plan.nets[i] < 0n).map((m) => `${who(m, me)} ${formatAmountShort(-plan.nets[plan.members.indexOf(m)])} ${code}`).join(', ') || 'none (netting only)']], statement: 'All invoices and transfers succeed together or nothing changes. You pay only the network fee.' })}>
-              Settle
+            <button className="btn btn--primary" disabled={!w.canSign || busy !== null} onClick={() => void settleNow()}>
+              {busy === 'settle' ? 'Reading state…' : 'Settle'}
             </button>
           )}
           {member && <button className="btn btn--ghost" disabled={!w.canSign} onClick={() => tx.run({ title: 'Cancel plan', method: 'cancel', args: [sc.bytes32(hash), sc.address(me!)], summary: [['Plan hash', <span className="mono break">{hash}</span>]], statement: 'Cancels the whole plan for everyone and returns every locked amount to available.' })}>Cancel plan</button>}

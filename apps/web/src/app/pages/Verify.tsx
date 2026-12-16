@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
-import { bundleFrom, verifyBundle, type Verdict } from '@flownet/verifier'
+import { bundleFrom, entriesFromUiBundle, isUiBundleText, verifyBundle, type Verdict } from '@flownet/verifier'
 
 import { checkPlan, checkTx, type Row } from '../checks'
 import { DEPLOYMENT, explorerTx } from '../config'
+import { withBase } from '../../lib/base'
 import { fetchBundleFiles, loadIndex, VERDICT_TONE, type BundleEntry } from '../evidence'
 import { Link, navigate, useSearch } from '../router'
 import { useChain } from '../state'
@@ -164,14 +165,22 @@ function ByBundle({ initial }: { initial: string | null }) {
   useEffect(() => {
     if (!initial) return
     let live = true
-    loadIndex()
-      .then(async (idx) => {
+    const load = initial.startsWith('/evidence/ui/')
+      ? fetch(withBase(initial))
+          .then((r) => {
+            if (!r.ok) throw new Error(`No UI bundle at ${initial}`)
+            return r.text()
+          })
+          .then((text) => {
+            if (live) return runEntries(initial.split('/').pop() ?? 'ui bundle', entriesFromUiBundle(text))
+          })
+      : loadIndex().then(async (idx) => {
         const entry = idx.bundles.find((b) => b.path === initial)
         if (!entry) throw new Error(`No published bundle at ${initial}`)
         const files = await fetchBundleFiles(entry)
         if (live) await runEntries(entry.run_id, files)
       })
-      .catch((e) => live && setError(e instanceof Error ? e.message : String(e)))
+    load.catch((e) => live && setError(e instanceof Error ? e.message : String(e)))
     return () => {
       live = false
     }
@@ -181,7 +190,7 @@ function ByBundle({ initial }: { initial: string | null }) {
   return (
     <>
       <Card title="Evidence bundle">
-        <p>Select every file of one bundle folder (manifest.json, SHA256SUMS and the rest). Files are read in this browser and never uploaded anywhere.</p>
+        <p>Select every file of one bundle folder (manifest.json, SHA256SUMS and the rest), or one bundle file exported from the web app (flownet-ui-bundle-….json). Files are read in this browser and never uploaded anywhere.</p>
         <div className="inline-form">
           <label className="btn btn--ghost">
             Choose files
@@ -191,10 +200,21 @@ function ByBundle({ initial }: { initial: string | null }) {
               className="sr-only"
               onChange={async (e) => {
                 const list = [...(e.target.files ?? [])]
+                e.target.value = ''
                 if (!list.length) return
+                if (list.length === 1) {
+                  const text = await list[0].text()
+                  if (isUiBundleText(text)) {
+                    try {
+                      await runEntries(list[0].name, entriesFromUiBundle(text))
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : String(err))
+                    }
+                    return
+                  }
+                }
                 const entries = await Promise.all(list.map(async (f) => [f.name, new Uint8Array(await f.arrayBuffer())] as [string, Uint8Array]))
                 runEntries('uploaded bundle', entries)
-                e.target.value = ''
               }}
             />
           </label>
