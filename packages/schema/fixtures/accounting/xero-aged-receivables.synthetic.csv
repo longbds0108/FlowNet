@@ -1,0 +1,7 @@
+Contact,Invoice Number,Invoice Date,Due Date,Amount Due
+Synthetic Customer Beta,SYN-XR-101,2026-11-01,2026-12-01,"1,200.00"
+Synthetic Customer Delta,SYN-XR-102,2026-11-02,2026-12-02,75.25
+Synthetic Customer Beta,SYN-XR-101,2026-11-04,2026-12-04,10.00
+Synthetic Customer Epsilon,SYN-XR-103,2026-11-05,2026-02-31,500.00
+Synthetic Customer Epsilon,SYN-XR-104,2026-11-06,2026-12-06,0.00
+Total,,,,1285.25

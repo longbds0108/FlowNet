@@ -100,6 +100,11 @@ export function previewCsv(text: string, opts: { asset: string; maxRows?: number
     seen.set(key, line)
     accepted.push({ line, reference, debtor, creditor, amount, asset, dueAt, partialOk: partialRaw === 'true' })
   }
+  return finishPreview(accepted, duplicates, errors)
+}
+
+/** Shared by the generic and accounting previews: the normalised rows and their digest. */
+export function finishPreview(accepted: CsvRow[], duplicates: CsvPreview['duplicates'], errors: CsvError[]): CsvPreview {
   const normalized = accepted
     .map((r) =>
       [

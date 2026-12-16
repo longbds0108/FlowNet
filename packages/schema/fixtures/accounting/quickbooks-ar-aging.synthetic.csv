@@ -1,0 +1,7 @@
+Date,Transaction Type,Num,Name,Due Date,Open Balance
+2026-11-01,Invoice,SYN-QB-001,Synthetic Customer Beta,2026-12-01,1200.00
+2026-11-03,Invoice,SYN-QB-002,"Synthetic Customer, Gamma",2026-12-03,850.50
+2026-11-05,Invoice,SYN-QB-003,Synthetic Customer Delta,2026-12-05,0.00
+2026-11-07,Invoice,SYN-QB-004,Synthetic Customer Unknown,2026-12-07,300.00
+2026-11-09,Invoice,SYN-QB-005,Synthetic Customer Epsilon,31/12/2026,410.00
+Total for Synthetic Customers,,,,,2760.50
