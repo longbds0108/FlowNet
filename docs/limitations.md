@@ -10,7 +10,7 @@ This is a testnet prototype. It has **not been audited** and must not hold real 
   - No fiat, lending or payment guarantee.
 - **Plan size.** The contract limits each plan to 4 members, 6 lines and 3 receivers. Larger groups must be split.
 - **Planner.** [planner.ts](../packages/schema/src/planner.ts) is greedy. Its tests check invariants (balance, limits, no duplicate lines, funding within budget). They do not prove that it finds the best split of every network. The `/planner` page uses one liquidity value for every wallet. Per-wallet budgets are not built.
-- **Live deployment.** No public URL exists yet. TODO (human): deploy and set `live_url` in [config/testnet.json](../config/testnet.json). Neither Vercel nor GitHub Pages has been run.
+- **Live deployment.** Vercel production is at https://flownet-alpha.vercel.app, deployed from the local folder with the Vercel CLI. It is not built from a Git push. GitHub Pages has not been run.
 - **Pilot page.** The contact form stays disabled until `VITE_PILOT_EMAIL` is set at build time. The liquidity figure on the page is an estimate from the user's CSV, labelled as such.
 - **Test asset.** FUSD is a test asset issued by a project key. It has no value and is not USDC. Circle's Testnet USDC comes only from a captcha faucet, which could not be automated.
 - **Identity.** One business is one Stellar account. Legal identity, signing authority and whether an offset is legally effective are outside the system.

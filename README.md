@@ -22,7 +22,7 @@ npm ci && npm run dev        # http://localhost:5173 (landing at /, app at /over
 
 | What to check | Where | Value |
 |---|---|---|
-| Live deployment | Vercel or GitHub Pages | TODO (human): deploy, then set `live_url` in [config/testnet.json](config/testnet.json). Until then there is no public URL. |
+| Live app | https://flownet-alpha.vercel.app (Vercel production, public without login) | Set in `live_url` in [config/testnet.json](config/testnet.json). The site runs on Testnet only |
 | Canonical plan hash | /verify → By plan hash | `ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27` |
 | Canonical settle transaction | [stellar.expert](https://stellar.expert/explorer/testnet/tx/ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d) (ledger 6265178) | `ae3901920ecfd580…dd586d`, sent by a non-member, which settle allows |
 | Re-verify the bundle | terminal, no network | `npm run verify -- evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z --offline` (expect exit 0, `VERIFIED_LOCAL`) |
@@ -160,7 +160,7 @@ left by an interrupted run, and a withdraw of 3 FUSD. Both are described in
 | MCP server | 10 of 10 pass. Stdio start and `tools/list` checked by hand. No live AI-client session |
 | Guided demo, error map, landing page | Unit tests in `guide.test.ts`, `errors.test.ts`. Contract error codes match `contracts/flownet/src/errors.rs` |
 | Pilot page | Candidate groups, four-week process, and a labelled estimate from a user's CSV. The contact form stays disabled until `VITE_PILOT_EMAIL` is set |
-| Static deploy config | `vercel.json` and the GitHub Pages workflow are in the repository. Neither has been deployed |
+| Deployment | Vercel production is live at https://flownet-alpha.vercel.app (deployed 2026-12-16 from the local folder with the Vercel CLI). The GitHub Pages workflow is in the repository and has not been run |
 
 ### Partly done
 
@@ -176,7 +176,6 @@ left by an interrupted run, and a withdraw of 3 FUSD. Both are described in
 
 | Item | Why |
 |---|---|
-| Live URL | TODO (human): deploy to Vercel or GitHub Pages, then set `live_url` |
 | Scripted T06 and T20 | Not written. T06 is blocked in the app, not in a script. T20 needs a real RPC timeout, which has not been reproduced |
 | `scripts/run-all.ts` | Not written. No multi-run automation exists |
 | T22 | Not run. No entry was archived during testing |
