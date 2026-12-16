@@ -30,7 +30,7 @@
   color: inherit;
 }
 
-.app a:not(.btn):not(.app-nav__link):not(.app-brand) {
+.app a:not(.btn):not(.app-nav__link):not(.app-brand):not(.app-top__brand) {
   color: var(--primary);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1536,6 +1536,7 @@ textarea.input {
   align-items: center;
   min-height: 44px;
   color: var(--app-text);
+  text-decoration: none;
 }
 
 .sync__dot {
