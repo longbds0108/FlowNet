@@ -152,7 +152,7 @@ left by an interrupted run, and a withdraw of 3 FUSD. Both are described in
 
 <!-- status:begin -->
 Generated from docs/status.json by scripts/render-status.ts. Edit that file, not this table.
-Updated 2026-12-16: 9 done · 10 partly done · 5 not run · 2 TODO (human). Live version: [/judge](https://flownet-alpha.vercel.app/judge).
+Updated 2026-12-16: 10 done · 13 partly done · 4 not run · 2 TODO (human). Live version: [/judge](https://flownet-alpha.vercel.app/judge).
 
 | Area | ID | State | Item | Evidence |
 |---|---|---|---|---|
@@ -168,20 +168,23 @@ Updated 2026-12-16: 9 done · 10 partly done · 5 not run · 2 TODO (human). Liv
 | Working product | W10 | Partly done | Scripted T20: lost answer after send, hash stored first, one send, status by lookup. Proven with a fake RPC client; not yet a real RPC timeout on Testnet | packages/schema/src/submit.test.ts |
 | Working product | W11 | NOT_RUN | T22: archived entry restored and then read again | none yet |
 | Working product | W13 | Partly done | Plan share link /plan/<hash> and test-FUSD guidance on the Vault page; no browser run with a second wallet yet | apps/web/src/app/pages/PlanDetail.tsx; apps/web/src/app/pages/Vault.tsx |
-| Working product | W14 | NOT_RUN | scripts/run-all.ts: runs every scenario N times on Testnet and publishes the evidence. Written, not run, because it sends transactions | scripts/run-all.ts; npm run testnet:all |
+| Working product | W14 | NOT_RUN | scripts/run-all.ts runs T20 (offline), then T06 (read-only) and every demo scenario N times on Testnet, then publishes. Written, not run, because it sends transactions | scripts/run-all.ts; npm run testnet:all; packages/schema/src/submit.test.ts |
+| Working product | W15 | Partly done | Export evidence bundle after settlement (one JSON file, signed_via web-ui, wallet name); the verifier CLI and /verify read it; /evidence has a UI runs section. Built and tested offline; no live export yet | packages/verifier/src/uiBundle.test.ts; apps/web/src/app/evidenceExport.ts; scripts/publish-evidence.ts; apps/web/e2e/* |
 | Working product | W12 | TODO (human) | Live round trip with 2 or 3 wallets, then the UI bundle committed to evidence/ui/ | HUMAN_TASKS.md |
-| Innovation | I1 | Partly done | Group planner is greedy; it has no proof against the best split of a whole network | packages/schema/src/planner.test.ts (invariants only) |
+| Innovation | I1 | Partly done | Planner: greedy by default; MILP-assisted member choice (search: milp), every plan solved exactly. Not proven optimal; total can be lower than greedy on some networks | packages/schema/src/milp.test.ts; docs/benchmark-planner.md |
 | Innovation | I2 | Partly done | MCP server: tested in process and over stdio; no session with a real AI client | packages/mcp/src/*.test.ts; docs/mcp.md |
-| Innovation | I3 | Partly done | Whole-network exact bound (no contract limits) and a seeded benchmark on 10 to 100 wallets; the planner is not proven optimal | docs/benchmark-planner.md; packages/schema/src/bound.test.ts |
+| Innovation | I3 | Partly done | Whole-network exact bound (no contract limits); seeded benchmark on 10 to 100 wallets, 20 networks per size, greedy and MILP-assisted on the same networks. The planner is not proven optimal | docs/benchmark-planner.md; packages/schema/src/bound.test.ts |
 | Market fit | M1 | TODO (human) | User interviews: 0 conducted | docs/interviews.md |
-| Market fit | M2 | Partly done | CSV import: the app's own layout only; accounting presets not built | packages/schema/src/csv.ts |
+| Market fit | M2 | Partly done | CSV import: the app layout plus QuickBooks and Xero A/R and A/P presets, unverified against real exports; MISA not built (no public layout found) | packages/schema/src/accountingCsv.ts; packages/schema/fixtures/accounting; apps/web/e2e/csv-presets.spec.ts |
 | Market fit | M3 | Partly done | Market notes use only sources that were opened and checked | docs/market.md |
-| Market fit | M4 | Partly done | Business model draft; every number is a cited source or marked ASSUMPTION; no pricing tested | docs/business-model.md |
+| Market fit | M4 | Partly done | Business model draft: fee formula with labelled assumptions, Mainnet roadmap with gates (stablecoin, audit, KYB); no pricing tested | docs/business-model.md |
 | Market fit | M5 | Done | Interview summary template and the 15-question script; no interview data recorded | docs/interview-summary-template.md; docs/interviews.md |
 | Code quality | Q1 | Done | Lint, typecheck, unit tests, build, offline verify and the test-asset label check pass locally | npm run lint, typecheck, test, build, verify:offline, check:branding |
 | Code quality | Q2 | Done | The test asset is labelled FUSD everywhere the app shows an amount | npm run check:branding scans apps/web/dist |
 | Code quality | Q3 | NOT_RUN | CI has not run on GitHub yet | .github/workflows/ci.yml |
-| Code quality | Q4 | NOT_RUN | Prettier and strict TypeScript for schema, verifier and mcp | none yet |
+| Code quality | Q4 | Partly done | Prettier applied. Strict TypeScript for schema, verifier, mcp and scripts passes (npm run typecheck:tools). 3 explicit any remain in verifier bundle code | .prettierrc.json; tsconfig.tools.json; packages/verifier/src/checks.ts, online.ts, verifier.test.ts |
+| Code quality | Q5 | Partly done | Line coverage 85%+ for schema, verifier and mcp. Measured: schema 86.5%, verifier 60.6%, mcp 63.9%; only schema meets the target | npm run coverage; docs/coverage.json |
+| Code quality | Q6 | Done | Solver parity: TypeScript and Python agree exactly on 100 of 100 seeded networks; a CI step runs it | npm run parity:solver; docs/solver-parity.json |
 <!-- status:end -->
 
 ## Built during the hackathon

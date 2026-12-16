@@ -41,6 +41,46 @@ Test one of these before building the other. A test is a pilot with three
 companies that owe each other in the same period, as described in
 [interviews.md](interviews.md).
 
+## Fee formula per settled plan (ASSUMPTION)
+
+Let G be the value a settled plan clears (the sum of its applied lines). A
+candidate fee is:
+
+    fee = max(F_min, r × G)
+
+- r is a percentage of cleared value. **ASSUMPTION: r and F_min are not tested.**
+- F_min is a floor per plan, so small plans still cover their network cost.
+
+Worked example, arithmetic only and not a price: the canonical Testnet plan
+clears 23 FUSD (see [evidence](../evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z/manifest.json)).
+With r = 0.5% and F_min = 0.10 FUSD, the fee would be max(0.10, 0.115) = 0.115
+FUSD. The same formula on a plan that clears 4 FUSD gives max(0.10, 0.02) = 0.10
+FUSD. Both numbers depend on the assumptions above and on no quote.
+
+The chain fee (the network fee paid in XLM per transaction) is separate and is
+not part of this formula. On Testnet it is free; on Mainnet it is not, and it
+must be checked on the day.
+
+## Mainnet roadmap (gates, in order)
+
+Each step is a gate. The next one does not start until the one before has its
+evidence.
+
+1. **Stablecoin.** Replace FUSD with a real stablecoin. USDC and EURC are the
+   candidates. The issuer, the Stellar asset code and the trustline must be
+   checked on the day, because issuers can change them. Status: not started.
+   Testnet USDC could not be obtained automatically (see
+   [../README.md](../README.md)).
+2. **Independent audit** of the contract and the web app. Status: not started.
+   **No quote exists and no audit has been done. The project is not audited.**
+3. **Business verification (KYB)** for the operating company and its signers.
+   Status: not started. Cost: no quote.
+4. **Mainnet deployment** with the contract limits unchanged, a capped amount
+   per plan, and monitoring of the indexer. Status: not started.
+
+Each gate has a cost that this repository does not estimate. Anything written as
+a number later must cite a quote or be marked ASSUMPTION again.
+
 ## What would change this plan
 
 - If interviews show that companies already net in their ERP, the fee has to

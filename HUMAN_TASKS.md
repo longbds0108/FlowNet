@@ -22,15 +22,16 @@ Evidence: `TODO (human)` — Actions run link: ______
 
 - Make sure the Stellar CLI keystore holds the demo keys `fn-*` on this machine.
   Never paste keys into chat or commit them.
-- Run `npm run testnet:all` three times (runs 3 × 6 scenarios plus publish).
+- Run `npm run testnet:all` three times. Each run is T06 (read-only) plus the six
+  demo scenarios; T20 (offline) runs once first. This sends Testnet transactions.
 - Check that each run writes a bundle under `evidence/` and that
   `npm run verify:offline` passes.
 - Commit the new evidence bundles and the logs, not the keystore.
 
 Evidence: `TODO (human)` — run folders: ______
 
-Note: the committed evidence has 7 runs of 6 scenarios, not 3 runs of 10. Keep
-the status in `docs/status.json` (W6) at PARTIAL until the runs above exist.
+Note: the committed evidence has 7 runs of 6 scenarios, not 3 runs of 7 steps.
+Keep the status in `docs/status.json` (W6) at PARTIAL until the runs above exist.
 
 ## 3. Full UI lifecycle with two or three real wallets
 
@@ -38,13 +39,17 @@ the status in `docs/status.json` (W6) at PARTIAL until the runs above exist.
   Testnet wallet (Varial, xBull or Lobstr).
 - Run create → accept → deposit → propose → approve → settle through the UI.
   Use test FUSD only. Do not use a wallet that holds real funds.
-- Export the evidence bundle from the app to `evidence/ui/` and run
-  `npm run verify` on it. Record the output.
+- Click "Export evidence bundle" on the settled plan. The export is one file
+  named `flownet-ui-bundle-<hash>.json`. It works only in the browser that sent
+  Settle, because the state before settlement is kept there.
+- Move the file to `evidence/ui/`, set `share` to `public` by re-exporting with
+  "Mark as public" ticked, then run `npm run verify -- evidence/ui/<file>` and
+  `npm run verify:offline`. Record the output.
 
 Evidence: `TODO (human)` — bundle path and verifier output: ______
 
-Note: the app does not yet write a `signed_via: "web-ui"` bundle. That is open
-engineering work (see Stage B2 in the status file), not a human task.
+The export code, the verifier and the UI-runs section are built and tested
+offline. What is missing is the live run in this item.
 
 ## 4. Demo video
 
@@ -54,14 +59,28 @@ engineering work (see Stage B2 in the status file), not a human task.
 
 Evidence: `TODO (human)` — video link: ______
 
-## 5. MCP smoke test and client check
+## 5. MCP client check (Claude Desktop or Cursor)
 
-- Run `npm run mcp` and connect a client (Claude Desktop or another MCP client)
-  over stdio.
+- `npm run mcp:smoke` already runs the eight tools with a real MCP client over
+  stdio against Testnet; its log is in `evidence/mcp/`.
+- Connect Claude Desktop or Cursor to `npm run mcp` (see [docs/mcp.md](docs/mcp.md))
+  and ask it to run `plan_network`, `explain_plan` and `watch_plan` on the
+  canonical plan.
 - Save the client log to `evidence/mcp/` and note the client version. Do not
   paste tokens or keys into the log.
 
-Evidence: `TODO (human)` — log file: ______
+Evidence: `TODO (human)` — client log file and version: ______
+
+## 5b. Check the accounting CSV presets against real exports
+
+- Export an A/R aging detail from QuickBooks Online and an Aged Receivables
+  Detail from Xero, using only test data. Also export A/P once for each.
+- Compare the header row with `packages/schema/src/accountingCsv.ts`. Change the
+  aliases if they differ. Only then set `verified: true` for that preset.
+- A MISA preset is not in the repository because no public layout was found.
+  Export a MISA sample with test data and add a preset the same way.
+
+Evidence: `TODO (human)` — exported headers checked: ______
 
 ## 6. Interviews with three to five SMEs or accountants
 

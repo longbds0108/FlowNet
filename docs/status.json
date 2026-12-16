@@ -80,8 +80,14 @@
         {
           "id": "W14",
           "state": "NOT_RUN",
-          "item": "scripts/run-all.ts: runs every scenario N times on Testnet and publishes the evidence. Written, not run, because it sends transactions",
-          "evidence": "scripts/run-all.ts; npm run testnet:all"
+          "item": "scripts/run-all.ts runs T20 (offline), then T06 (read-only) and every demo scenario N times on Testnet, then publishes. Written, not run, because it sends transactions",
+          "evidence": "scripts/run-all.ts; npm run testnet:all; packages/schema/src/submit.test.ts"
+        },
+        {
+          "id": "W15",
+          "state": "PARTIAL",
+          "item": "Export evidence bundle after settlement (one JSON file, signed_via web-ui, wallet name); the verifier CLI and /verify read it; /evidence has a UI runs section. Built and tested offline; no live export yet",
+          "evidence": "packages/verifier/src/uiBundle.test.ts; apps/web/src/app/evidenceExport.ts; scripts/publish-evidence.ts; apps/web/e2e/*"
         },
         {
           "id": "W12",
@@ -97,8 +103,8 @@
         {
           "id": "I1",
           "state": "PARTIAL",
-          "item": "Group planner is greedy; it has no proof against the best split of a whole network",
-          "evidence": "packages/schema/src/planner.test.ts (invariants only)"
+          "item": "Planner: greedy by default; MILP-assisted member choice (search: milp), every plan solved exactly. Not proven optimal; total can be lower than greedy on some networks",
+          "evidence": "packages/schema/src/milp.test.ts; docs/benchmark-planner.md"
         },
         {
           "id": "I2",
@@ -109,7 +115,7 @@
         {
           "id": "I3",
           "state": "PARTIAL",
-          "item": "Whole-network exact bound (no contract limits) and a seeded benchmark on 10 to 100 wallets; the planner is not proven optimal",
+          "item": "Whole-network exact bound (no contract limits); seeded benchmark on 10 to 100 wallets, 20 networks per size, greedy and MILP-assisted on the same networks. The planner is not proven optimal",
           "evidence": "docs/benchmark-planner.md; packages/schema/src/bound.test.ts"
         }
       ]
@@ -126,8 +132,8 @@
         {
           "id": "M2",
           "state": "PARTIAL",
-          "item": "CSV import: the app's own layout only; accounting presets not built",
-          "evidence": "packages/schema/src/csv.ts"
+          "item": "CSV import: the app layout plus QuickBooks and Xero A/R and A/P presets, unverified against real exports; MISA not built (no public layout found)",
+          "evidence": "packages/schema/src/accountingCsv.ts; packages/schema/fixtures/accounting; apps/web/e2e/csv-presets.spec.ts"
         },
         {
           "id": "M3",
@@ -138,7 +144,7 @@
         {
           "id": "M4",
           "state": "PARTIAL",
-          "item": "Business model draft; every number is a cited source or marked ASSUMPTION; no pricing tested",
+          "item": "Business model draft: fee formula with labelled assumptions, Mainnet roadmap with gates (stablecoin, audit, KYB); no pricing tested",
           "evidence": "docs/business-model.md"
         },
         {
@@ -172,9 +178,21 @@
         },
         {
           "id": "Q4",
-          "state": "NOT_RUN",
-          "item": "Prettier and strict TypeScript for schema, verifier and mcp",
-          "evidence": "none yet"
+          "state": "PARTIAL",
+          "item": "Prettier applied. Strict TypeScript for schema, verifier, mcp and scripts passes (npm run typecheck:tools). 3 explicit any remain in verifier bundle code",
+          "evidence": ".prettierrc.json; tsconfig.tools.json; packages/verifier/src/checks.ts, online.ts, verifier.test.ts"
+        },
+        {
+          "id": "Q5",
+          "state": "PARTIAL",
+          "item": "Line coverage 85%+ for schema, verifier and mcp. Measured: schema 86.5%, verifier 60.6%, mcp 63.9%; only schema meets the target",
+          "evidence": "npm run coverage; docs/coverage.json"
+        },
+        {
+          "id": "Q6",
+          "state": "DONE",
+          "item": "Solver parity: TypeScript and Python agree exactly on 100 of 100 seeded networks; a CI step runs it",
+          "evidence": "npm run parity:solver; docs/solver-parity.json"
         }
       ]
     }
