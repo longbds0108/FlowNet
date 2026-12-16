@@ -26,3 +26,4 @@ workers/indexer/state/
 # Playwright output
 test-results/
 playwright-report/
+.vercel
