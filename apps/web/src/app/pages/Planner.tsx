@@ -25,7 +25,7 @@ import { sampleInvoices, SAMPLE_WALLETS } from '../../data/plannerSample'
 import { navigate } from '../router'
 import { useWallet, useChain } from '../state'
 import { useTx } from '../tx'
-import { Amount, Card, Empty, Notice, PageHead, Stat } from '../ui'
+import { alias, Amount, Card, Empty, Notice, PageHead, Stat } from '../ui'
 
 type Source = 'sample' | 'csv' | 'live'
 
@@ -96,6 +96,8 @@ export default function Planner() {
   const { all } = useInvoices()
   const [source, setSource] = useState<Source>('sample')
   const [liquidityText, setLiquidityText] = useState('0')
+  /** Per-wallet liquidity as typed. An empty entry means the default above. */
+  const [overrides, setOverrides] = useState<Record<string, string>>({})
   const [csvRows, setCsvRows] = useState<PlannerInvoice[] | null>(null)
   const [csvErrors, setCsvErrors] = useState(0)
   const [csvName, setCsvName] = useState('')
@@ -111,8 +113,21 @@ export default function Planner() {
   }, [source, csvRows, all])
 
   const wallets = useMemo(() => [...new Set(invoices.flatMap((i) => [i.debtor, i.creditor]))].sort(), [invoices])
-  const funds = useMemo(() => Object.fromEntries(wallets.map((x) => [x, (liquidity ?? 0n) * UNIT])), [wallets, liquidity])
-  const result: PlannerResult | null = useMemo(() => (liquidity === null ? null : planNetwork(invoices, funds)), [invoices, funds, liquidity])
+  const badOverride = wallets.some((x) => overrides[x]?.trim() && parseLiquidity(overrides[x]) === null)
+  const funds = useMemo(
+    () =>
+      Object.fromEntries(
+        wallets.map((x) => {
+          const typed = overrides[x]?.trim()
+          const v = typed ? parseLiquidity(typed) : liquidity
+          // parseAmount already returns 10^-7 units; multiplying again would give 10^7 times too much cash.
+          return [x, v ?? 0n]
+        }),
+      ),
+    [wallets, overrides, liquidity],
+  )
+  const ready = liquidity !== null && !badOverride
+  const result: PlannerResult | null = useMemo(() => (ready ? planNetwork(invoices, funds) : null), [invoices, funds, ready])
   const pos = useMemo(() => positions(wallets), [wallets])
   const totalFace = invoices.reduce((s, i) => s + i.remaining, 0n)
   const before = Object.fromEntries(invoices.map((i) => [i.id, i.remaining]))
@@ -146,7 +161,7 @@ export default function Planner() {
   }
 
   const propose = (plan: PlannedPlan) => {
-    if (!w.address || !liquidity) return
+    if (!w.address || !result) return
     const nonce = randomNonce()
     const expiresAt = nowSec() + 1800n
     const lines = plan.lines.map((l) => ({ invoiceId: l.invoiceId, expectedVersion: l.expectedVersion, applied: l.applied }))
@@ -200,6 +215,29 @@ export default function Planner() {
           <input id="liquidity" className="input input--sm mono" inputMode="decimal" value={liquidityText} onChange={(e) => setLiquidityText(e.target.value)} aria-invalid={liquidity === null} />
           {liquidity === null && <span className="field-hint">Enter a number such as 0 or 2.5.</span>}
         </div>
+        {wallets.length > 0 && (
+          <details className="planner-budgets">
+            <summary>Per-wallet liquidity (optional)</summary>
+            <p className="field-hint">Leave a field empty to use the default above. Each wallet's cash is used by every plan that needs it, in order.</p>
+            <div className="planner-budgets__grid">
+              {wallets.map((x) => (
+                <label key={x} className="planner-budgets__cell">
+                  <span className="mono">{alias(x) ?? `${x.slice(0, 5)}…${x.slice(-3)}`}</span>
+                  <input
+                    className="input input--sm mono"
+                    inputMode="decimal"
+                    placeholder={liquidityText}
+                    aria-label={`Liquidity for ${x}`}
+                    value={overrides[x] ?? ''}
+                    aria-invalid={!!overrides[x]?.trim() && parseLiquidity(overrides[x]) === null}
+                    onChange={(e) => setOverrides((o) => ({ ...o, [x]: e.target.value }))}
+                  />
+                </label>
+              ))}
+            </div>
+            {badOverride && <span className="field-hint">A per-wallet value must be a number such as 0 or 2.5.</span>}
+          </details>
+        )}
       </Card>
 
       {invoices.length === 0 ? (
