@@ -21,4 +21,8 @@ test('while RPC is down the page says so, offers Retry, and shows no zeros', asy
   await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible()
   await expect(page.locator('dl.stats')).toHaveCount(0)
   await expect(page.getByText('Open invoices')).toHaveCount(0)
+  // An outage must not read as an empty contract either.
+  await expect(page.getByText('Nothing here yet')).toHaveCount(0)
+  await expect(page.getByText('No plan is waiting for approval.')).toHaveCount(0)
+  await expect(page.getByText('No open plan.')).toHaveCount(0)
 })

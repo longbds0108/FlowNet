@@ -1371,7 +1371,6 @@ textarea.input {
   .table--cards tr,
   .table--cards td {
     display: block;
-    width: 100%;
   }
 
   .table--cards thead {
