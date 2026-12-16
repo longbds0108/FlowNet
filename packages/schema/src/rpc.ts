@@ -3,7 +3,7 @@
  * web app (Freighter). The signer only ever sees an envelope that was
  * simulated and assembled first; nothing is changed after signing.
  */
-import { Contract, rpc, TransactionBuilder, type Transaction, xdr } from '@stellar/stellar-sdk'
+import { BASE_FEE, Contract, rpc, TransactionBuilder, type Transaction, xdr } from '@stellar/stellar-sdk'
 
 import { contractErrorFrom } from './errors.ts'
 import { toHex } from './hashing.ts'
@@ -99,6 +99,19 @@ export async function prepare(
     fee: assembled.fee,
     simulatedResult: sim.result?.retval,
   }
+}
+
+/**
+ * Build a classic (non-contract) transaction, e.g. a trustline. Classic
+ * operations are not simulated by RPC; the network checks them on submit.
+ */
+export async function prepareClassic(cfg: ChainConfig, source: string, operation: xdr.Operation, timeoutSeconds = 120): Promise<Prepared> {
+  const account = await server(cfg).getAccount(source)
+  const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: cfg.networkPassphrase })
+    .addOperation(operation)
+    .setTimeout(timeoutSeconds)
+    .build()
+  return { tx, hash: toHex(tx.hash()), minResourceFee: '0', fee: tx.fee, simulatedResult: undefined }
 }
 
 /** Read-only call: simulate and return the value. Never submits. */

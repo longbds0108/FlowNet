@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Asset, Operation } from '@stellar/stellar-sdk'
 import { formatAmount, formatAmountShort, parseAmount, sc } from '@flownet/schema'
 
 import { accountInfo, getLiability, tokenBalance, type AccountInfo } from '../chain'
@@ -80,7 +81,6 @@ export default function VaultPage() {
   return (
     <>
       <PageHead title="Vault" lead={`Deposit ${code} into the contract so approved plans can lock it. Locked money stays in the vault until the plan settles, is cancelled or expires.`} />
-      {DEPLOYMENT.asset.simulated && <Notice tone="warn">{DEPLOYMENT.asset.label}. It has no value and is not Circle USDC.</Notice>}
 
       <Card title="Contract-wide">
         <dl className="stats">
@@ -103,7 +103,34 @@ export default function VaultPage() {
               <Stat label="XLM for fees">{acct?.xlm ? <span className="mono">{Number(acct.xlm).toLocaleString(undefined, { maximumFractionDigits: 2 })} XLM</span> : acct && !acct.exists ? 'Account not funded' : '—'}</Stat>
             </dl>
             {acct && !acct.exists && <Notice tone="warn">This account does not exist on Testnet yet. Fund it with Friendbot before any transaction.</Notice>}
-            {acct?.exists && !acct.trustline && <Notice tone="warn">No trustline to {code} ({DEPLOYMENT.asset.issuer.slice(0, 6)}…). Add it in your wallet before you can hold or receive {code}.</Notice>}
+            {acct?.exists && !acct.trustline && (
+              <div className="notice notice--warn trustline-cta" role="status">
+                <p>
+                  This wallet has no trustline to {code} yet, so it cannot hold or receive {code}. Adding one is a normal Stellar transaction signed by your
+                  wallet; it reserves 0.5 XLM of your balance while the trustline exists.
+                </p>
+                <button
+                  className="btn btn--primary btn--sm"
+                  disabled={!w.canSign}
+                  title={w.canSign ? undefined : 'Connect a Stellar wallet on Testnet first.'}
+                  onClick={() =>
+                    tx.run({
+                      title: `Add ${code} trustline`,
+                      method: 'changeTrust',
+                      args: [],
+                      operation: Operation.changeTrust({ asset: new Asset(code, DEPLOYMENT.asset.issuer) }),
+                      summary: [
+                        ['Asset', <>{code} · issuer <span className="mono break">{DEPLOYMENT.asset.issuer}</span></>],
+                        ['Limit', 'Maximum (default)'],
+                      ],
+                      statement: `Lets this account hold ${code}, the simulated test asset FlowNet uses on Testnet. No ${code} moves in this transaction.`,
+                    })
+                  }
+                >
+                  Add {code} trustline
+                </button>
+              </div>
+            )}
             {acct?.trustline && !acct.trustline.authorized && <Notice tone="error">The trustline to {code} is not authorised by the issuer. Transfers to this wallet will fail.</Notice>}
           </Card>
 

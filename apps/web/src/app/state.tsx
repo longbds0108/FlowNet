@@ -30,7 +30,6 @@ export interface Wallet {
   /** Connected, and not known to be on another network. Every signature is still checked against Testnet. */
   canSign: boolean
   problem: string | null
-  note: string | null
   connect: () => Promise<void>
   watch: (address: string) => boolean
   disconnect: () => void
@@ -161,10 +160,6 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       networkPassphrase: passphrase,
       canSign: status === 'connected' && !!address && networkProblem(passphrase) === null,
       problem,
-      note:
-        status === 'connected' && passphrase === null
-          ? 'This wallet cannot report its network. FlowNet asks it to sign for Testnet and checks every signature before sending.'
-          : null,
       connect,
       watch,
       disconnect,

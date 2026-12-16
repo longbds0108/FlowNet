@@ -7,15 +7,18 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Check, Copy, ExternalLink, Loader2, ShieldAlert, X } from 'lucide-react'
 import type { xdr } from '@stellar/stellar-sdk'
-import { prepare, submit, SimulationFailed, waitFor, type Prepared, type Submitted } from '@flownet/schema'
+import { prepare, prepareClassic, submit, SimulationFailed, waitFor, type Prepared, type Submitted } from '@flownet/schema'
 
 import { CHAIN, DEPLOYMENT, explorerTx, WRITES_CONFIGURED } from './config'
 import { useChain, useWallet } from './state'
 
 export interface TxRequest {
   title: string
+  /** Contract method; or, with `operation`, a label for the classic operation. */
   method: string
   args: xdr.ScVal[]
+  /** A classic Stellar operation (e.g. changeTrust) instead of a FlowNet contract call. */
+  operation?: xdr.Operation
   /** Plain-language rows shown before signing. */
   summary: [string, ReactNode][]
   /** Extra text that must be read before signing (e.g. spec §8.1 wording). */
@@ -71,7 +74,8 @@ export function TxProvider({ children }: { children: ReactNode }) {
       if (!wallet.address || !wallet.canSign) return setPhase({ k: 'blocked', message: wallet.problem ?? 'Connect a Stellar wallet on Testnet to sign.' })
       if (chain.error) return setPhase({ k: 'blocked', message: 'RPC is not reachable. Writes are disabled until the data is current again.' })
       setPhase({ k: 'preparing' })
-      prepare(CHAIN, wallet.address, r.method, r.args)
+      const prepared = r.operation ? prepareClassic(CHAIN, wallet.address, r.operation) : prepare(CHAIN, wallet.address, r.method, r.args)
+      prepared
         .then((prepared) => id === live.current && setPhase({ k: 'review', prepared }))
         .catch((e) => {
           if (id !== live.current) return
@@ -142,7 +146,7 @@ export function TxProvider({ children }: { children: ReactNode }) {
               </div>
               <div>
                 <dt>Contract</dt>
-                <dd className="mono break">{DEPLOYMENT.flownet_contract_id}</dd>
+                <dd className="mono break">{req.operation ? 'None (classic Stellar operation)' : DEPLOYMENT.flownet_contract_id}</dd>
               </div>
               <div>
                 <dt>Asset</dt>
@@ -152,7 +156,7 @@ export function TxProvider({ children }: { children: ReactNode }) {
                 </dd>
               </div>
               <div>
-                <dt>Call</dt>
+                <dt>{req.operation ? 'Operation' : 'Call'}</dt>
                 <dd className="mono">{req.method}</dd>
               </div>
               {req.summary.map(([k, v]) => (
@@ -166,7 +170,7 @@ export function TxProvider({ children }: { children: ReactNode }) {
 
             {phase.k === 'preparing' && (
               <p className="tx-status">
-                <Loader2 className="spin" size={16} /> Simulating on Testnet. Only an estimate until the network confirms.
+                <Loader2 className="spin" size={16} /> {req.operation ? 'Building the transaction.' : 'Simulating on Testnet. Only an estimate until the network confirms.'}
               </p>
             )}
             {phase.k === 'blocked' && (

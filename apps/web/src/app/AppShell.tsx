@@ -52,7 +52,6 @@ function WalletPanel() {
           Disconnect
         </button>
         {w.problem && <p className="wallet-panel__problem">{w.problem}</p>}
-        {w.note && <p className="wallet-panel__note">{w.note}</p>}
       </div>
     )
   }
@@ -119,9 +118,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <X size={18} />
           </button>
         </div>
-        <span className="env-badge" title={DEPLOYMENT.asset.label}>
-          Testnet · {DEPLOYMENT.asset.code} simulated asset
-        </span>
         <nav>
           <ul className="app-nav">
             {NAV.map(({ to, label, icon: Icon }) => {
