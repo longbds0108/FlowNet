@@ -1,0 +1,25 @@
+{
+  "name": "@flownet/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FlowNet MCP server for AI agents: reads, planning, verification and unsigned transactions. Holds no keys and signs nothing.",
+  "bin": {
+    "flownet-mcp": "./src/server.ts"
+  },
+  "exports": {
+    ".": "./src/tools.ts",
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test src/tools.test.ts src/server.test.ts"
+  },
+  "dependencies": {
+    "@flownet/schema": "0.1.0",
+    "@flownet/verifier": "0.1.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@stellar/stellar-sdk": "17.5.0",
+    "zod": "^3.25.76"
+  }
+}

@@ -6,6 +6,7 @@
     "apps/web",
     "packages/schema",
     "packages/verifier",
+    "packages/mcp",
     "scripts"
   ],
   "engines": {
@@ -14,7 +15,7 @@
   "scripts": {
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
-    "test": "npm test -w packages/schema && npm test -w packages/verifier && npm test -w apps/web",
+    "test": "npm test -w packages/schema && npm test -w packages/verifier && npm test -w packages/mcp && npm test -w apps/web",
     "test:contract": "cargo test",
     "build:contract": "stellar contract build",
     "verify": "node packages/verifier/src/cli.ts",
@@ -23,6 +24,7 @@
     "e2e": "npm run e2e -w apps/web",
     "e2e:live": "npm run e2e:live -w apps/web",
     "verify:offline": "bash scripts/verify-offline.sh",
-    "test:python": "python3 test_solver.py"
+    "test:python": "python3 test_solver.py",
+    "mcp": "node packages/mcp/src/server.ts"
   }
 }
