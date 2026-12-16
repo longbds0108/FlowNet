@@ -8,10 +8,13 @@
     "./solver": "./src/solver.ts"
   },
   "scripts": {
-    "test": "node --test src/schema.test.ts src/solver.test.ts src/solver.exhaustive.test.ts src/errors.test.ts"
+    "test": "node --test src/schema.test.ts src/solver.test.ts src/solver.exhaustive.test.ts src/errors.test.ts src/planner.test.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0",
     "buffer": "6.0.3"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0"
   }
 }
