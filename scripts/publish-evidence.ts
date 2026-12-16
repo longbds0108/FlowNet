@@ -6,6 +6,9 @@
  * the independent verifier (online unless --offline); the verdict is stored
  * next to the copy as verification.json. Source bundles are never modified.
  *
+ * Bundles exported from the web app (flownet-ui-bundle/1 JSON files in evidence/ui/)
+ * are verified the same way and listed under ui_runs. Only share: "public" is published.
+ *
  *   node scripts/publish-evidence.ts [--offline]
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -13,6 +16,7 @@ import path from 'node:path'
 
 import { toJson } from '@flownet/schema'
 import { verify } from '../packages/verifier/src/cli.ts'
+import { isUiBundleText } from '../packages/verifier/src/uiBundle.ts'
 
 import { ROOT } from './lib/env.ts'
 
@@ -27,7 +31,7 @@ mkdirSync(OUT, { recursive: true })
 const index: unknown[] = []
 for (const epoch of readdirSync(SRC).sort()) {
   const epochDir = path.join(SRC, epoch)
-  if (!statSync(epochDir).isDirectory()) continue
+  if (epoch === 'ui' || !statSync(epochDir).isDirectory()) continue
   for (const run of readdirSync(epochDir).sort()) {
     const dir = path.join(epochDir, run)
     if (!existsSync(path.join(dir, 'manifest.json'))) continue
@@ -73,7 +77,43 @@ for (const epoch of readdirSync(SRC).sort()) {
   }
 }
 
-writeFileSync(path.join(ROOT, 'apps/web/public/data/evidence-index.json'), toJson({ generated_at_utc: new Date().toISOString(), bundles: index }) + '\n')
+// Bundles exported from the web app: one JSON file each, verified like the others.
+const uiRuns: unknown[] = []
+const UI_SRC = path.join(SRC, 'ui')
+if (existsSync(UI_SRC)) {
+  for (const f of readdirSync(UI_SRC).sort()) {
+    if (!f.endsWith('.json')) continue
+    const file = path.join(UI_SRC, f)
+    const text = readFileSync(file, 'utf8')
+    if (!isUiBundleText(text)) {
+      console.log(`skip ui/${f}: not a FlowNet UI bundle`)
+      continue
+    }
+    const files = (JSON.parse(text) as { files: Record<string, string> }).files
+    const manifest = JSON.parse(files['manifest.json'])
+    if (manifest.share !== 'public') {
+      console.log(`skip ui/${f}: share=${manifest.share}`)
+      continue
+    }
+    const v = await verify(file, { offline })
+    const checked = new Date().toISOString()
+    mkdirSync(path.join(OUT, 'ui'), { recursive: true })
+    copyFileSync(file, path.join(OUT, 'ui', f))
+    uiRuns.push({
+      file: f,
+      path: `/evidence/ui/${f}`,
+      run_id: manifest.run_id,
+      utc: manifest.utc,
+      signed_via: manifest.signed_via ?? null,
+      wallet: manifest.wallet ?? null,
+      plan_hash: manifest.plan_hash ?? null,
+      verification: { label: v.label, exit: v.exit, flags: v.flags, plan_status: v.plan_status, checked_at_utc: checked, mode: offline ? 'offline' : 'online' },
+    })
+    console.log(`${v.label.padEnd(17)} ui/${f}`)
+  }
+}
+
+writeFileSync(path.join(ROOT, 'apps/web/public/data/evidence-index.json'), toJson({ generated_at_utc: new Date().toISOString(), bundles: index, ui_runs: uiRuns }) + '\n')
 
 // Local (non-chain) reference data shown on /benchmark.
 mkdirSync(DATA, { recursive: true })

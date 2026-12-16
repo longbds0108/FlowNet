@@ -19,9 +19,22 @@ export interface BundleEntry {
   verification: { label: string; exit: number; flags: string[]; plan_status: string | null; checked_at_utc: string; mode: string }
 }
 
+export interface UiRunEntry {
+  file: string
+  path: string
+  run_id: string
+  utc: string
+  signed_via: string | null
+  wallet: string | null
+  plan_hash: string | null
+  verification: BundleEntry['verification']
+}
+
 export interface EvidenceIndex {
   generated_at_utc: string
   bundles: BundleEntry[]
+  /** Bundles exported from the web app (evidence/ui/). Optional: older indexes have none. */
+  ui_runs?: UiRunEntry[]
 }
 
 let cached: Promise<EvidenceIndex> | null = null

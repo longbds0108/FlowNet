@@ -4,6 +4,7 @@ import { explorerTx } from '../config'
 import { useEvidenceIndex, VERDICT_TONE } from '../evidence'
 import { Link } from '../router'
 import { Amount, Card, Empty, Notice, PageHead, time } from '../ui'
+import { withBase } from '../../lib/base'
 
 const units = (v: string | undefined) => (v === undefined ? null : BigInt(v))
 
@@ -21,6 +22,38 @@ export default function Evidence() {
       {index && index.bundles.length === 0 && <Card><Empty title="No bundle published yet." /></Card>}
       {index && (
         <p className="muted">Index generated {index.generated_at_utc.replace('T', ' ').replace(/\.\d+Z$/, ' UTC')}.</p>
+      )}
+      {index && (
+        <section aria-labelledby="ui-runs-title">
+          <h2 id="ui-runs-title">UI runs</h2>
+          <p className="muted">Bundles exported from the web app after a settlement, signed in a browser wallet (signed_via: web-ui). Each one is checked by the same verifier; a bundle appears here only after it is committed under evidence/ui/ with share public.</p>
+          {(index.ui_runs ?? []).length === 0 && (
+            <Card>
+              <Empty title="No UI run published yet.">
+                TODO (human): run a live settlement with two or three wallets, export the bundle, and commit it under evidence/ui/. Until then this section stays empty.
+              </Empty>
+            </Card>
+          )}
+          {(index.ui_runs ?? []).map((r) => (
+            <Card
+              key={r.file}
+              title={<>Settled in the web UI{r.wallet ? ` · ${r.wallet}` : ''}</>}
+              actions={<span className={`status status--${VERDICT_TONE[r.verification.label] ?? 'muted'}`} title={`checked ${r.verification.checked_at_utc} (${r.verification.mode})`}>{r.verification.label}</span>}
+            >
+              <dl className="kv kv--compact">
+                <div><dt>Run</dt><dd className="mono">{r.run_id}</dd></div>
+                <div><dt>Recorded</dt><dd>{time(Math.floor(Date.parse(r.utc) / 1000))}</dd></div>
+                <div><dt>Signed via</dt><dd>{r.signed_via ?? 'unknown'}</dd></div>
+                {r.verification.flags.length > 0 && <div><dt>Flags</dt><dd className="mono">{r.verification.flags.join(' · ')}</dd></div>}
+                {r.plan_hash && <div><dt>Plan</dt><dd><Link to={`/settlements/${r.plan_hash}`} className="mono">{r.plan_hash.slice(0, 16)}…</Link></dd></div>}
+              </dl>
+              <div className="card__foot">
+                <a href={withBase(r.path)} className="btn btn--ghost btn--sm" download>Download bundle</a>
+                <Link to={`/verify?bundle=${encodeURIComponent(r.path)}`} className="btn btn--ghost btn--sm">Re-verify in this browser</Link>
+              </div>
+            </Card>
+          ))}
+        </section>
       )}
       {index?.bundles.map((b) => {
         const v = b.verification
