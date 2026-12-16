@@ -262,7 +262,7 @@ function emptyMeta(): string {
   ).toXDR('base64')
 }
 
-function answer(method: string, params: any): unknown {
+function answer(method: string, params: Record<string, unknown>): unknown {
   switch (method) {
     case 'getHealth':
       return { status: 'healthy', latestLedger: LATEST_LEDGER, oldestLedger: OLDEST_LEDGER, ledgerRetentionWindow: 17280 }
@@ -337,7 +337,7 @@ export async function mockTestnet(page: Page): Promise<{ unmocked: string[] }> {
   const rpcHost = new URL(DEPLOYMENT.rpc_url).origin
   await page.route(`${rpcHost}/**`, async (route: Route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
-    const body = route.request().postDataJSON() as { id: number | string; method: string; params: any }
+    const body = route.request().postDataJSON() as { id: number | string; method: string; params: Record<string, unknown> }
     let result: unknown
     try {
       result = answer(body.method, body.params)

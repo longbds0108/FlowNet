@@ -1,4 +1,39 @@
-import { solve, type Invoice, type SolveResult } from '../lib/solver'
+// Subpath import: the pure solver only, so the landing page does not load the Stellar SDK.
+import { solve as solveExact } from '@flownet/schema/solver'
+
+/** Net result in whole USDC (the landing example uses whole units, so the bigint solver is exact). */
+export interface SolveResult {
+  /** G: total invoice value reduced. */
+  cleared: number
+  /** L: sum of positive net debits, i.e. money that actually leaves wallets. */
+  netFunding: number
+  /** d[i]: outflow − inflow. Positive pays, negative receives. */
+  netDebit: Record<string, number>
+  /** x[e]: amount applied to each invoice, in input order. */
+  applied: number[]
+  /** r[e] − x[e]. */
+  residual: number[]
+}
+
+type Invoice = readonly [debtor: string, creditor: string, amount: number]
+
+/**
+ * Runs the one shared solver (packages/schema, bigint) on whole-unit amounts.
+ * Converting integers to bigint and back loses nothing.
+ */
+export function solve(rows: readonly Invoice[], funds: Readonly<Record<string, number>>): SolveResult {
+  const out = solveExact(
+    rows.map(([debtor, creditor, amount]) => [debtor, creditor, BigInt(amount)] as const),
+    Object.fromEntries(Object.entries(funds).map(([k, v]) => [k, BigInt(v)])),
+  )
+  return {
+    cleared: Number(out.cleared),
+    netFunding: Number(out.netFunding),
+    netDebit: Object.fromEntries(Object.entries(out.netDebit).map(([k, v]) => [k, Number(v)])),
+    applied: out.applied.map(Number),
+    residual: out.residual.map(Number),
+  }
+}
 
 /**
  * The canonical three-party scenario from FlowNet_2.0_MVP.md §2.

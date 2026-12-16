@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./solver": "./src/solver.ts"
   },
   "scripts": {
-    "test": "node --test src/schema.test.ts src/solver.test.ts src/errors.test.ts"
+    "test": "node --test src/schema.test.ts src/solver.test.ts src/solver.exhaustive.test.ts src/errors.test.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0",
