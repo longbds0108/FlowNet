@@ -17,6 +17,12 @@
     "test": "npm test -w packages/schema && npm test -w packages/verifier && npm test -w apps/web",
     "test:contract": "cargo test",
     "build:contract": "stellar contract build",
-    "verify": "node packages/verifier/src/cli.ts"
+    "verify": "node packages/verifier/src/cli.ts",
+    "lint": "npm run lint -w apps/web",
+    "typecheck": "npm run typecheck -w apps/web",
+    "e2e": "npm run e2e -w apps/web",
+    "e2e:live": "npm run e2e:live -w apps/web",
+    "verify:offline": "bash scripts/verify-offline.sh",
+    "test:python": "python3 test_solver.py"
   }
 }
