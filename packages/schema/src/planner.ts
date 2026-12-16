@@ -20,6 +20,7 @@
  * group. Groups whose invoices exceed 6 lines are not considered. Read the output as
  * a good plan, not a proof of the best one. Nothing here touches the network.
  */
+import { bestMembers } from './milp.ts'
 import { solve } from './solver.ts'
 
 export interface PlannerInvoice {
@@ -130,6 +131,26 @@ function evaluate(members: string[], open: PlannerInvoice[], funds: Record<strin
   }
 }
 
+export interface PlannerOptions {
+  /**
+   * greedy (default): every group of up to maxMembers wallets around each seed, exact solve.
+   * milp: the same, plus a MILP that picks the best member set from a larger neighbourhood
+   * for the best-connected seeds. Every candidate is still solved exactly with bigint arithmetic.
+   */
+  search?: 'greedy' | 'milp'
+}
+
+/** Seeds that get the MILP candidate in milp mode (best-connected first). */
+export const MILP_SEEDS = 12
+/** Neighbours handed to the MILP per seed, in addition to the seed itself. */
+export const MILP_POOL = 6
+
+/** Higher cleared wins; equal cleared prefers the smaller liquidity need. */
+function pickBest(a: Candidate | null, c: Candidate | null): Candidate | null {
+  if (!c) return a
+  return !a || c.cleared > a.cleared || (c.cleared === a.cleared && c.funding < a.funding) ? c : a
+}
+
 /**
  * Cut a network into plans that each respect `limits`. `funds` is the vault
  * liquidity each wallet can commit before the first plan; it is consumed as
@@ -139,7 +160,9 @@ export function planNetwork(
   invoices: readonly PlannerInvoice[],
   funds: Readonly<Record<string, bigint>>,
   limits: PlannerLimits = CONTRACT_LIMITS,
+  options: PlannerOptions = {},
 ): PlannerResult {
+  const search = options.search ?? 'greedy'
   const open = invoices
     .filter((i) => i.remaining > 0n && i.debtor !== i.creditor)
     .map((i) => ({ ...i }))
@@ -159,6 +182,9 @@ export function planNetwork(
       degree.set(i.creditor, (degree.get(i.creditor) ?? 0) + 1)
     }
     const wallets = [...degree.keys()].sort(cmp)
+    const milpSeeds = new Set(
+      search === 'milp' ? [...wallets].sort((a, b) => (degree.get(b)! - degree.get(a)!) || cmp(a, b)).slice(0, MILP_SEEDS) : [],
+    )
     let best: Candidate | null = null
     for (const seed of wallets) {
       const neighbours = new Set<string>()
@@ -166,13 +192,14 @@ export function planNetwork(
         if (i.debtor === seed) neighbours.add(i.creditor)
         if (i.creditor === seed) neighbours.add(i.debtor)
       }
-      const pool = [...neighbours].sort((a, b) => (degree.get(b)! - degree.get(a)!) || cmp(a, b)).slice(0, 4)
+      const ranked = [...neighbours].sort((a, b) => (degree.get(b)! - degree.get(a)!) || cmp(a, b))
+      const pool = ranked.slice(0, 4)
       for (let k = 1; k < limits.maxMembers && k <= pool.length; k++) {
-        for (const combo of combinations(pool, k)) {
-          const c = evaluate([seed, ...combo], open, budget, limits)
-          if (!c) continue
-          if (!best || c.cleared > best.cleared || (c.cleared === best.cleared && c.funding < best.funding)) best = c
-        }
+        for (const combo of combinations(pool, k)) best = pickBest(best, evaluate([seed, ...combo], open, budget, limits))
+      }
+      if (milpSeeds.has(seed)) {
+        const members = bestMembers(open, budget, [seed, ...ranked.slice(0, MILP_POOL)], limits)
+        if (members && members.length <= limits.maxMembers) best = pickBest(best, evaluate(members, open, budget, limits))
       }
     }
     if (!best) break
