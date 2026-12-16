@@ -45,6 +45,7 @@ export const navLinks = [
   { label: 'Simulator', href: '#simulator' },
   { label: 'Benchmark', href: '#benchmark' },
   { label: 'Developers', href: '#developers' },
+  { label: 'For judges', href: withBase('/judge') },
 ] as const
 
 export const problems = [
