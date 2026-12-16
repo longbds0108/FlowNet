@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { CANONICAL_PLAN_HASH, mockTestnet } from './support/rpc-mock'
 
-const ROUTES = ['/', '/overview', '/invoices', '/network', '/simulator', '/vault', '/settlements', '/benchmark', '/evidence', '/verify', `/settlements/${CANONICAL_PLAN_HASH}`]
+const ROUTES = ['/', '/overview', '/invoices', '/network', '/simulator', '/planner', '/vault', '/settlements', '/benchmark', '/evidence', '/verify', `/settlements/${CANONICAL_PLAN_HASH}`]
 
 test.describe('every route loads with Testnet mocked', () => {
   for (const path of ROUTES) {

@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./solver": "./src/solver.ts"
+    "./solver": "./src/solver.ts",
+    "./planner": "./src/planner.ts",
+    "./planner-entry": "./src/planner-entry.ts"
   },
   "scripts": {
     "test": "node --test src/schema.test.ts src/solver.test.ts src/solver.exhaustive.test.ts src/errors.test.ts src/planner.test.ts"
