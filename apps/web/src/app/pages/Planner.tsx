@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react'
 import {
   formatAmount,
+  formatAmountShort,
   parseAmount,
   planHash,
   planNetwork,
@@ -354,7 +355,7 @@ export default function Planner() {
                   ''
                 ) : (
                   <>
-                    {((Number(result.cleared) / Number(totalFace)) * 100).toFixed(0)}% of {formatAmount(totalFace)} FUSD cleared.{' '}
+                    {((Number(result.cleared) / Number(totalFace)) * 100).toFixed(0)}% of {formatAmountShort(totalFace)} FUSD cleared.{' '}
                   </>
                 )}
                 Greedy and exact per group: each plan is the best group the planner can find, not a proof of the best network-wide result.
@@ -375,7 +376,7 @@ export default function Planner() {
             <Card title="Plans in execution order">
               {result.plans.length === 0 ? null : (
                 <div className="table-wrap">
-                  <table className="table">
+                  <table className="table table--cards">
                     <thead>
                       <tr>
                         <th>#</th>
@@ -402,16 +403,16 @@ export default function Planner() {
                                 : null
                         return (
                           <tr key={p.order}>
-                            <td className="num">{p.order}</td>
-                            <td className="mono">{p.members.map(short).join(', ')}</td>
-                            <td className="num">{p.lines.length}</td>
-                            <td className="num">
+                            <td data-label="Plan" className="num">{p.order}</td>
+                            <td data-label="Wallets" className="mono">{p.members.map(short).join(', ')}</td>
+                            <td data-label="Lines" className="num">{p.lines.length}</td>
+                            <td data-label="Cleared" className="num">
                               <Amount units={p.cleared} />
                             </td>
-                            <td className="num">
+                            <td data-label="Vault cash" className="num">
                               <Amount units={p.funding} />
                             </td>
-                            <td className="mono">
+                            <td data-label="Funded by" className="mono">
                               {Object.entries(p.fundingBy)
                                 .filter(([, v]) => v > 0n)
                                 .map(([m, v]) => `${short(m)} ${formatAmount(v)}`)
