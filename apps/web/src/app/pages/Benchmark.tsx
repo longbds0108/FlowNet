@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import BENCH from '../../../../../docs/benchmark-planner.json'
 import { useEvidenceIndex } from '../evidence'
 import { Amount, Card, Notice, PageHead } from '../ui'
 
@@ -114,6 +115,42 @@ export default function Benchmark() {
             </tbody>
           </table>
         </div>
+      </Card>
+
+      <Card title="Planner benchmark (synthetic networks)">
+        <p className="muted">
+          Seeded networks, {BENCH.seeds_per_size} per size, generated {BENCH.generated_utc} by scripts/benchmark-planner.ts on {BENCH.machine.cpu}. G / bound is the
+          planner's cleared value divided by the exact whole-network bound, so it can never exceed 1.
+        </p>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Wallets</th>
+                <th>Invoices (mean)</th>
+                <th>Plans (mean)</th>
+                <th>G / bound (mean)</th>
+                <th>G / bound (min)</th>
+                <th>Plan time p50 / p95 (ms)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {BENCH.summary.map((r) => (
+                <tr key={r.wallets}>
+                  <td>{r.wallets}</td>
+                  <td>{r.invoices_mean}</td>
+                  <td>{r.plans_mean}</td>
+                  <td>{r.ratio_mean ?? '—'}</td>
+                  <td>{r.ratio_min ?? '—'}</td>
+                  <td>
+                    {r.plan_ms_p50} / {r.plan_ms_p95}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted">Full write-up: docs/benchmark-planner.md. Raw rows: docs/benchmark-planner.json.</p>
       </Card>
 
       {log && (
