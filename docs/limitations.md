@@ -9,6 +9,9 @@ This is a testnet prototype. It has **not been audited** and must not hold real 
   - One token per deployment.
   - No fiat, lending or payment guarantee.
 - **Plan size.** The contract limits each plan to 4 members, 6 lines and 3 receivers. Larger groups must be split.
+- **Planner.** [planner.ts](../packages/schema/src/planner.ts) is greedy. Its tests check invariants (balance, limits, no duplicate lines, funding within budget). They do not prove that it finds the best split of every network. The `/planner` page uses one liquidity value for every wallet. Per-wallet budgets are not built.
+- **Live deployment.** No public URL exists yet. TODO (human): deploy and set `live_url` in [config/testnet.json](../config/testnet.json). Neither Vercel nor GitHub Pages has been run.
+- **Pilot page.** The contact form stays disabled until `VITE_PILOT_EMAIL` is set at build time. The liquidity figure on the page is an estimate from the user's CSV, labelled as such.
 - **Test asset.** FUSD is a test asset issued by a project key. It has no value and is not USDC. Circle's Testnet USDC comes only from a captcha faucet, which could not be automated.
 - **Identity.** One business is one Stellar account. Legal identity, signing authority and whether an offset is legally effective are outside the system.
 - **Privacy.** Testnet is public:
@@ -22,6 +25,7 @@ This is a testnet prototype. It has **not been audited** and must not hold real 
   - Off-chain references and labels exist only in the browser that entered them.
   - Another browser sees invoice IDs, not reference names, unless it imports the same CSV.
 - **Indexer.** The indexer is a CLI with a JSON checkpoint. The web app does not use it.
+- **CSV presets.** Column mappings for QuickBooks, Xero and MISA are not built. Only the app's own CSV layout is supported. Real export headers have not been researched.
 - **Benchmark (§11.2).** The extended benchmark (larger topologies, p50/p95 timing) was not run. The /benchmark page shows only the starter comparison and the Testnet runs.
 
 ## Testing gaps
@@ -33,6 +37,10 @@ This is a testnet prototype. It has **not been audited** and must not hold real 
   - T22: archived entry restore.
   - Browser signing with wallets other than Hana (F09b passed with Hana on 2026-12-16). WalletConnect is not enabled because it needs a project ID.
 - **User flows.** The web flows were exercised headless with a watch-only address. One person signed a trustline and a deposit by hand with Hana. Approve, propose and settle have not yet been signed through the browser; they were run by script.
+- **Offline end-to-end.** `npm run e2e` runs 28 tests against an RPC mock built from committed evidence. It does not reach Testnet. The live variant (`npm run e2e:live`) has not been run.
+- **CI.** [.github/workflows/ci.yml](../.github/workflows/ci.yml) is in the repository. No run on GitHub has been recorded.
+- **MCP.** Tests run in-process and over stdio by hand. No session with a real AI client (Claude Desktop, Cursor) has been recorded. See [mcp.md](mcp.md).
+- **Not set up:** Prettier, and strict TypeScript for `packages/schema`, `packages/verifier` and `packages/mcp`. `tsc` on `packages/mcp` ran out of memory in this environment, so it has not been typechecked.
 - **Contract test harness.** Contract tests use the Soroban test environment. The authorization tests assert the real `env.auths()` tree; `mock_all_auths` is not the only evidence.
 
 ## Transactions outside any bundle
@@ -58,5 +66,6 @@ balances.
 ## Claims we do not make
 
 - No claim of fee, time or transaction-count savings. Equivalent processes were not measured end to end.
-- No claim of market validation. No interviews have been run yet ([interviews.md](interviews.md)).
+- No claim of market validation. No interviews have been run yet ([interviews.md](interviews.md)). Market notes use only the sources listed in [market.md](market.md).
+- No claim that the planner finds the best split for every network.
 - No affiliation with, or sponsorship or endorsement by, the Stellar Development Foundation or Circle.
