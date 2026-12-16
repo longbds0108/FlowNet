@@ -1,0 +1,62 @@
+# Limitations and open items
+
+This is a testnet prototype. It has **not been audited** and must not hold real value.
+
+## Scope
+
+- **Network and asset.**
+  - Testnet only; Mainnet is out of scope.
+  - One token per deployment.
+  - No fiat, lending or payment guarantee.
+- **Plan size.** The contract limits each plan to 4 members, 6 lines and 3 receivers. Larger groups must be split.
+- **Test asset.** FUSD is a test asset issued by a project key. It has no value and is not USDC. Circle's Testnet USDC comes only from a captcha faucet, which could not be automated.
+- **Identity.** One business is one Stellar account. Legal identity, signing authority and whether an offset is legally effective are outside the system.
+- **Privacy.** Testnet is public:
+  - Visible to anyone: addresses, amounts, due dates and who owes whom.
+  - Kept off chain: documents. Only a salted commitment is stored.
+
+## Not built (spec fallback)
+
+- **No API or PostgreSQL service** (spec §9.2 and §9.3). The browser reads RPC directly and processes CSV files locally.
+- **No shared off-chain data.**
+  - Off-chain references and labels exist only in the browser that entered them.
+  - Another browser sees invoice IDs, not reference names, unless it imports the same CSV.
+- **Indexer.** The indexer is a CLI with a JSON checkpoint. The web app does not use it.
+- **Benchmark (§11.2).** The extended benchmark (larger topologies, p50/p95 timing) was not run. The /benchmark page shows only the starter comparison and the Testnet runs.
+
+## Testing gaps
+
+- **Fewer Testnet runs than targeted.** The target was 3 independent runs of 10 scenarios. Each of 6 scenarios was run once, for 7 bundles in total.
+- **Not run:**
+  - T06: wrong network, issuer or trustline, as a scripted case.
+  - T20: real RPC timeout.
+  - T22: archived entry restore.
+  - F09b: browser signing with a real Freighter extension.
+- **Simulated user flows.** The web flows were exercised headless with a watch-only address. Signing in the browser was not automated.
+- **Contract test harness.** Contract tests use the Soroban test environment. The authorization tests assert the real `env.auths()` tree; `mock_all_auths` is not the only evidence.
+
+## Transactions outside any bundle
+
+An earlier interrupted scenario left a plan with 1 FUSD locked. Two
+transactions cleaned this up, outside any bundle:
+
+1. **Cancel by B** of plan
+   `8f0b5003e6fb7c51582c65122cd05681f02e303e4f82b192ac03912d57e118a8`.
+   Transaction
+   [`4004dcf1ce3bb0fa2aabf818b8f6d667ee25f2afa400acf92ce1b7d2ec932b9c`](https://stellar.expert/explorer/testnet/tx/4004dcf1ce3bb0fa2aabf818b8f6d667ee25f2afa400acf92ce1b7d2ec932b9c),
+   ledger 6265276.
+2. **Withdrawal by A** of 3 FUSD.
+   Transaction
+   [`9c2ecd231be36b5dc3a18a0b88d5f2858619e9d444855beeec849490f8dea287`](https://stellar.expert/explorer/testnet/tx/9c2ecd231be36b5dc3a18a0b88d5f2858619e9d444855beeec849490f8dea287),
+   ledger 6265278.
+
+After this, the scenario runner was changed to reset the fixture at the start
+of each run: it withdraws any leftover available balance and stops if any funds
+are still locked. The indexer counts both transactions when it reconciles
+balances.
+
+## Claims we do not make
+
+- No claim of fee, time or transaction-count savings. Equivalent processes were not measured end to end.
+- No claim of market validation. No interviews have been run yet ([interviews.md](interviews.md)).
+- No affiliation with, or sponsorship or endorsement by, the Stellar Development Foundation or Circle.

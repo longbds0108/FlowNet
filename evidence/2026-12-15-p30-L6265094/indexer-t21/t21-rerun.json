@@ -1,0 +1,37 @@
+{
+  "contract": "CBB7QSXB7FAVFT4ZUYH3GV2HCUOJSNKSN7AFYFXTRMOJ5A7FSGOUXQUZ",
+  "checkpoint": "workers/indexer/state/2026-12-15-p30-L6265094.json",
+  "events_before": 40,
+  "events_read_this_run": 50,
+  "events_after": 90,
+  "new_events": 50,
+  "duplicates": 0,
+  "latest_ledger": 6265760,
+  "by_type": {
+    "inv_created": 23,
+    "inv_accepted": 23,
+    "deposited": 6,
+    "proposed": 8,
+    "approved": 16,
+    "ready": 4,
+    "settled": 4,
+    "cancelled": 2,
+    "withdrawn": 3,
+    "expired": 1
+  },
+  "balances": [
+    {
+      "what": "vault GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+      "indexed": "0",
+      "rpc": "0",
+      "ok": true
+    },
+    {
+      "what": "total liability",
+      "indexed": "0",
+      "rpc": "0",
+      "ok": true
+    }
+  ],
+  "ok": true
+}

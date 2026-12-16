@@ -1,0 +1,22 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "schema_version": 1,
+  "run_id": "canonical-20261215T154322Z-group2",
+  "scenario": "Independent group D/E: proposed, D approved, E has not (T18)",
+  "epoch": "2026-12-15-p30-L6265094",
+  "utc": "2026-12-15T15:45:53.922Z",
+  "network_id": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+  "contract_id": "CBB7QSXB7FAVFT4ZUYH3GV2HCUOJSNKSN7AFYFXTRMOJ5A7FSGOUXQUZ",
+  "token": "CBJBGJUIQYN7TXVIWKBWA4FAZJWJJDGUSV47H3S5VHC4LK7PAMHNUNCU",
+  "plan_hash": "f67317e24c49988588a82b2087976f77cffbdfdcf36928437f619ae91cfe5181",
+  "source": "testnet",
+  "tx_hashes": [
+    "5adfe8dbbf73233f6523703ac37796b94721a572b05a46a42b1556ffaba4410f",
+    "0d0d04a03a29d574498ff113c5b72e33dcfcc17b03ca75a05bf3a15012d0f695",
+    "d4c2b1533a3d5380ee60414c6349c59e77067dcd63194ccaf86c55064f1691cf",
+    "b36dc0ac2e1e4ad6d9d5763c66b4283cdcc6438b329b8a852b912b545bbd03e7",
+    "05f0fbe98bb52e76bbcc875fd9ca38dd58fbd55047a88309b751c91f20cc14ea",
+    "3a21f555b6937baea53a379d7fd551921ff83d2c79e0bd8e96c53be19f838d79"
+  ]
+}

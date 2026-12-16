@@ -4,21 +4,27 @@
  * actually deployed. Update `deployment` when the Testnet contract goes live.
  */
 
-const appUrl = import.meta.env.VITE_APP_URL?.trim() || ''
-const githubUrl = import.meta.env.VITE_GITHUB_URL?.trim() || ''
+import testnet from '../../../../config/testnet.json'
+
+const githubUrl = import.meta.env.VITE_GITHUB_URL?.trim() || 'https://github.com/longbds0108/FlowNet'
+const cid = testnet.flownet_contract_id
 
 export const deployment = {
-  /** No FlowNet contract is deployed yet (spec, "Trạng thái"). */
-  contractDeployed: false,
-  stage: 'In development',
+  /** Values come from config/testnet.json, the same file the app and scripts read. */
+  contractDeployed: Boolean(cid),
+  stage: cid ? 'Live on Testnet' : 'In development',
   network: 'Stellar Testnet',
-  pendingLabel: 'Testnet deployment pending',
+  contractShort: cid ? `${cid.slice(0, 6)}…${cid.slice(-4)}` : '',
+  statusLabel: cid
+    ? `Contract ${cid.slice(0, 6)}…${cid.slice(-4)} on Testnet. Every run publishes an evidence bundle checked by the independent verifier. ${testnet.asset.code} is a simulated test asset with no value`
+    : 'Testnet deployment pending',
 } as const
 
 export const links = {
-  /** Falls back to the in-page simulator, the only working surface today. */
-  app: appUrl || '#simulator',
-  appIsLive: Boolean(appUrl),
+  /** The Testnet app lives on the same site under /overview. */
+  app: '/overview',
+  appIsLive: true,
+  verify: '/verify',
   github: githubUrl || null,
   simulator: '#simulator',
   howItWorks: '#how-it-works',
@@ -29,8 +35,7 @@ export const links = {
   stellarDocs: 'https://developers.stellar.org/docs',
   stellarNetworks: 'https://developers.stellar.org/docs/networks',
   testnetExplorer: 'https://stellar.expert/explorer/testnet',
-  /** Set once Testnet evidence is published. */
-  evidence: null as string | null,
+  evidence: '/evidence' as string | null,
 } as const
 
 export const navLinks = [
@@ -123,7 +128,7 @@ export const stellarPoints = [
 export const faqs = [
   {
     q: 'What is FlowNet?',
-    a: 'FlowNet is a multilateral settlement tool designed for Stellar Testnet. Businesses that owe one another register confirmed invoices, fund a shared vault with whatever liquidity they choose, and approve one settlement plan that reduces as many obligations as possible. Today FlowNet consists of a specification and a local reference solver; the Soroban contract and the app are in development.',
+    a: 'FlowNet is a multilateral settlement tool designed for Stellar Testnet. Businesses that owe one another register confirmed invoices, fund a shared vault with whatever liquidity they choose, and approve one settlement plan that reduces as many obligations as possible. It runs on Stellar Testnet today: one Soroban contract holds invoices, the vault, plans and receipts, and the web app lets each wallet create, approve and settle. Testnet runs use FUSD, a simulated test asset, because Circle’s Testnet USDC could not be obtained automatically. This is a testnet prototype and has not been audited.',
   },
   {
     q: 'How does multilateral settlement work?',
@@ -151,7 +156,7 @@ export const faqs = [
   },
   {
     q: 'How can I verify a settlement?',
-    a: 'Each settlement is designed to produce an evidence bundle — inputs, plan, approvals, balances before and after, transactions and checksums — and an independent verifier that recomputes totals and hashes and checks them against Stellar RPC rather than trusting the solver. The verifier and Testnet evidence are not published yet. Today you can reproduce the solver results locally with python3 solver.py.',
+    a: 'Every Testnet run produces an evidence bundle — inputs, plan, approvals, balances before and after, transactions, events and checksums. The independent verifier recomputes hashes, totals and optimality from the raw files and checks them against Stellar RPC rather than trusting the solver. Open the Verify page to check a plan hash, a transaction or a bundle in your browser, or run npm run verify -- <bundle-dir> from the repository.',
   },
   {
     q: 'Is FlowNet available on Mainnet?',

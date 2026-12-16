@@ -1,0 +1,158 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "transactions": [
+    {
+      "label": "create R261215T1554CA-INV-001 (B)",
+      "method": "create_invoice",
+      "actor": "B",
+      "hash": "8aa56c3b30f6f7441dd862da1364c1c0237f691a2c377a37a626bac88419167b",
+      "status": "SUCCESS",
+      "ledger": 6265283,
+      "created_at": "1797350068",
+      "fee_charged": "1771947",
+      "min_resource_fee": "2041762",
+      "fee_bid": "2041862"
+    },
+    {
+      "label": "create R261215T1554CA-INV-002 (C)",
+      "method": "create_invoice",
+      "actor": "C",
+      "hash": "43b97691529e72cb9a4804c5c4f6e83e7fd6fe16d273a64927aa2ec61cca5bc1",
+      "status": "SUCCESS",
+      "ledger": 6265285,
+      "created_at": "1797350078",
+      "fee_charged": "1771947",
+      "min_resource_fee": "2041762",
+      "fee_bid": "2041862"
+    },
+    {
+      "label": "create R261215T1554CA-INV-003 (A)",
+      "method": "create_invoice",
+      "actor": "A",
+      "hash": "e4d6e851090918d57a9df7864a2d727cb7e9b114a5590a8202d7d761ac494a5a",
+      "status": "SUCCESS",
+      "ledger": 6265286,
+      "created_at": "1797350083",
+      "fee_charged": "1771947",
+      "min_resource_fee": "2041762",
+      "fee_bid": "2041862"
+    },
+    {
+      "label": "accept R261215T1554CA-INV-001 (A)",
+      "method": "respond_invoice",
+      "actor": "A",
+      "hash": "444544fde726eba448904cee57642dc780b02dcf1308ea2cbce93358a0b617ab",
+      "status": "SUCCESS",
+      "ledger": 6265287,
+      "created_at": "1797350088",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "accept R261215T1554CA-INV-002 (B)",
+      "method": "respond_invoice",
+      "actor": "B",
+      "hash": "4112c9b6b1f85a500b5b1c5c7a9774e24991e2e78b1ef94327c0aadd30a630bb",
+      "status": "SUCCESS",
+      "ledger": 6265289,
+      "created_at": "1797350098",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "accept R261215T1554CA-INV-003 (C)",
+      "method": "respond_invoice",
+      "actor": "C",
+      "hash": "892c1332be9a8cca87e4989a83ef77490e7a2acf7231838b3a3111fae6b0dc24",
+      "status": "SUCCESS",
+      "ledger": 6265291,
+      "created_at": "1797350108",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "deposit 1.0000000 (A)",
+      "method": "deposit",
+      "actor": "A",
+      "hash": "037cb04552780bd51fc328a2a2ee1e3b9da4beb3615dc7e0511eec0d8e1d45fd",
+      "status": "SUCCESS",
+      "ledger": 6265292,
+      "created_at": "1797350113",
+      "fee_charged": "10841",
+      "min_resource_fee": "15728",
+      "fee_bid": "15828"
+    },
+    {
+      "label": "propose (A)",
+      "method": "propose",
+      "actor": "A",
+      "hash": "da1f54fbad929e701a021530e8882b02c12aa95f06f4614e0d4219f906d07db8",
+      "status": "SUCCESS",
+      "ledger": 6265295,
+      "created_at": "1797350128",
+      "fee_charged": "3503243",
+      "min_resource_fee": "4032360",
+      "fee_bid": "4032460"
+    },
+    {
+      "label": "approve (A)",
+      "method": "approve",
+      "actor": "A",
+      "hash": "611e7b5461df798909361d2f54d7236d7f114f124fa4adc91a5cc46e5212b076",
+      "status": "SUCCESS",
+      "ledger": 6265296,
+      "created_at": "1797350133",
+      "fee_charged": "7350",
+      "min_resource_fee": "12147",
+      "fee_bid": "12247"
+    },
+    {
+      "label": "cancel (B)",
+      "method": "cancel",
+      "actor": "B",
+      "hash": "2ce9c65eecb8762a43121f9c56098e80e1394669a582a6ac8523ba6341e2de19",
+      "status": "SUCCESS",
+      "ledger": 6265297,
+      "created_at": "1797350138",
+      "fee_charged": "7341",
+      "min_resource_fee": "12144",
+      "fee_bid": "12244"
+    },
+    {
+      "label": "withdraw 1 after cancel (A)",
+      "method": "withdraw",
+      "actor": "A",
+      "hash": "85a08328c4fc71d92222df46ab816a1f4d50056ef9cf7843e0de5cdf2f483914",
+      "status": "SUCCESS",
+      "ledger": 6265298,
+      "created_at": "1797350143",
+      "fee_charged": "10483",
+      "min_resource_fee": "15370",
+      "fee_bid": "15470"
+    }
+  ],
+  "simulation_rejections": [
+    {
+      "label": "withdraw locked funds (T07)",
+      "method": "withdraw",
+      "actor": "A",
+      "stage": "simulation",
+      "error": "InsufficientAvailable (#130): Not enough available vault balance. Deposit more or recompute with a lower budget.",
+      "code": 130,
+      "note": "rejected as expected; nothing was submitted"
+    },
+    {
+      "label": "approve after cancel (T28)",
+      "method": "approve",
+      "actor": "C",
+      "stage": "simulation",
+      "error": "Cancelled (#153): The plan was cancelled.",
+      "code": 153,
+      "note": "rejected as expected; nothing was submitted"
+    }
+  ]
+}

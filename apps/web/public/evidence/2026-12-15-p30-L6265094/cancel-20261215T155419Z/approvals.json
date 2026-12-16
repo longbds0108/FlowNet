@@ -1,0 +1,17 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "approvals": [
+    {
+      "wallet": "A",
+      "address": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+      "tx_hash": "611e7b5461df798909361d2f54d7236d7f114f124fa4adc91a5cc46e5212b076",
+      "ledger": 6265296,
+      "created_at": "1797350133",
+      "vault_after": {
+        "available": "0",
+        "locked": "10000000"
+      }
+    }
+  ]
+}

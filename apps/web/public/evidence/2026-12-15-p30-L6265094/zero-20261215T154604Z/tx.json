@@ -1,0 +1,139 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "transactions": [
+    {
+      "label": "create R261215T1546ZE-INV-001 (B)",
+      "method": "create_invoice",
+      "actor": "B",
+      "hash": "318f3d6778d685570a60c614755ebfe685229fdaeae7e35689e71946933cc2c7",
+      "status": "SUCCESS",
+      "ledger": 6265183,
+      "created_at": "1797349568",
+      "fee_charged": "1768054",
+      "min_resource_fee": "2037285",
+      "fee_bid": "2037385"
+    },
+    {
+      "label": "create R261215T1546ZE-INV-002 (C)",
+      "method": "create_invoice",
+      "actor": "C",
+      "hash": "7ad1cf5c5bb3ad51e9dc9ea6ae5a2e594dd6b079e08f9e5652326bf5435ce345",
+      "status": "SUCCESS",
+      "ledger": 6265184,
+      "created_at": "1797349573",
+      "fee_charged": "1768054",
+      "min_resource_fee": "2037285",
+      "fee_bid": "2037385"
+    },
+    {
+      "label": "create R261215T1546ZE-INV-003 (A)",
+      "method": "create_invoice",
+      "actor": "A",
+      "hash": "d9f38e1681231b611c2338aa562b083fed937e2cfa27cfa3af2a88de2565dc46",
+      "status": "SUCCESS",
+      "ledger": 6265185,
+      "created_at": "1797349578",
+      "fee_charged": "1768054",
+      "min_resource_fee": "2037285",
+      "fee_bid": "2037385"
+    },
+    {
+      "label": "accept R261215T1546ZE-INV-001 (A)",
+      "method": "respond_invoice",
+      "actor": "A",
+      "hash": "cd260188ee3c12b18e3697e407aa86b09b003b9cb3698fb31901c6cb0081e86c",
+      "status": "SUCCESS",
+      "ledger": 6265187,
+      "created_at": "1797349588",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "accept R261215T1546ZE-INV-002 (B)",
+      "method": "respond_invoice",
+      "actor": "B",
+      "hash": "89f5feff29e5ebb428177ecc339a042d375157f0df2e8085649d38ff1d595cc4",
+      "status": "SUCCESS",
+      "ledger": 6265188,
+      "created_at": "1797349593",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "accept R261215T1546ZE-INV-003 (C)",
+      "method": "respond_invoice",
+      "actor": "C",
+      "hash": "6bfd7184b4d2e84e654adebc92d09fba49255fd38b0369efc34509378f753114",
+      "status": "SUCCESS",
+      "ledger": 6265189,
+      "created_at": "1797349598",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "propose (A)",
+      "method": "propose",
+      "actor": "A",
+      "hash": "367810035bd82d5708f925d2dbcd19b5809e692477cb49c70326028fcdfb10e1",
+      "status": "SUCCESS",
+      "ledger": 6265194,
+      "created_at": "1797349623",
+      "fee_charged": "3495536",
+      "min_resource_fee": "4023497",
+      "fee_bid": "4023597"
+    },
+    {
+      "label": "approve (A)",
+      "method": "approve",
+      "actor": "A",
+      "hash": "96936be378bb301517a53c472c5de7ff53a59c58b9f7374b5ace8d334dc8ef72",
+      "status": "SUCCESS",
+      "ledger": 6265195,
+      "created_at": "1797349628",
+      "fee_charged": "5713",
+      "min_resource_fee": "10510",
+      "fee_bid": "10610"
+    },
+    {
+      "label": "approve (B)",
+      "method": "approve",
+      "actor": "B",
+      "hash": "cc4b0000c38154d7ffe46f545426ac63f858878a02eca63cb0fc9197a4b106a9",
+      "status": "SUCCESS",
+      "ledger": 6265198,
+      "created_at": "1797349643",
+      "fee_charged": "5713",
+      "min_resource_fee": "10510",
+      "fee_bid": "10610"
+    },
+    {
+      "label": "approve (C)",
+      "method": "approve",
+      "actor": "C",
+      "hash": "8e080c168a7a5ca7ae0a494aced29750fcb65ba14d4c678696d58d62da202df0",
+      "status": "SUCCESS",
+      "ledger": 6265201,
+      "created_at": "1797349658",
+      "fee_charged": "336445",
+      "min_resource_fee": "390154",
+      "fee_bid": "390254"
+    },
+    {
+      "label": "settle by non-member (D)",
+      "method": "settle",
+      "actor": "D",
+      "hash": "a7e4c42d287eca97ac5e078b9d48ec2c6f054d23febe650a891992072466a623",
+      "status": "SUCCESS",
+      "ledger": 6265202,
+      "created_at": "1797349663",
+      "fee_charged": "1173684",
+      "min_resource_fee": "1352493",
+      "fee_bid": "1352593"
+    }
+  ],
+  "simulation_rejections": []
+}

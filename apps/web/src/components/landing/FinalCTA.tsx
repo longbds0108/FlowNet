@@ -60,8 +60,8 @@ export function FinalCTA() {
               <Button href={links.simulator} variant="mint" size="lg" icon="arrow">
                 Try the Simulator
               </Button>
-              <Button href={links.app} variant="dark-outline" size="lg" icon="external" title={appTitle}>
-                Launch App
+              <Button href={links.app} variant="dark-outline" size="lg" icon="arrow" title={appTitle}>
+                Open Testnet App
               </Button>
             </div>
           </Reveal>

@@ -12,7 +12,7 @@ const layers: { title: string; sub: string; icon: LucideIcon }[] = [
   { title: 'Business wallets', sub: 'Each company signs with its own Stellar account', icon: Wallet },
   { title: 'Settlement vault', sub: 'Available and locked balances per owner', icon: Vault },
   { title: 'Soroban smart contract', sub: 'Invoices · vault · plans · settlement', icon: Layers },
-  { title: 'Stellar network', sub: 'Testnet · USDC via the Stellar Asset Contract', icon: Network },
+  { title: 'Stellar network', sub: 'Testnet · test asset via the Stellar Asset Contract', icon: Network },
   { title: 'Settlement receipt', sub: 'Bounded receipt, events and checksums', icon: Receipt },
 ]
 
@@ -66,6 +66,9 @@ export function StellarInfrastructure() {
                 <span>View Evidence</span>
               </button>
             )}
+            <Button href={links.verify} variant="dark-outline" icon="arrow">
+              Verify a settlement
+            </Button>
             <Button href={links.stellarDocs} variant="dark-outline" icon="external">
               Explore Stellar Documentation
             </Button>
@@ -74,7 +77,7 @@ export function StellarInfrastructure() {
             <Badge tone="outline-dark" dot>
               {deployment.stage}
             </Badge>
-            <span>{deployment.pendingLabel}. Evidence will be published per deployment once Testnet runs exist.</span>
+            <span>{deployment.statusLabel}.</span>
           </p>
         </div>
 

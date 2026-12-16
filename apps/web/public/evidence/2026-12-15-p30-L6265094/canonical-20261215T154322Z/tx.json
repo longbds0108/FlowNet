@@ -1,0 +1,260 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "transactions": [
+    {
+      "label": "create R261215T1543CA-INV-001 (B)",
+      "method": "create_invoice",
+      "actor": "B",
+      "hash": "776410da73f72f8b3c7a556848cffc3eeb2b1d9cc32146db4ac3dfc924405266",
+      "status": "SUCCESS",
+      "ledger": 6265151,
+      "created_at": "1797349408",
+      "fee_charged": "1766107",
+      "min_resource_fee": "2035046",
+      "fee_bid": "2035146"
+    },
+    {
+      "label": "create R261215T1543CA-INV-002 (C)",
+      "method": "create_invoice",
+      "actor": "C",
+      "hash": "00fe97d326ec6841908e256f695933d465e9b5c66c1ed119c98f36833c304400",
+      "status": "SUCCESS",
+      "ledger": 6265152,
+      "created_at": "1797349413",
+      "fee_charged": "1766107",
+      "min_resource_fee": "2035046",
+      "fee_bid": "2035146"
+    },
+    {
+      "label": "create R261215T1543CA-INV-003 (A)",
+      "method": "create_invoice",
+      "actor": "A",
+      "hash": "83c8b07b12016ad114e1648afa80f42a018b7aeb34675ba796e63b0996eb61d0",
+      "status": "SUCCESS",
+      "ledger": 6265154,
+      "created_at": "1797349423",
+      "fee_charged": "1768054",
+      "min_resource_fee": "2037285",
+      "fee_bid": "2037385"
+    },
+    {
+      "label": "accept R261215T1543CA-INV-001 (A)",
+      "method": "respond_invoice",
+      "actor": "A",
+      "hash": "e532c0e5f36e5a6e62a224dc29f8d873aeb72ea0fa4a562bc8421c6253c5f9a8",
+      "status": "SUCCESS",
+      "ledger": 6265155,
+      "created_at": "1797349428",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "accept R261215T1543CA-INV-002 (B)",
+      "method": "respond_invoice",
+      "actor": "B",
+      "hash": "679738323162ab2714bbac5c13a4607e4d8186343cd0ecc1837d0eaaeae3b1a7",
+      "status": "SUCCESS",
+      "ledger": 6265156,
+      "created_at": "1797349433",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "accept R261215T1543CA-INV-003 (C)",
+      "method": "respond_invoice",
+      "actor": "C",
+      "hash": "e3f115bbcf085609cb5831c58db38b3bea032073d14afef0618926f085d118f2",
+      "status": "SUCCESS",
+      "ledger": 6265158,
+      "created_at": "1797349443",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "deposit 1.0000000 (A)",
+      "method": "deposit",
+      "actor": "A",
+      "hash": "9052c0d1d8e3fe78ded53523d1cd70a6c5a1928eae46d77102425b33d14d263f",
+      "status": "SUCCESS",
+      "ledger": 6265160,
+      "created_at": "1797349453",
+      "fee_charged": "1342503",
+      "min_resource_fee": "1547007",
+      "fee_bid": "1547107"
+    },
+    {
+      "label": "propose (A)",
+      "method": "propose",
+      "actor": "A",
+      "hash": "c0c604465209fc646692215a78f2ae0e624a235d8a98efa3181c0ad95a281fc7",
+      "status": "SUCCESS",
+      "ledger": 6265163,
+      "created_at": "1797349468",
+      "fee_charged": "3495536",
+      "min_resource_fee": "4023497",
+      "fee_bid": "4023597"
+    },
+    {
+      "label": "approve (A)",
+      "method": "approve",
+      "actor": "A",
+      "hash": "67255e7092ad2db2d98d4bccd72ebbb595fe9316be0a5c65e335ba30e2f720c8",
+      "status": "SUCCESS",
+      "ledger": 6265164,
+      "created_at": "1797349473",
+      "fee_charged": "7350",
+      "min_resource_fee": "12147",
+      "fee_bid": "12247"
+    },
+    {
+      "label": "create R261215T1543CA-G2-001 (E)",
+      "method": "create_invoice",
+      "actor": "E",
+      "hash": "5adfe8dbbf73233f6523703ac37796b94721a572b05a46a42b1556ffaba4410f",
+      "status": "SUCCESS",
+      "ledger": 6265165,
+      "created_at": "1797349478",
+      "fee_charged": "1768054",
+      "min_resource_fee": "2037285",
+      "fee_bid": "2037385"
+    },
+    {
+      "label": "create R261215T1543CA-G2-002 (D)",
+      "method": "create_invoice",
+      "actor": "D",
+      "hash": "0d0d04a03a29d574498ff113c5b72e33dcfcc17b03ca75a05bf3a15012d0f695",
+      "status": "SUCCESS",
+      "ledger": 6265166,
+      "created_at": "1797349483",
+      "fee_charged": "1768054",
+      "min_resource_fee": "2037285",
+      "fee_bid": "2037385"
+    },
+    {
+      "label": "accept R261215T1543CA-G2-001 (D)",
+      "method": "respond_invoice",
+      "actor": "D",
+      "hash": "d4c2b1533a3d5380ee60414c6349c59e77067dcd63194ccaf86c55064f1691cf",
+      "status": "SUCCESS",
+      "ledger": 6265167,
+      "created_at": "1797349488",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "accept R261215T1543CA-G2-002 (E)",
+      "method": "respond_invoice",
+      "actor": "E",
+      "hash": "b36dc0ac2e1e4ad6d9d5763c66b4283cdcc6438b329b8a852b912b545bbd03e7",
+      "status": "SUCCESS",
+      "ledger": 6265168,
+      "created_at": "1797349493",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "propose (D)",
+      "method": "propose",
+      "actor": "D",
+      "hash": "05f0fbe98bb52e76bbcc875fd9ca38dd58fbd55047a88309b751c91f20cc14ea",
+      "status": "SUCCESS",
+      "ledger": 6265169,
+      "created_at": "1797349498",
+      "fee_charged": "2806877",
+      "min_resource_fee": "3231697",
+      "fee_bid": "3231797"
+    },
+    {
+      "label": "approve (D)",
+      "method": "approve",
+      "actor": "D",
+      "hash": "3a21f555b6937baea53a379d7fd551921ff83d2c79e0bd8e96c53be19f838d79",
+      "status": "SUCCESS",
+      "ledger": 6265170,
+      "created_at": "1797349503",
+      "fee_charged": "5314",
+      "min_resource_fee": "10110",
+      "fee_bid": "10210"
+    },
+    {
+      "label": "approve (B)",
+      "method": "approve",
+      "actor": "B",
+      "hash": "183a0ebf2bd078a3b90db757c19ede3a5b6f90ed548741436d8de412a9515984",
+      "status": "SUCCESS",
+      "ledger": 6265173,
+      "created_at": "1797349518",
+      "fee_charged": "5713",
+      "min_resource_fee": "10510",
+      "fee_bid": "10610"
+    },
+    {
+      "label": "approve (C)",
+      "method": "approve",
+      "actor": "C",
+      "hash": "3e811cfc7b6852757fc6fc4576439d32f452ed6c66bff452e898d9195cabf02d",
+      "status": "SUCCESS",
+      "ledger": 6265176,
+      "created_at": "1797349533",
+      "fee_charged": "336442",
+      "min_resource_fee": "390151",
+      "fee_bid": "390251"
+    },
+    {
+      "label": "settle by non-member (D)",
+      "method": "settle",
+      "actor": "D",
+      "hash": "ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d",
+      "status": "SUCCESS",
+      "ledger": 6265178,
+      "created_at": "1797349543",
+      "fee_charged": "1179618",
+      "min_resource_fee": "1358516",
+      "fee_bid": "1358616"
+    }
+  ],
+  "simulation_rejections": [
+    {
+      "label": "duplicate reference, other case (T01)",
+      "method": "create_invoice",
+      "actor": "B",
+      "stage": "simulation",
+      "error": "DuplicateInvoice (#110): This wallet pair already has an invoice with that reference.",
+      "code": 110,
+      "note": "rejected as expected; nothing was submitted"
+    },
+    {
+      "label": "approve twice (T15)",
+      "method": "approve",
+      "actor": "A",
+      "stage": "simulation",
+      "error": "AlreadyApproved (#141): This wallet already approved. No new signature is needed.",
+      "code": 141,
+      "note": "rejected as expected; nothing was submitted"
+    },
+    {
+      "label": "settle while C is missing (T09)",
+      "method": "settle",
+      "actor": "D",
+      "stage": "simulation",
+      "error": "NotReady (#152): The plan is not Ready: approvals are missing.",
+      "code": 152,
+      "note": "rejected as expected; nothing was submitted"
+    },
+    {
+      "label": "settle again (T15)",
+      "method": "settle",
+      "actor": "D",
+      "stage": "simulation",
+      "error": "AlreadySettled (#151): The plan is settled. Open its receipt.",
+      "code": 151,
+      "note": "rejected as expected; nothing was submitted"
+    }
+  ]
+}

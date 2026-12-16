@@ -1,0 +1,29 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "plan_hash": "f67317e24c49988588a82b2087976f77cffbdfdcf36928437f619ae91cfe5181",
+  "status": "Approving",
+  "approvals_bitmap": 2,
+  "members": [
+    {
+      "wallet": "E",
+      "address": "GAUCZDX26EFQH6RZ2LXV3DY3BK326F4LM5DLTTBARNA7UKYKWBTYXNWE"
+    },
+    {
+      "wallet": "D",
+      "address": "GCENQPC5M5AK7YXLVJFGEFF5XGEJFRTTVHBLT533NNEYXK7WAIX7CAES"
+    }
+  ],
+  "lines": [
+    {
+      "invoiceId": "93690bc5fe1e922746899b026b6f4149c0b06361f9aea85ca211e863d5ba0207",
+      "expectedVersion": "2",
+      "applied": "40000000"
+    },
+    {
+      "invoiceId": "b2bdda3cf7f8206213b04bc6681c809d4cc42d79af6d7638edcadd114b7e684d",
+      "expectedVersion": "2",
+      "applied": "40000000"
+    }
+  ]
+}

@@ -3,8 +3,10 @@ import { MotionConfig } from 'motion/react'
 import { Navbar } from './components/landing/Navbar'
 import { Hero } from './components/landing/Hero'
 import { Footer } from './components/landing/Footer'
+import { usePath } from './app/router'
 
 const BelowFold = lazy(() => import('./components/landing/BelowFold'))
+const AppRoot = lazy(() => import('./app/AppRoot'))
 
 /** Re-applies a #hash target once lazily loaded sections exist. */
 function useHashOnLoad() {
@@ -23,7 +25,7 @@ function useHashOnLoad() {
   }, [])
 }
 
-export default function App() {
+function Landing() {
   useHashOnLoad()
   return (
     <MotionConfig reducedMotion="user">
@@ -35,6 +37,19 @@ export default function App() {
         </Suspense>
       </main>
       <Footer />
+    </MotionConfig>
+  )
+}
+
+/** "/" is the public landing page; every other path is the Testnet app. */
+export default function App() {
+  const path = usePath()
+  if (path === '/' || path === '/index.html') return <Landing />
+  return (
+    <MotionConfig reducedMotion="user">
+      <Suspense fallback={<div className="app-boot" role="status">Loading FlowNet…</div>}>
+        <AppRoot />
+      </Suspense>
     </MotionConfig>
   )
 }

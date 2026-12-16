@@ -1,0 +1,22 @@
+{
+  "name": "flownet",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/web",
+    "packages/schema",
+    "packages/verifier",
+    "scripts"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "test": "npm test -w packages/schema && npm test -w packages/verifier && npm test -w apps/web",
+    "test:contract": "cargo test",
+    "build:contract": "stellar contract build",
+    "verify": "node packages/verifier/src/cli.ts"
+  }
+}

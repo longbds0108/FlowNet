@@ -20,4 +20,10 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Context modules export a provider plus its hook / helpers on purpose;
+    // HMR simply reloads them in full.
+    files: ['src/app/{state,tx,ui,router}.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

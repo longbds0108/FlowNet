@@ -1,0 +1,39 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "approvals": [
+    {
+      "wallet": "A",
+      "address": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+      "tx_hash": "41efee8093bf0af44aa15baa110680050d194c9edd6262cb1d451c9b60748bd0",
+      "ledger": 6265219,
+      "created_at": "1797349748",
+      "vault_after": {
+        "available": "0",
+        "locked": "30000000"
+      }
+    },
+    {
+      "wallet": "B",
+      "address": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+      "tx_hash": "e669b4c76b5f50883a9184d08dd75f8ce41c1c036eaa738de0cb8a2e4a493e13",
+      "ledger": 6265222,
+      "created_at": "1797349763",
+      "vault_after": {
+        "available": "0",
+        "locked": "0"
+      }
+    },
+    {
+      "wallet": "C",
+      "address": "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF",
+      "tx_hash": "fdf71b22fb0612c2cad06f3c81cf032b1aec9797c3482c683416067ffe931621",
+      "ledger": 6265226,
+      "created_at": "1797349783",
+      "vault_after": {
+        "available": "0",
+        "locked": "0"
+      }
+    }
+  ]
+}

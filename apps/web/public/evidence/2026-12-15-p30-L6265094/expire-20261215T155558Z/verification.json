@@ -1,0 +1,103 @@
+{
+  "verifier": "@flownet/verifier 0.1.0",
+  "checked_at_utc": "2026-12-15T16:13:20.082Z",
+  "mode": "online",
+  "label": "VERIFIED_ONCHAIN",
+  "exit": 0,
+  "flags": [
+    "PLAN_EXPIRED"
+  ],
+  "checks": [
+    {
+      "id": "checksums",
+      "status": "PASS",
+      "detail": "9 files match SHA256SUMS",
+      "source": "bundle"
+    },
+    {
+      "id": "manifest.fields",
+      "status": "PASS",
+      "detail": "required fields present",
+      "source": "bundle"
+    },
+    {
+      "id": "manifest.network_id",
+      "status": "PASS",
+      "detail": "network_id = SHA-256(\"Test SDF Network ; September 2015\")",
+      "source": "bundle"
+    },
+    {
+      "id": "data_class",
+      "status": "PASS",
+      "detail": "data_class=synthetic, share=public",
+      "source": "bundle"
+    },
+    {
+      "id": "invoices.ids",
+      "status": "PASS",
+      "detail": "3 invoice IDs recomputed from reference, wallets, network and contract",
+      "source": "bundle"
+    },
+    {
+      "id": "plan.hash",
+      "status": "PASS",
+      "detail": "plan hash 534ec83eef57585f… recomputed from XDR of lines, expiry, nonce, proposer, token, contract, network",
+      "source": "bundle"
+    },
+    {
+      "id": "plan.lines",
+      "status": "PASS",
+      "detail": "3 lines within remaining and at the expected version",
+      "source": "bundle"
+    },
+    {
+      "id": "plan.balance",
+      "status": "PASS",
+      "detail": "Σnet = 0; G = 230000000, L = 10000000",
+      "source": "bundle"
+    },
+    {
+      "id": "no_settlement",
+      "status": "PASS",
+      "detail": "plan Expired: no invoice changed",
+      "source": "bundle"
+    },
+    {
+      "id": "solvency",
+      "status": "PASS",
+      "detail": "contract balance 0 ≥ total liability 0",
+      "source": "bundle"
+    },
+    {
+      "id": "optimality",
+      "status": "PASS",
+      "detail": "OPTIMAL: exhaustive search over 792 grid points (step 10000000) under the declared budgets gives max G=230000000, min L=10000000; plan G=230000000, L=10000000",
+      "source": "bundle"
+    },
+    {
+      "id": "rpc.network",
+      "status": "PASS",
+      "detail": "RPC network_id cee0302d5984… (\"Test SDF Network ; September 2015\", protocol 30) matches manifest",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.transactions",
+      "status": "PASS",
+      "detail": "11 transactions found with status SUCCESS",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.contract",
+      "status": "PASS",
+      "detail": "contract CBB7QSXB7FAVFT4ZUYH3GV2HCUOJSNKSN7AFYFXTRMOJ5A7FSGOUXQUZ token CBJBGJUIQYN7TXVIWKBWA4FAZJWJJDGUSV47H3S5VHC4LK7PAMHNUNCU, network cee0302d5984…",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.plan",
+      "status": "PASS",
+      "detail": "chain status Expired, bundle Expired",
+      "source": "rpc"
+    }
+  ],
+  "plan_status": "Expired"
+}

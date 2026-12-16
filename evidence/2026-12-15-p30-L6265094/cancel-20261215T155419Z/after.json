@@ -1,0 +1,71 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "read_at_utc": "2026-12-15T15:55:51.584Z",
+  "note": "Read by simulation at the time shown; a later read may differ.",
+  "invoices": [
+    {
+      "reference": "R261215T1554CA-INV-001",
+      "id": "edc080efacbf0e12646fc5741597efa9a377aa26d5195ecf45e2313531cc7ae9",
+      "creditor": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+      "debtor": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+      "face": "100000000",
+      "remaining": "100000000",
+      "dueAt": "1797349943",
+      "partialOk": true,
+      "version": "2",
+      "status": "Open",
+      "lockPlan": null
+    },
+    {
+      "reference": "R261215T1554CA-INV-002",
+      "id": "7a0e3ed959d60a40b30e53dcecd19d846cc11c4f38b921c57eefcd11f6c33830",
+      "creditor": "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF",
+      "debtor": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+      "face": "80000000",
+      "remaining": "80000000",
+      "dueAt": "1797349943",
+      "partialOk": true,
+      "version": "2",
+      "status": "Open",
+      "lockPlan": null
+    },
+    {
+      "reference": "R261215T1554CA-INV-003",
+      "id": "53785dfae70f92d8aabc33d150bb5444fd2a2572d92d7e5f4ac8124e0d7a3a63",
+      "creditor": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+      "debtor": "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF",
+      "face": "70000000",
+      "remaining": "70000000",
+      "dueAt": "1797349943",
+      "partialOk": true,
+      "version": "2",
+      "status": "Open",
+      "lockPlan": null
+    }
+  ],
+  "vaults": {
+    "A": {
+      "available": "0",
+      "locked": "0"
+    },
+    "B": {
+      "available": "0",
+      "locked": "0"
+    },
+    "C": {
+      "available": "0",
+      "locked": "0"
+    }
+  },
+  "token_balances": {
+    "A": "150000000",
+    "B": "220000000",
+    "C": "230000000",
+    "contract": "0"
+  },
+  "total_liability": "0",
+  "surplus": "0",
+  "plan_status": "Cancelled",
+  "receipt": null
+}

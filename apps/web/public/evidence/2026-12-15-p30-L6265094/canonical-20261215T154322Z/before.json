@@ -1,0 +1,69 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "read_at_utc": "2026-12-15T15:44:22.031Z",
+  "note": "Read by simulation at the time shown; a later read may differ.",
+  "invoices": [
+    {
+      "reference": "R261215T1543CA-INV-001",
+      "id": "fc38096257055ddad102a112f903b53042b0e085829e5ff19728ff504be0cf89",
+      "creditor": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+      "debtor": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+      "face": "100000000",
+      "remaining": "100000000",
+      "dueAt": "1797349284",
+      "partialOk": true,
+      "version": "2",
+      "status": "Open",
+      "lockPlan": null
+    },
+    {
+      "reference": "R261215T1543CA-INV-002",
+      "id": "e14233b452b70a43e4cec8bae370c1a1b6419b8efecffa87c90e951918921ff7",
+      "creditor": "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF",
+      "debtor": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+      "face": "80000000",
+      "remaining": "80000000",
+      "dueAt": "1797349284",
+      "partialOk": true,
+      "version": "2",
+      "status": "Open",
+      "lockPlan": null
+    },
+    {
+      "reference": "R261215T1543CA-INV-003",
+      "id": "04b49308d0612e553ba18f8792723b429611eff3648ca7dccf135c2ca0b27b62",
+      "creditor": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+      "debtor": "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF",
+      "face": "70000000",
+      "remaining": "70000000",
+      "dueAt": "1797349284",
+      "partialOk": true,
+      "version": "2",
+      "status": "Open",
+      "lockPlan": null
+    }
+  ],
+  "vaults": {
+    "A": {
+      "available": "10000000",
+      "locked": "0"
+    },
+    "B": {
+      "available": "0",
+      "locked": "0"
+    },
+    "C": {
+      "available": "0",
+      "locked": "0"
+    }
+  },
+  "token_balances": {
+    "A": "190000000",
+    "B": "200000000",
+    "C": "200000000",
+    "contract": "10000000"
+  },
+  "total_liability": "10000000",
+  "surplus": "0"
+}

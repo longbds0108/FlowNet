@@ -1,0 +1,65 @@
+
+> test
+> npm test -w packages/schema && npm test -w packages/verifier && npm test -w apps/web
+
+
+> @flownet/schema@0.1.0 test
+> node --test src/schema.test.ts src/solver.test.ts
+
+✔ network id matches spec §3 and the Rust vectors (1.099875ms)
+✔ golden: ref digests and invoice IDs equal Rust (2.034542ms)
+✔ golden: plan hash equals Rust (0.859ms)
+✔ golden: receipt digest equals Rust (0.359208ms)
+✔ any changed field changes the plan hash (0.665292ms)
+✔ T01: reference normalisation is case/space insensitive and validated (0.288459ms)
+✔ T03: a changed document gives a different commitment (0.113167ms)
+✔ T04/T05: amount parsing is exact and strict (0.311208ms)
+✔ canonical line checks (0.543584ms)
+✔ nets for the 10/8/7 case with 1 USDC (0.241875ms)
+✔ bigint solver reproduces demo-results.jsonl exactly (3.058958ms)
+✔ bigint solver matches the Python worker vector-for-vector on random graphs (10^-7 units) (837.225083ms)
+✔ F02: spec CSV sample previews cleanly (3.215875ms)
+✔ F02/T04: CSV errors are reported per line and field (0.725708ms)
+✔ row limit is enforced (0.361625ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1335.747625
+
+> @flownet/verifier@0.1.0 test
+> node --test src/*.test.ts
+
+✔ untouched canonical bundle verifies locally (11.324584ms)
+✔ zero-funding bundle: netting only, no money moved (4.515709ms)
+✔ T24: edited file without resealing -> checksums (3.573834ms)
+✔ T24: changed amount -> plan hash and arithmetic (4.981542ms)
+✔ T24: changed network -> network id and recomputed IDs (3.631666ms)
+✔ T24: changed plan hash -> plan.hash (3.530292ms)
+✔ T24: inflated payout in receipt -> receipt totals (3.649583ms)
+✔ T24: tampered residual -> residuals (3.529791ms)
+✔ missing before/after -> PARTIAL with exit 2 (4.081083ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 324.541125
+
+> @flownet/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/lelong/Downloads/FlowNet/apps/web
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  23:38:04
+   Duration  155ms (tests 60%, import 19%, transform 13%, worker 8%)
+

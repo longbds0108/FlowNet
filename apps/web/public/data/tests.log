@@ -1,0 +1,8 @@
+test_demo (test_solver.Tests.test_demo) ... ok
+test_invalid (test_solver.Tests.test_invalid) ... ok
+test_oracle (test_solver.Tests.test_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.351s
+
+OK

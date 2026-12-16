@@ -1,0 +1,8 @@
+metric,value
+total_obligations_units,250000000
+cleared_units_G,250000000
+net_funding_units_L,30000000
+transactions_submitted,12
+transactions_success,12
+simulation_only_rejections,0
+fee_charged_stroops_total,10360959

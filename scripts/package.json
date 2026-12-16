@@ -1,0 +1,17 @@
+{
+  "name": "@flownet/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preflight": "node preflight.ts",
+    "demo": "node run-demo.ts",
+    "withdraw": "node withdraw.ts",
+    "expire": "node expire.ts",
+    "cancel": "node cancel.ts"
+  },
+  "dependencies": {
+    "@flownet/schema": "0.1.0",
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}

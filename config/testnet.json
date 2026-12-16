@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "app_network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "network_id": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "horizon_url": "https://horizon-testnet.stellar.org",
+  "explorer_url": "https://stellar.expert/explorer/testnet",
+  "protocol_version": 30,
+  "asset": {
+    "code": "FUSD",
+    "issuer": "GC4EUOTYZ2HKSCPXZ3XHJREDDZE6PRW2FWNZXL5X3PHANDCC7TMWZW4X",
+    "decimals": 7,
+    "simulated": true,
+    "label": "FUSD \u00b7 simulated test asset (Circle Testnet USDC could not be obtained automatically)"
+  },
+  "expected_sac_id": "CBJBGJUIQYN7TXVIWKBWA4FAZJWJJDGUSV47H3S5VHC4LK7PAMHNUNCU",
+  "flownet_contract_id": "CBB7QSXB7FAVFT4ZUYH3GV2HCUOJSNKSN7AFYFXTRMOJ5A7FSGOUXQUZ",
+  "deployment_epoch": "2026-12-15-p30-L6265094",
+  "deploy_tx": "561370c10dc13f4b3cfb96a83f501e024bb2c72fc154e9bc1924b15ab9a6250c",
+  "start_ledger": 6265094,
+  "wasm_sha256": "4b97e759d165d120b4e462d3adf5a77754727195bb3beaf35531bbab7cd1120f",
+  "limits": {
+    "max_members": 4,
+    "max_lines": 6,
+    "max_receivers": 3,
+    "max_amount": "10000000000000",
+    "min_window": 300,
+    "max_window": 86400
+  },
+  "toolchain": {
+    "rustc": "1.99.1",
+    "soroban_sdk": "30.0.0",
+    "stellar_cli": "30.0.1",
+    "stellar_js_sdk": "17.5.0",
+    "node": "24.18.0"
+  },
+  "demo_wallets_note": "Test-only identities created with `stellar keys generate --fund`. Secrets stay in the local Stellar CLI keystore and are never committed.",
+  "reader_account": "GALO2HZTSHKLGT3PTGO4TNMCIQYMKMY7BES4BWSDNNJFC67UGEOJVQHG",
+  "reader_account_note": "Public key of the deployer, used only as the source account for read-only simulations.",
+  "demo_wallets": {
+    "A": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+    "B": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+    "C": "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF",
+    "D": "GCENQPC5M5AK7YXLVJFGEFF5XGEJFRTTVHBLT533NNEYXK7WAIX7CAES",
+    "E": "GAUCZDX26EFQH6RZ2LXV3DY3BK326F4LM5DLTTBARNA7UKYKWBTYXNWE"
+  }
+}

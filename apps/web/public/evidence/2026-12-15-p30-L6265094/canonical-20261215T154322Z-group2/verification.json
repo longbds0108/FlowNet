@@ -1,0 +1,67 @@
+{
+  "verifier": "@flownet/verifier 0.1.0",
+  "checked_at_utc": "2026-12-15T16:13:15.302Z",
+  "mode": "online",
+  "label": "PARTIAL",
+  "exit": 2,
+  "flags": [
+    "PLAN_APPROVING"
+  ],
+  "checks": [
+    {
+      "id": "checksums",
+      "status": "PASS",
+      "detail": "3 files match SHA256SUMS",
+      "source": "bundle"
+    },
+    {
+      "id": "manifest.fields",
+      "status": "PASS",
+      "detail": "required fields present",
+      "source": "bundle"
+    },
+    {
+      "id": "data_class",
+      "status": "PASS",
+      "detail": "data_class=synthetic, share=public",
+      "source": "bundle"
+    },
+    {
+      "id": "invoices.ids",
+      "status": "UNCHECKED",
+      "detail": "wallet addresses not in bundle",
+      "source": "bundle"
+    },
+    {
+      "id": "plan.hash",
+      "status": "UNCHECKED",
+      "detail": "plan content incomplete in bundle",
+      "source": "bundle"
+    },
+    {
+      "id": "arithmetic",
+      "status": "MISSING",
+      "detail": "before.json / after.json not in bundle: cannot check balances",
+      "source": "bundle"
+    },
+    {
+      "id": "rpc.network",
+      "status": "PASS",
+      "detail": "RPC network_id cee0302d5984… (\"Test SDF Network ; September 2015\", protocol 30) matches manifest",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.transactions",
+      "status": "PASS",
+      "detail": "6 transactions found with status SUCCESS",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.state",
+      "status": "UNCHECKED",
+      "detail": "no account to simulate reads with",
+      "source": "rpc"
+    }
+  ],
+  "plan_status": "Approving"
+}

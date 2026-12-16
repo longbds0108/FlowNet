@@ -1,0 +1,396 @@
+{
+  "generated_at_utc": "2026-12-15T16:13:37.496Z",
+  "bundles": [
+    {
+      "epoch": "2026-12-15-p30-L6265094",
+      "run_id": "cancel-20261215T155419Z",
+      "path": "/evidence/2026-12-15-p30-L6265094/cancel-20261215T155419Z/",
+      "scenario": "Locked funds, refused withdraw, cancel, withdraw",
+      "acceptance_cases": [
+        "T07"
+      ],
+      "utc": "2026-12-15T15:55:54.602Z",
+      "source": "testnet",
+      "data_class": "synthetic",
+      "plan_hash": "d4227d9b3f7c18ed5d745db35eab1ddf1524fb4f0be275463135dc61cfb94047",
+      "tx_count": 11,
+      "tx_hashes": [
+        "8aa56c3b30f6f7441dd862da1364c1c0237f691a2c377a37a626bac88419167b",
+        "43b97691529e72cb9a4804c5c4f6e83e7fd6fe16d273a64927aa2ec61cca5bc1",
+        "e4d6e851090918d57a9df7864a2d727cb7e9b114a5590a8202d7d761ac494a5a",
+        "444544fde726eba448904cee57642dc780b02dcf1308ea2cbce93358a0b617ab",
+        "4112c9b6b1f85a500b5b1c5c7a9774e24991e2e78b1ef94327c0aadd30a630bb",
+        "892c1332be9a8cca87e4989a83ef77490e7a2acf7231838b3a3111fae6b0dc24",
+        "037cb04552780bd51fc328a2a2ee1e3b9da4beb3615dc7e0511eec0d8e1d45fd",
+        "da1f54fbad929e701a021530e8882b02c12aa95f06f4614e0d4219f906d07db8",
+        "611e7b5461df798909361d2f54d7236d7f114f124fa4adc91a5cc46e5212b076",
+        "2ce9c65eecb8762a43121f9c56098e80e1394669a582a6ac8523ba6341e2de19",
+        "85a08328c4fc71d92222df46ab816a1f4d50056ef9cf7843e0de5cdf2f483914"
+      ],
+      "files": [
+        "SHA256SUMS",
+        "after.json",
+        "approvals.json",
+        "before.json",
+        "events.jsonl",
+        "invoices.json",
+        "manifest.json",
+        "metrics.csv",
+        "plan.json",
+        "tx.json"
+      ],
+      "metrics": {
+        "total_obligations_units": "250000000",
+        "cleared_units_G": "0",
+        "net_funding_units_L": "0",
+        "transactions_submitted": "11",
+        "transactions_success": "11",
+        "simulation_only_rejections": "2",
+        "fee_charged_stroops_total": "8867966"
+      },
+      "verification": {
+        "label": "VERIFIED_ONCHAIN",
+        "exit": 0,
+        "flags": [
+          "PLAN_CANCELLED"
+        ],
+        "plan_status": "Cancelled",
+        "checked_at_utc": "2026-12-15T16:13:05.463Z",
+        "mode": "online"
+      }
+    },
+    {
+      "epoch": "2026-12-15-p30-L6265094",
+      "run_id": "canonical-20261215T154322Z",
+      "path": "/evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z/",
+      "scenario": "10/8/7, A funds 1 FUSD",
+      "acceptance_cases": [
+        "T10",
+        "T08",
+        "T09",
+        "T15",
+        "T18"
+      ],
+      "utc": "2026-12-15T15:45:53.312Z",
+      "source": "testnet",
+      "data_class": "synthetic",
+      "plan_hash": "ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27",
+      "tx_count": 18,
+      "tx_hashes": [
+        "776410da73f72f8b3c7a556848cffc3eeb2b1d9cc32146db4ac3dfc924405266",
+        "00fe97d326ec6841908e256f695933d465e9b5c66c1ed119c98f36833c304400",
+        "83c8b07b12016ad114e1648afa80f42a018b7aeb34675ba796e63b0996eb61d0",
+        "e532c0e5f36e5a6e62a224dc29f8d873aeb72ea0fa4a562bc8421c6253c5f9a8",
+        "679738323162ab2714bbac5c13a4607e4d8186343cd0ecc1837d0eaaeae3b1a7",
+        "e3f115bbcf085609cb5831c58db38b3bea032073d14afef0618926f085d118f2",
+        "9052c0d1d8e3fe78ded53523d1cd70a6c5a1928eae46d77102425b33d14d263f",
+        "c0c604465209fc646692215a78f2ae0e624a235d8a98efa3181c0ad95a281fc7",
+        "67255e7092ad2db2d98d4bccd72ebbb595fe9316be0a5c65e335ba30e2f720c8",
+        "5adfe8dbbf73233f6523703ac37796b94721a572b05a46a42b1556ffaba4410f",
+        "0d0d04a03a29d574498ff113c5b72e33dcfcc17b03ca75a05bf3a15012d0f695",
+        "d4c2b1533a3d5380ee60414c6349c59e77067dcd63194ccaf86c55064f1691cf",
+        "b36dc0ac2e1e4ad6d9d5763c66b4283cdcc6438b329b8a852b912b545bbd03e7",
+        "05f0fbe98bb52e76bbcc875fd9ca38dd58fbd55047a88309b751c91f20cc14ea",
+        "3a21f555b6937baea53a379d7fd551921ff83d2c79e0bd8e96c53be19f838d79",
+        "183a0ebf2bd078a3b90db757c19ede3a5b6f90ed548741436d8de412a9515984",
+        "3e811cfc7b6852757fc6fc4576439d32f452ed6c66bff452e898d9195cabf02d",
+        "ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d"
+      ],
+      "files": [
+        "SHA256SUMS",
+        "after.json",
+        "approvals.json",
+        "before.json",
+        "events.jsonl",
+        "invoices.json",
+        "manifest.json",
+        "metrics.csv",
+        "plan.json",
+        "tx.json"
+      ],
+      "metrics": {
+        "total_obligations_units": "250000000",
+        "cleared_units_G": "230000000",
+        "net_funding_units_L": "10000000",
+        "transactions_submitted": "18",
+        "transactions_success": "18",
+        "simulation_only_rejections": "4",
+        "fee_charged_stroops_total": "18037174"
+      },
+      "verification": {
+        "label": "VERIFIED_ONCHAIN",
+        "exit": 0,
+        "flags": [],
+        "plan_status": "Settled",
+        "checked_at_utc": "2026-12-15T16:13:13.087Z",
+        "mode": "online"
+      }
+    },
+    {
+      "epoch": "2026-12-15-p30-L6265094",
+      "run_id": "canonical-20261215T154322Z-group2",
+      "path": "/evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z-group2/",
+      "scenario": "Independent group D/E: proposed, D approved, E has not (T18)",
+      "acceptance_cases": [],
+      "utc": "2026-12-15T15:45:53.922Z",
+      "source": "testnet",
+      "data_class": "synthetic",
+      "plan_hash": "f67317e24c49988588a82b2087976f77cffbdfdcf36928437f619ae91cfe5181",
+      "tx_count": 6,
+      "tx_hashes": [
+        "5adfe8dbbf73233f6523703ac37796b94721a572b05a46a42b1556ffaba4410f",
+        "0d0d04a03a29d574498ff113c5b72e33dcfcc17b03ca75a05bf3a15012d0f695",
+        "d4c2b1533a3d5380ee60414c6349c59e77067dcd63194ccaf86c55064f1691cf",
+        "b36dc0ac2e1e4ad6d9d5763c66b4283cdcc6438b329b8a852b912b545bbd03e7",
+        "05f0fbe98bb52e76bbcc875fd9ca38dd58fbd55047a88309b751c91f20cc14ea",
+        "3a21f555b6937baea53a379d7fd551921ff83d2c79e0bd8e96c53be19f838d79"
+      ],
+      "files": [
+        "SHA256SUMS",
+        "invoices.json",
+        "manifest.json",
+        "plan.json"
+      ],
+      "metrics": {},
+      "verification": {
+        "label": "PARTIAL",
+        "exit": 2,
+        "flags": [
+          "PLAN_APPROVING"
+        ],
+        "plan_status": "Approving",
+        "checked_at_utc": "2026-12-15T16:13:15.302Z",
+        "mode": "online"
+      }
+    },
+    {
+      "epoch": "2026-12-15-p30-L6265094",
+      "run_id": "expire-20261215T155558Z",
+      "path": "/evidence/2026-12-15-p30-L6265094/expire-20261215T155558Z/",
+      "scenario": "Locked funds released by expire without any server",
+      "acceptance_cases": [
+        "T16",
+        "T19"
+      ],
+      "utc": "2026-12-15T16:03:22.392Z",
+      "source": "testnet",
+      "data_class": "synthetic",
+      "plan_hash": "534ec83eef57585fd598d768ac332235167c1787dbeea0f32d97718b2f914944",
+      "tx_count": 11,
+      "tx_hashes": [
+        "4a16217bee36f5bc18bf5355372e3f24b4a533191997f864bc542f57fb1f5a20",
+        "8c222a3746e3722c4eb4f84266ebbebdce0761a2b75d98a153dccc723168683c",
+        "3a9db5267b743903c4ce375156832f1e71e74448f550ca4a32c32b4b7a9b6d83",
+        "2310198a88a6875e8a47f691973d0646b968a52de08b647d63cbdc355bf2f76a",
+        "03372b2450aed94c27b71350f3d2768c6729e914492034219dc91063e717ff9f",
+        "de65b180ca2017942a7dca3436372b69979440912ffa64a37eaebba264554de4",
+        "29bb8b101820646bafac11022ca228b37c07b519667672a5fc06f60af2daaeae",
+        "04d4fe9b4ea1a467b80863f24c86196fc7f86810c769b393fa4e61ad1eea0acd",
+        "cb24b08a20d61be5bca28c0194dd4f42c7a57eed76cbe3e949e4ae92aca59a81",
+        "fb24263a1e8e73dbb9cc4a0d4df31798060f6205d407072aff60bee3959d2556",
+        "98df0073982b82370e2e9e89557bfbd8d2ee3431141d29cd302d96f9035f1135"
+      ],
+      "files": [
+        "SHA256SUMS",
+        "after.json",
+        "approvals.json",
+        "before.json",
+        "events.jsonl",
+        "invoices.json",
+        "manifest.json",
+        "metrics.csv",
+        "plan.json",
+        "tx.json"
+      ],
+      "metrics": {
+        "total_obligations_units": "250000000",
+        "cleared_units_G": "0",
+        "net_funding_units_L": "0",
+        "transactions_submitted": "11",
+        "transactions_success": "11",
+        "simulation_only_rejections": "2",
+        "fee_charged_stroops_total": "8867385"
+      },
+      "verification": {
+        "label": "VERIFIED_ONCHAIN",
+        "exit": 0,
+        "flags": [
+          "PLAN_EXPIRED"
+        ],
+        "plan_status": "Expired",
+        "checked_at_utc": "2026-12-15T16:13:20.082Z",
+        "mode": "online"
+      }
+    },
+    {
+      "epoch": "2026-12-15-p30-L6265094",
+      "run_id": "full-20261215T154755Z",
+      "path": "/evidence/2026-12-15-p30-L6265094/full-20261215T154755Z/",
+      "scenario": "10/8/7, A funds 3 FUSD",
+      "acceptance_cases": [
+        "T12"
+      ],
+      "utc": "2026-12-15T15:49:58.314Z",
+      "source": "testnet",
+      "data_class": "synthetic",
+      "plan_hash": "711ae77491cf4f558f295a995483e6b5b8dd544463b288cc60faf28a101396bc",
+      "tx_count": 12,
+      "tx_hashes": [
+        "e3669a0d651715ef5763d0ecab480833eeaad65dc25301a310aff0c2c178a1f7",
+        "24c6538186ee852aafbaa980b91e62909d0d1d252d3eaceed69714ee6324aa2a",
+        "fe5222f43eceb3f2874458c0271ee2803953b0ff680afa82854b5ecb1e7652e8",
+        "bdecd624053dae5b2729575f7d033128da2d51da4988469dad96126e94a6ca8b",
+        "b2df378c8914d742219bdf9dbb31983d69226debbbce393809d6c09ddb043266",
+        "a942fb237ca0b199dcbe82d5383c87fd7b8f7eed91d249e9292b7ea35c14d682",
+        "fa88488d07c324500e83cc3043a353b17f1337324c9db9f4eab0912f3c031761",
+        "a5200b4a620f37e6548789956eefe645a9725ab49df586f6ddb95337d4a36fbc",
+        "41efee8093bf0af44aa15baa110680050d194c9edd6262cb1d451c9b60748bd0",
+        "e669b4c76b5f50883a9184d08dd75f8ce41c1c036eaa738de0cb8a2e4a493e13",
+        "fdf71b22fb0612c2cad06f3c81cf032b1aec9797c3482c683416067ffe931621",
+        "bdc08a9cb12a2e3885eb103ad1fe9adcb665fa7a123596aa9c19ce18f7d89dae"
+      ],
+      "files": [
+        "SHA256SUMS",
+        "after.json",
+        "approvals.json",
+        "before.json",
+        "events.jsonl",
+        "invoices.json",
+        "manifest.json",
+        "metrics.csv",
+        "plan.json",
+        "tx.json"
+      ],
+      "metrics": {
+        "total_obligations_units": "250000000",
+        "cleared_units_G": "250000000",
+        "net_funding_units_L": "30000000",
+        "transactions_submitted": "12",
+        "transactions_success": "12",
+        "simulation_only_rejections": "0",
+        "fee_charged_stroops_total": "10360959"
+      },
+      "verification": {
+        "label": "VERIFIED_ONCHAIN",
+        "exit": 0,
+        "flags": [],
+        "plan_status": "Settled",
+        "checked_at_utc": "2026-12-15T16:13:26.049Z",
+        "mode": "online"
+      }
+    },
+    {
+      "epoch": "2026-12-15-p30-L6265094",
+      "run_id": "t27-20261215T155001Z",
+      "path": "/evidence/2026-12-15-p30-L6265094/t27-20261215T155001Z/",
+      "scenario": "A deposits 3 FUSD, approves a plan using 1",
+      "acceptance_cases": [
+        "T27"
+      ],
+      "utc": "2026-12-15T15:51:55.378Z",
+      "source": "testnet",
+      "data_class": "synthetic",
+      "plan_hash": "ab771c99e2cd6c4e566cc540b94bc51a13c3ac0d3f7b42ea47bbadf04d18614b",
+      "tx_count": 12,
+      "tx_hashes": [
+        "18f917cf35c3162ca0e957bbf8019cc6abf90876df25b435f3f5e09c25cabe4b",
+        "7b356ef164f400f184f6f822cb7a53714fb135b8be4c7797fa2ac6e15ab2a789",
+        "6b2bc3523bdc262a2c495dda6d566f2afb14545368bb32741ddd4ed883c6da72",
+        "5270d507a4ec7747a1aebf40f5d3e9ef6651cec43464ebb88196b87651628ed0",
+        "e9142170a29181ff7b627cfe439a2146e84f56f8a09436d84fe76c1b7b45d173",
+        "5c70b28b393bf74d7d7ab1b462e13e0d640ce943aad9c86c547ef8f1378846fb",
+        "762c72d67749b2153d2c895c0c6246b819d0b19c4b978c30526e6d382c53fd2a",
+        "22bb86de2ca55750c6e6df833353268b11c2ebd657d3fe66eac03664e9bf0c94",
+        "25b155c089f77887086ab4d9cfb09ec156c0ee091ab2686fe0e123f0d986e371",
+        "f573d4229edf5fcdcaa6f0a44bf3204342aed77cbe9baedbd4b08c5a4c25ee97",
+        "7be764cef2de86a4560b38d14cc946f24a534f2fd88399b7dc32d3013cc0a2b3",
+        "d97455c3439ab72c4a6a4bf54f155aa0fe895696bfcbe807923bce6ba9a2d467"
+      ],
+      "files": [
+        "SHA256SUMS",
+        "after.json",
+        "approvals.json",
+        "before.json",
+        "events.jsonl",
+        "invoices.json",
+        "manifest.json",
+        "metrics.csv",
+        "plan.json",
+        "tx.json"
+      ],
+      "metrics": {
+        "total_obligations_units": "250000000",
+        "cleared_units_G": "230000000",
+        "net_funding_units_L": "10000000",
+        "transactions_submitted": "12",
+        "transactions_success": "12",
+        "simulation_only_rejections": "0",
+        "fee_charged_stroops_total": "10363867"
+      },
+      "verification": {
+        "label": "VERIFIED_ONCHAIN",
+        "exit": 0,
+        "flags": [],
+        "plan_status": "Settled",
+        "checked_at_utc": "2026-12-15T16:13:31.921Z",
+        "mode": "online"
+      }
+    },
+    {
+      "epoch": "2026-12-15-p30-L6265094",
+      "run_id": "zero-20261215T154604Z",
+      "path": "/evidence/2026-12-15-p30-L6265094/zero-20261215T154604Z/",
+      "scenario": "10/8/7, nobody funds",
+      "acceptance_cases": [
+        "T11"
+      ],
+      "utc": "2026-12-15T15:47:54.734Z",
+      "source": "testnet",
+      "data_class": "synthetic",
+      "plan_hash": "7a49db11451bba050977eb1be56e64def6c10e64cd0b2520b3ce9f73c7a1ef1b",
+      "tx_count": 11,
+      "tx_hashes": [
+        "318f3d6778d685570a60c614755ebfe685229fdaeae7e35689e71946933cc2c7",
+        "7ad1cf5c5bb3ad51e9dc9ea6ae5a2e594dd6b079e08f9e5652326bf5435ce345",
+        "d9f38e1681231b611c2338aa562b083fed937e2cfa27cfa3af2a88de2565dc46",
+        "cd260188ee3c12b18e3697e407aa86b09b003b9cb3698fb31901c6cb0081e86c",
+        "89f5feff29e5ebb428177ecc339a042d375157f0df2e8085649d38ff1d595cc4",
+        "6bfd7184b4d2e84e654adebc92d09fba49255fd38b0369efc34509378f753114",
+        "367810035bd82d5708f925d2dbcd19b5809e692477cb49c70326028fcdfb10e1",
+        "96936be378bb301517a53c472c5de7ff53a59c58b9f7374b5ace8d334dc8ef72",
+        "cc4b0000c38154d7ffe46f545426ac63f858878a02eca63cb0fc9197a4b106a9",
+        "8e080c168a7a5ca7ae0a494aced29750fcb65ba14d4c678696d58d62da202df0",
+        "a7e4c42d287eca97ac5e078b9d48ec2c6f054d23febe650a891992072466a623"
+      ],
+      "files": [
+        "SHA256SUMS",
+        "after.json",
+        "approvals.json",
+        "before.json",
+        "events.jsonl",
+        "invoices.json",
+        "manifest.json",
+        "metrics.csv",
+        "plan.json",
+        "tx.json"
+      ],
+      "metrics": {
+        "total_obligations_units": "250000000",
+        "cleared_units_G": "210000000",
+        "net_funding_units_L": "0",
+        "transactions_submitted": "11",
+        "transactions_success": "11",
+        "simulation_only_rejections": "0",
+        "fee_charged_stroops_total": "10334120"
+      },
+      "verification": {
+        "label": "VERIFIED_ONCHAIN",
+        "exit": 0,
+        "flags": [],
+        "plan_status": "Settled",
+        "checked_at_utc": "2026-12-15T16:13:37.494Z",
+        "mode": "online"
+      }
+    }
+  ]
+}

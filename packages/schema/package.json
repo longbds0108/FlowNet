@@ -1,0 +1,16 @@
+{
+  "name": "@flownet/schema",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test src/schema.test.ts src/solver.test.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0",
+    "buffer": "6.0.3"
+  }
+}

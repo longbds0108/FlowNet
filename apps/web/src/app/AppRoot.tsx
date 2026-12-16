@@ -1,0 +1,73 @@
+import './polyfill'
+import './app.css'
+
+import { lazy, Suspense, useEffect, type ComponentType } from 'react'
+
+import { AppShell } from './AppShell'
+import { Link, match, usePath } from './router'
+import { ChainProvider, WalletProvider } from './state'
+import { TxProvider } from './tx'
+import { Empty, PageHead } from './ui'
+
+const Overview = lazy(() => import('./pages/Overview'))
+const Invoices = lazy(() => import('./pages/Invoices'))
+const NetworkPage = lazy(() => import('./pages/Network'))
+const Simulator = lazy(() => import('./pages/Simulator'))
+const VaultPage = lazy(() => import('./pages/Vault'))
+const Settlements = lazy(() => import('./pages/Settlements'))
+const PlanDetail = lazy(() => import('./pages/PlanDetail'))
+const Benchmark = lazy(() => import('./pages/Benchmark'))
+const Evidence = lazy(() => import('./pages/Evidence'))
+const Verify = lazy(() => import('./pages/Verify'))
+
+const ROUTES: [string, ComponentType, string][] = [
+  ['/overview', Overview, 'Overview'],
+  ['/invoices', Invoices, 'Invoices'],
+  ['/network', NetworkPage, 'Network'],
+  ['/simulator', Simulator, 'Simulator'],
+  ['/vault', VaultPage, 'Vault'],
+  ['/settlements', Settlements, 'Settlements'],
+  ['/benchmark', Benchmark, 'Benchmark'],
+  ['/evidence', Evidence, 'Evidence'],
+  ['/verify', Verify, 'Verify'],
+]
+
+function Page() {
+  const path = usePath().replace(/\/+$/, '') || '/'
+  const detail = match('/settlements/:hash', path)
+  const route = ROUTES.find(([p]) => p === path)
+  const title = detail ? 'Settlement plan' : route?.[2] ?? 'Not found'
+
+  useEffect(() => {
+    document.title = `${title} · FlowNet Testnet`
+    document.getElementById('app-main')?.focus({ preventScroll: true })
+  }, [title])
+
+  if (detail) return <PlanDetail hash={detail.hash.toLowerCase()} />
+  if (route) {
+    const C = route[1]
+    return <C />
+  }
+  return (
+    <>
+      <PageHead title="Page not found" />
+      <Empty title={`Nothing lives at ${path}.`} action={<Link to="/overview" className="btn btn--primary">Go to overview</Link>} />
+    </>
+  )
+}
+
+export default function AppRoot() {
+  return (
+    <WalletProvider>
+      <ChainProvider>
+        <TxProvider>
+          <AppShell>
+            <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
+              <Page />
+            </Suspense>
+          </AppShell>
+        </TxProvider>
+      </ChainProvider>
+    </WalletProvider>
+  )
+}

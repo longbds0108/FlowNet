@@ -1,0 +1,76 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "schema_version": 1,
+  "run_id": "canonical-20261215T154322Z",
+  "scenario": "10/8/7, A funds 1 FUSD",
+  "acceptance_cases": [
+    "T10",
+    "T08",
+    "T09",
+    "T15",
+    "T18"
+  ],
+  "epoch": "2026-12-15-p30-L6265094",
+  "utc": "2026-12-15T15:45:53.312Z",
+  "network_id": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "protocol": 30,
+  "contract_id": "CBB7QSXB7FAVFT4ZUYH3GV2HCUOJSNKSN7AFYFXTRMOJ5A7FSGOUXQUZ",
+  "wasm_sha256": "4b97e759d165d120b4e462d3adf5a77754727195bb3beaf35531bbab7cd1120f",
+  "git_sha": "fe3dd1fa47f226c95ba6dc9527032f7fac69a01f+dirty",
+  "token": "CBJBGJUIQYN7TXVIWKBWA4FAZJWJJDGUSV47H3S5VHC4LK7PAMHNUNCU",
+  "asset": {
+    "code": "FUSD",
+    "issuer": "GC4EUOTYZ2HKSCPXZ3XHJREDDZE6PRW2FWNZXL5X3PHANDCC7TMWZW4X",
+    "decimals": 7,
+    "simulated": true,
+    "label": "FUSD · simulated test asset (Circle Testnet USDC could not be obtained automatically)"
+  },
+  "decimals": 7,
+  "seed": null,
+  "seed_reason": "No random dataset: fixed 10/8/7 fixture. Plan nonce and commitment salts are random per run.",
+  "solver_version": "reference-1 (solver.py, Bellman-Ford negative-cycle cancelling, 10000 iteration cap)",
+  "settings_digest": "cab4d53598587ee6fb13cfafa140ede446c0cf01cbb41385c72c86389e6c7935",
+  "limits": {
+    "max_members": 4,
+    "max_lines": 6,
+    "max_receivers": 3,
+    "max_amount": "10000000000000",
+    "min_window": 300,
+    "max_window": 86400
+  },
+  "toolchain": {
+    "rustc": "1.99.1",
+    "soroban_sdk": "30.0.0",
+    "stellar_cli": "30.0.1",
+    "stellar_js_sdk": "17.5.0",
+    "node": "24.18.0"
+  },
+  "plan_hash": "ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27",
+  "tx_hashes": [
+    "776410da73f72f8b3c7a556848cffc3eeb2b1d9cc32146db4ac3dfc924405266",
+    "00fe97d326ec6841908e256f695933d465e9b5c66c1ed119c98f36833c304400",
+    "83c8b07b12016ad114e1648afa80f42a018b7aeb34675ba796e63b0996eb61d0",
+    "e532c0e5f36e5a6e62a224dc29f8d873aeb72ea0fa4a562bc8421c6253c5f9a8",
+    "679738323162ab2714bbac5c13a4607e4d8186343cd0ecc1837d0eaaeae3b1a7",
+    "e3f115bbcf085609cb5831c58db38b3bea032073d14afef0618926f085d118f2",
+    "9052c0d1d8e3fe78ded53523d1cd70a6c5a1928eae46d77102425b33d14d263f",
+    "c0c604465209fc646692215a78f2ae0e624a235d8a98efa3181c0ad95a281fc7",
+    "67255e7092ad2db2d98d4bccd72ebbb595fe9316be0a5c65e335ba30e2f720c8",
+    "5adfe8dbbf73233f6523703ac37796b94721a572b05a46a42b1556ffaba4410f",
+    "0d0d04a03a29d574498ff113c5b72e33dcfcc17b03ca75a05bf3a15012d0f695",
+    "d4c2b1533a3d5380ee60414c6349c59e77067dcd63194ccaf86c55064f1691cf",
+    "b36dc0ac2e1e4ad6d9d5763c66b4283cdcc6438b329b8a852b912b545bbd03e7",
+    "05f0fbe98bb52e76bbcc875fd9ca38dd58fbd55047a88309b751c91f20cc14ea",
+    "3a21f555b6937baea53a379d7fd551921ff83d2c79e0bd8e96c53be19f838d79",
+    "183a0ebf2bd078a3b90db757c19ede3a5b6f90ed548741436d8de412a9515984",
+    "3e811cfc7b6852757fc6fc4576439d32f452ed6c66bff452e898d9195cabf02d",
+    "ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d"
+  ],
+  "ledger_range": [
+    6265151,
+    6265178
+  ],
+  "source": "testnet"
+}

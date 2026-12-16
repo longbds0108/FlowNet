@@ -1,0 +1,20 @@
+{
+  "name": "@flownet/verifier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "flownet-verify": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/verdict.ts",
+    "./cli": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "node --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@flownet/schema": "0.1.0",
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}

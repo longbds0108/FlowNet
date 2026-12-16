@@ -1,0 +1,41 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "wallets": {
+    "A": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+    "B": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+    "C": "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF"
+  },
+  "invoices": [
+    {
+      "reference": "R261215T1547FU-INV-001",
+      "ref_digest": "2396b09e2ce9ef5b3089515d281786c541a75b7cdb956f1e254f6359152b4f36",
+      "invoice_id": "a8e5e326a135aee4a56e891c0b842b8fdcfa51346475a2bdb2ed1630ce9ec89c",
+      "creditor": "B",
+      "debtor": "A",
+      "face": "100000000",
+      "partial_ok": true,
+      "doc_commitment": "089ecb979d09b271e851df334b34d6465d3cf2eef9ad1184a6816c6297a31fc4"
+    },
+    {
+      "reference": "R261215T1547FU-INV-002",
+      "ref_digest": "3c146987382e0546bacacca2e84fb09faf8dbff360c2249133432e92c06b3132",
+      "invoice_id": "6a47762dd6f047c4cc7b000d207c3031700e7b3368f245e4c80495e4e4a35aa1",
+      "creditor": "C",
+      "debtor": "B",
+      "face": "80000000",
+      "partial_ok": true,
+      "doc_commitment": "d8fbfcd8538f01933e9b49c59360a6d31e644699ecfcc80d45bb0abe32ce2c79"
+    },
+    {
+      "reference": "R261215T1547FU-INV-003",
+      "ref_digest": "285f83db82ccfc3ffbe1c2db45dc3bb07ec8b32c1ca2f08904adc3bd6a46b5d5",
+      "invoice_id": "b0565f727724ccce381da3c752fb6b72a6e782988ea27ecd7f93a286b8519297",
+      "creditor": "A",
+      "debtor": "C",
+      "face": "70000000",
+      "partial_ok": true,
+      "doc_commitment": "acac2f0b12f1d87727781d1bed25fbd877ae0cbffe026fb85a3ea6f7c841d1f3"
+    }
+  ]
+}

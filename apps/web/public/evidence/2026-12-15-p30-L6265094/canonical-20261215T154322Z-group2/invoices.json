@@ -1,0 +1,20 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "invoices": [
+    {
+      "reference": "R261215T1543CA-G2-001",
+      "invoice_id": "93690bc5fe1e922746899b026b6f4149c0b06361f9aea85ca211e863d5ba0207",
+      "creditor": "E",
+      "debtor": "D",
+      "face": "50000000"
+    },
+    {
+      "reference": "R261215T1543CA-G2-002",
+      "invoice_id": "b2bdda3cf7f8206213b04bc6681c809d4cc42d79af6d7638edcadd114b7e684d",
+      "creditor": "D",
+      "debtor": "E",
+      "face": "40000000"
+    }
+  ]
+}

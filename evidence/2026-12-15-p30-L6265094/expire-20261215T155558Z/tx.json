@@ -1,0 +1,158 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "transactions": [
+    {
+      "label": "create R261215T1555EX-INV-001 (B)",
+      "method": "create_invoice",
+      "actor": "B",
+      "hash": "4a16217bee36f5bc18bf5355372e3f24b4a533191997f864bc542f57fb1f5a20",
+      "status": "SUCCESS",
+      "ledger": 6265303,
+      "created_at": "1797350168",
+      "fee_charged": "1771947",
+      "min_resource_fee": "2041762",
+      "fee_bid": "2041862"
+    },
+    {
+      "label": "create R261215T1555EX-INV-002 (C)",
+      "method": "create_invoice",
+      "actor": "C",
+      "hash": "8c222a3746e3722c4eb4f84266ebbebdce0761a2b75d98a153dccc723168683c",
+      "status": "SUCCESS",
+      "ledger": 6265305,
+      "created_at": "1797350178",
+      "fee_charged": "1771947",
+      "min_resource_fee": "2041762",
+      "fee_bid": "2041862"
+    },
+    {
+      "label": "create R261215T1555EX-INV-003 (A)",
+      "method": "create_invoice",
+      "actor": "A",
+      "hash": "3a9db5267b743903c4ce375156832f1e71e74448f550ca4a32c32b4b7a9b6d83",
+      "status": "SUCCESS",
+      "ledger": 6265307,
+      "created_at": "1797350188",
+      "fee_charged": "1771947",
+      "min_resource_fee": "2041762",
+      "fee_bid": "2041862"
+    },
+    {
+      "label": "accept R261215T1555EX-INV-001 (A)",
+      "method": "respond_invoice",
+      "actor": "A",
+      "hash": "2310198a88a6875e8a47f691973d0646b968a52de08b647d63cbdc355bf2f76a",
+      "status": "SUCCESS",
+      "ledger": 6265309,
+      "created_at": "1797350198",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "accept R261215T1555EX-INV-002 (B)",
+      "method": "respond_invoice",
+      "actor": "B",
+      "hash": "03372b2450aed94c27b71350f3d2768c6729e914492034219dc91063e717ff9f",
+      "status": "SUCCESS",
+      "ledger": 6265310,
+      "created_at": "1797350203",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "accept R261215T1555EX-INV-003 (C)",
+      "method": "respond_invoice",
+      "actor": "C",
+      "hash": "de65b180ca2017942a7dca3436372b69979440912ffa64a37eaebba264554de4",
+      "status": "SUCCESS",
+      "ledger": 6265312,
+      "created_at": "1797350213",
+      "fee_charged": "4289",
+      "min_resource_fee": "9061",
+      "fee_bid": "9161"
+    },
+    {
+      "label": "deposit 1.0000000 (A)",
+      "method": "deposit",
+      "actor": "A",
+      "hash": "29bb8b101820646bafac11022ca228b37c07b519667672a5fc06f60af2daaeae",
+      "status": "SUCCESS",
+      "ledger": 6265314,
+      "created_at": "1797350223",
+      "fee_charged": "10841",
+      "min_resource_fee": "15728",
+      "fee_bid": "15828"
+    },
+    {
+      "label": "propose (A)",
+      "method": "propose",
+      "actor": "A",
+      "hash": "04d4fe9b4ea1a467b80863f24c86196fc7f86810c769b393fa4e61ad1eea0acd",
+      "status": "SUCCESS",
+      "ledger": 6265317,
+      "created_at": "1797350238",
+      "fee_charged": "3503243",
+      "min_resource_fee": "4032360",
+      "fee_bid": "4032460"
+    },
+    {
+      "label": "approve (A)",
+      "method": "approve",
+      "actor": "A",
+      "hash": "cb24b08a20d61be5bca28c0194dd4f42c7a57eed76cbe3e949e4ae92aca59a81",
+      "status": "SUCCESS",
+      "ledger": 6265318,
+      "created_at": "1797350243",
+      "fee_charged": "7350",
+      "min_resource_fee": "12147",
+      "fee_bid": "12247"
+    },
+    {
+      "label": "expire by non-member (D)",
+      "method": "expire",
+      "actor": "D",
+      "hash": "fb24263a1e8e73dbb9cc4a0d4df31798060f6205d407072aff60bee3959d2556",
+      "status": "SUCCESS",
+      "ledger": 6265387,
+      "created_at": "1797350588",
+      "fee_charged": "6760",
+      "min_resource_fee": "11541",
+      "fee_bid": "11641"
+    },
+    {
+      "label": "withdraw 1 after expire (A)",
+      "method": "withdraw",
+      "actor": "A",
+      "hash": "98df0073982b82370e2e9e89557bfbd8d2ee3431141d29cd302d96f9035f1135",
+      "status": "SUCCESS",
+      "ledger": 6265388,
+      "created_at": "1797350593",
+      "fee_charged": "10483",
+      "min_resource_fee": "15370",
+      "fee_bid": "15470"
+    }
+  ],
+  "simulation_rejections": [
+    {
+      "label": "expire before deadline (T16)",
+      "method": "expire",
+      "actor": "D",
+      "stage": "simulation",
+      "error": "NotExpired (#154): The plan has not reached its expiry yet.",
+      "code": 154,
+      "note": "rejected as expected; nothing was submitted"
+    },
+    {
+      "label": "approve after deadline (T16)",
+      "method": "approve",
+      "actor": "B",
+      "stage": "simulation",
+      "error": "Expired (#150): The plan expired. Release funds with expire, then propose again.",
+      "code": 150,
+      "note": "rejected as expected; nothing was submitted"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "verifier": "@flownet/verifier 0.1.0",
+  "checked_at_utc": "2026-12-15T16:13:26.049Z",
+  "mode": "online",
+  "label": "VERIFIED_ONCHAIN",
+  "exit": 0,
+  "flags": [],
+  "checks": [
+    {
+      "id": "checksums",
+      "status": "PASS",
+      "detail": "9 files match SHA256SUMS",
+      "source": "bundle"
+    },
+    {
+      "id": "manifest.fields",
+      "status": "PASS",
+      "detail": "required fields present",
+      "source": "bundle"
+    },
+    {
+      "id": "manifest.network_id",
+      "status": "PASS",
+      "detail": "network_id = SHA-256(\"Test SDF Network ; September 2015\")",
+      "source": "bundle"
+    },
+    {
+      "id": "data_class",
+      "status": "PASS",
+      "detail": "data_class=synthetic, share=public",
+      "source": "bundle"
+    },
+    {
+      "id": "invoices.ids",
+      "status": "PASS",
+      "detail": "3 invoice IDs recomputed from reference, wallets, network and contract",
+      "source": "bundle"
+    },
+    {
+      "id": "plan.hash",
+      "status": "PASS",
+      "detail": "plan hash 711ae77491cf4f55… recomputed from XDR of lines, expiry, nonce, proposer, token, contract, network",
+      "source": "bundle"
+    },
+    {
+      "id": "plan.lines",
+      "status": "PASS",
+      "detail": "3 lines within remaining and at the expected version",
+      "source": "bundle"
+    },
+    {
+      "id": "plan.balance",
+      "status": "PASS",
+      "detail": "Σnet = 0; G = 250000000, L = 30000000",
+      "source": "bundle"
+    },
+    {
+      "id": "residuals",
+      "status": "PASS",
+      "detail": "after = before − applied for every line; Paid exactly when 0; version +1",
+      "source": "bundle"
+    },
+    {
+      "id": "receipt.totals",
+      "status": "PASS",
+      "detail": "receipt G=250000000 L=30000000; recomputed G=250000000 L=30000000",
+      "source": "bundle"
+    },
+    {
+      "id": "receipt.digest",
+      "status": "PASS",
+      "detail": "receipt digest 016c313982f0c1db… recomputed",
+      "source": "bundle"
+    },
+    {
+      "id": "token.movements",
+      "status": "PASS",
+      "detail": "receivers got exactly their credit; contract paid out 30000000",
+      "source": "bundle"
+    },
+    {
+      "id": "solvency",
+      "status": "PASS",
+      "detail": "contract balance 0 ≥ total liability 0",
+      "source": "bundle"
+    },
+    {
+      "id": "funding",
+      "status": "PASS",
+      "detail": "every net debit was covered by available vault funds before approval",
+      "source": "bundle"
+    },
+    {
+      "id": "optimality",
+      "status": "PASS",
+      "detail": "OPTIMAL: exhaustive search over 792 grid points (step 10000000) under the declared budgets gives max G=250000000, min L=30000000; plan G=250000000, L=30000000",
+      "source": "bundle"
+    },
+    {
+      "id": "rpc.network",
+      "status": "PASS",
+      "detail": "RPC network_id cee0302d5984… (\"Test SDF Network ; September 2015\", protocol 30) matches manifest",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.transactions",
+      "status": "PASS",
+      "detail": "12 transactions found with status SUCCESS",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.contract",
+      "status": "PASS",
+      "detail": "contract CBB7QSXB7FAVFT4ZUYH3GV2HCUOJSNKSN7AFYFXTRMOJ5A7FSGOUXQUZ token CBJBGJUIQYN7TXVIWKBWA4FAZJWJJDGUSV47H3S5VHC4LK7PAMHNUNCU, network cee0302d5984…",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.plan",
+      "status": "PASS",
+      "detail": "chain status Settled, bundle Settled",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.receipt",
+      "status": "PASS",
+      "detail": "chain receipt digest 016c313982f0c1db…, ledger 6265227",
+      "source": "rpc"
+    },
+    {
+      "id": "rpc.payouts",
+      "status": "PASS",
+      "detail": "SAC transfers in settle tx: GBPT4M… +10000000, GC4CET… +20000000 (total 30000000 = receipt 30000000)",
+      "source": "rpc"
+    }
+  ],
+  "plan_status": "Settled"
+}

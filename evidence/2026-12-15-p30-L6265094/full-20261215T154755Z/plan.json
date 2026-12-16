@@ -1,0 +1,92 @@
+{
+  "data_class": "synthetic",
+  "share": "public",
+  "plan_hash": "711ae77491cf4f558f295a995483e6b5b8dd544463b288cc60faf28a101396bc",
+  "proposer": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+  "nonce": "8114d4a457fb9ae1c11fe37d8077ccaabcf68683365958424da198c5609d165f",
+  "expires_at": "1797351539",
+  "lines": [
+    {
+      "invoiceId": "6a47762dd6f047c4cc7b000d207c3031700e7b3368f245e4c80495e4e4a35aa1",
+      "expectedVersion": "2",
+      "applied": "80000000"
+    },
+    {
+      "invoiceId": "a8e5e326a135aee4a56e891c0b842b8fdcfa51346475a2bdb2ed1630ce9ec89c",
+      "expectedVersion": "2",
+      "applied": "100000000"
+    },
+    {
+      "invoiceId": "b0565f727724ccce381da3c752fb6b72a6e782988ea27ecd7f93a286b8519297",
+      "expectedVersion": "2",
+      "applied": "70000000"
+    }
+  ],
+  "members": [
+    {
+      "wallet": "C",
+      "address": "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF"
+    },
+    {
+      "wallet": "B",
+      "address": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW"
+    },
+    {
+      "wallet": "A",
+      "address": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K"
+    }
+  ],
+  "nets": [
+    "-10000000",
+    "-20000000",
+    "30000000"
+  ],
+  "status": "Settled",
+  "solver": {
+    "input": {
+      "invoices": [
+        [
+          "A",
+          "B",
+          "100000000"
+        ],
+        [
+          "B",
+          "C",
+          "80000000"
+        ],
+        [
+          "C",
+          "A",
+          "70000000"
+        ]
+      ],
+      "funds": {
+        "A": "30000000",
+        "B": "0",
+        "C": "0"
+      }
+    },
+    "output": {
+      "solver_version": "reference-1 (solver.py, Bellman-Ford negative-cycle cancelling, 10000 iteration cap)",
+      "cleared": "250000000",
+      "net_funding": "30000000",
+      "applied": [
+        "100000000",
+        "80000000",
+        "70000000"
+      ],
+      "residual": [
+        "0",
+        "0",
+        "0"
+      ],
+      "net_debit": {
+        "A": "30000000",
+        "B": "-20000000",
+        "C": "-10000000"
+      }
+    }
+  },
+  "hash_check": "Plan hash computed locally (packages/schema) and by the contract view plan_hash: equal."
+}
