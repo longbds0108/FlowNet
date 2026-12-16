@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-16T14:23:40.243Z",
+  "generated_utc": "2026-12-16T15:28:38.995Z",
   "seeds_per_size": 20,
   "sizes": [
     10,
@@ -23,8 +23,14 @@
       "ratio_min": 0.247,
       "networks_with_ratio_1": 5,
       "networks_without_bound": 0,
-      "plan_ms_p50": 1.9,
-      "plan_ms_p95": 5,
+      "milp_ratio_mean": 0.803,
+      "milp_ratio_min": 0.247,
+      "milp_better_than_greedy": 2,
+      "milp_worse_than_greedy": 0,
+      "plan_ms_p50": 1.7,
+      "plan_ms_p95": 5.2,
+      "milp_ms_p50": 10.5,
+      "milp_ms_p95": 51.5,
       "bound_ms_p50": 0.2,
       "bound_ms_p95": 0.6
     },
@@ -37,9 +43,15 @@
       "ratio_min": 0.211,
       "networks_with_ratio_1": 0,
       "networks_without_bound": 0,
-      "plan_ms_p50": 8,
-      "plan_ms_p95": 12.7,
-      "bound_ms_p50": 2.2,
+      "milp_ratio_mean": 0.525,
+      "milp_ratio_min": 0.211,
+      "milp_better_than_greedy": 13,
+      "milp_worse_than_greedy": 2,
+      "plan_ms_p50": 7.5,
+      "plan_ms_p95": 11.8,
+      "milp_ms_p50": 32.6,
+      "milp_ms_p95": 43.3,
+      "bound_ms_p50": 1.7,
       "bound_ms_p95": 4.7
     },
     {
@@ -51,10 +63,16 @@
       "ratio_min": 0.155,
       "networks_with_ratio_1": 0,
       "networks_without_bound": 0,
-      "plan_ms_p50": 24.4,
-      "plan_ms_p95": 38.8,
-      "bound_ms_p50": 10.3,
-      "bound_ms_p95": 26.5
+      "milp_ratio_mean": 0.311,
+      "milp_ratio_min": 0.165,
+      "milp_better_than_greedy": 18,
+      "milp_worse_than_greedy": 0,
+      "plan_ms_p50": 21.9,
+      "plan_ms_p95": 33.1,
+      "milp_ms_p50": 67.3,
+      "milp_ms_p95": 89.7,
+      "bound_ms_p50": 10.2,
+      "bound_ms_p95": 13.5
     },
     {
       "wallets": 100,
@@ -65,10 +83,16 @@
       "ratio_min": 0.167,
       "networks_with_ratio_1": 0,
       "networks_without_bound": 0,
-      "plan_ms_p50": 99.1,
-      "plan_ms_p95": 134,
-      "bound_ms_p50": 80.9,
-      "bound_ms_p95": 117.4
+      "milp_ratio_mean": 0.249,
+      "milp_ratio_min": 0.164,
+      "milp_better_than_greedy": 12,
+      "milp_worse_than_greedy": 2,
+      "plan_ms_p50": 98,
+      "plan_ms_p95": 133.5,
+      "milp_ms_p50": 162.3,
+      "milp_ms_p95": 233.3,
+      "bound_ms_p50": 87.3,
+      "bound_ms_p95": 125.6
     }
   ],
   "rows": [
@@ -78,10 +102,14 @@
       "invoices": 19,
       "plans": 3,
       "planner_cleared": "1100000000",
+      "milp_plans": 3,
+      "milp_cleared": "1110000000",
       "bound_cleared": "1180000000",
       "ratio": 0.9322033898305084,
-      "plan_ms": 4.883624999999995,
-      "bound_ms": 0.5787920000000213
+      "milp_ratio": 0.940677966101695,
+      "plan_ms": 5.223625000000027,
+      "milp_ms": 51.53008299999999,
+      "bound_ms": 0.5621249999999804
     },
     {
       "size": 10,
@@ -89,10 +117,14 @@
       "invoices": 19,
       "plans": 2,
       "planner_cleared": "220000000",
+      "milp_plans": 2,
+      "milp_cleared": "220000000",
       "bound_cleared": "440000000",
       "ratio": 0.5,
-      "plan_ms": 2.030750000000012,
-      "bound_ms": 0.29879199999999173
+      "milp_ratio": 0.5,
+      "plan_ms": 1.6256250000000136,
+      "milp_ms": 10.619416000000001,
+      "bound_ms": 0.30691699999999855
     },
     {
       "size": 10,
@@ -100,10 +132,14 @@
       "invoices": 17,
       "plans": 3,
       "planner_cleared": "660000000",
+      "milp_plans": 3,
+      "milp_cleared": "660000000",
       "bound_cleared": "760000000",
       "ratio": 0.868421052631579,
-      "plan_ms": 2.0801250000000095,
-      "bound_ms": 0.3285830000000374
+      "milp_ratio": 0.868421052631579,
+      "plan_ms": 1.9476249999999595,
+      "milp_ms": 9.394042000000013,
+      "bound_ms": 0.2639159999999947
     },
     {
       "size": 10,
@@ -111,10 +147,14 @@
       "invoices": 18,
       "plans": 1,
       "planner_cleared": "90000000",
+      "milp_plans": 1,
+      "milp_cleared": "90000000",
       "bound_cleared": "90000000",
       "ratio": 1,
-      "plan_ms": 1.4337919999999826,
-      "bound_ms": 0.13416599999999335
+      "milp_ratio": 1,
+      "plan_ms": 1.208167000000003,
+      "milp_ms": 7.5408330000000205,
+      "bound_ms": 0.10920899999996436
     },
     {
       "size": 10,
@@ -122,10 +162,14 @@
       "invoices": 19,
       "plans": 3,
       "planner_cleared": "690000000",
+      "milp_plans": 3,
+      "milp_cleared": "690000000",
       "bound_cleared": "740000000",
       "ratio": 0.9324324324324325,
-      "plan_ms": 2.9549169999999663,
-      "bound_ms": 0.30475000000001273
+      "milp_ratio": 0.9324324324324325,
+      "plan_ms": 2.2472080000000005,
+      "milp_ms": 16.648167,
+      "bound_ms": 0.24983300000002373
     },
     {
       "size": 10,
@@ -133,10 +177,14 @@
       "invoices": 19,
       "plans": 3,
       "planner_cleared": "490000000",
+      "milp_plans": 3,
+      "milp_cleared": "490000000",
       "bound_cleared": "530000000",
       "ratio": 0.9245283018867925,
-      "plan_ms": 5.007082999999966,
-      "bound_ms": 0.21674999999999045
+      "milp_ratio": 0.9245283018867925,
+      "plan_ms": 1.452292,
+      "milp_ms": 10.768124999999998,
+      "bound_ms": 0.22716700000000856
     },
     {
       "size": 10,
@@ -144,10 +192,14 @@
       "invoices": 19,
       "plans": 1,
       "planner_cleared": "200000000",
+      "milp_plans": 1,
+      "milp_cleared": "200000000",
       "bound_cleared": "810000000",
       "ratio": 0.24691358024691357,
-      "plan_ms": 0.9018330000000105,
-      "bound_ms": 0.2696669999999699
+      "milp_ratio": 0.24691358024691357,
+      "plan_ms": 0.8218750000000341,
+      "milp_ms": 4.778209000000004,
+      "bound_ms": 0.30229099999996834
     },
     {
       "size": 10,
@@ -155,10 +207,14 @@
       "invoices": 17,
       "plans": 1,
       "planner_cleared": "60000000",
+      "milp_plans": 1,
+      "milp_cleared": "60000000",
       "bound_cleared": "60000000",
       "ratio": 1,
-      "plan_ms": 0.7312089999999785,
-      "bound_ms": 0.051375000000007276
+      "milp_ratio": 1,
+      "plan_ms": 0.7152080000000183,
+      "milp_ms": 5.44845799999996,
+      "bound_ms": 0.057292000000018106
     },
     {
       "size": 10,
@@ -166,10 +222,14 @@
       "invoices": 19,
       "plans": 1,
       "planner_cleared": "90000000",
+      "milp_plans": 1,
+      "milp_cleared": "90000000",
       "bound_cleared": "90000000",
       "ratio": 1,
-      "plan_ms": 1.0412919999999986,
-      "bound_ms": 0.09116599999998698
+      "milp_ratio": 1,
+      "plan_ms": 0.9466669999999908,
+      "milp_ms": 6.085332999999991,
+      "bound_ms": 0.07949999999999591
     },
     {
       "size": 10,
@@ -177,10 +237,14 @@
       "invoices": 19,
       "plans": 1,
       "planner_cleared": "100000000",
+      "milp_plans": 1,
+      "milp_cleared": "100000000",
       "bound_cleared": "180000000",
       "ratio": 0.5555555555555556,
-      "plan_ms": 1.2553330000000074,
-      "bound_ms": 0.18279200000000628
+      "milp_ratio": 0.5555555555555556,
+      "plan_ms": 0.9159159999999815,
+      "milp_ms": 7.627625000000023,
+      "bound_ms": 0.17162499999994907
     },
     {
       "size": 10,
@@ -188,10 +252,14 @@
       "invoices": 20,
       "plans": 3,
       "planner_cleared": "150000000",
+      "milp_plans": 2,
+      "milp_cleared": "150000000",
       "bound_cleared": "150000000",
       "ratio": 1,
-      "plan_ms": 2.0983329999999683,
-      "bound_ms": 0.17041699999998627
+      "milp_ratio": 1,
+      "plan_ms": 1.6699580000000651,
+      "milp_ms": 8.95658299999991,
+      "bound_ms": 0.1113750000000664
     },
     {
       "size": 10,
@@ -199,10 +267,14 @@
       "invoices": 20,
       "plans": 2,
       "planner_cleared": "690000000",
+      "milp_plans": 2,
+      "milp_cleared": "690000000",
       "bound_cleared": "790000000",
       "ratio": 0.8734177215189873,
-      "plan_ms": 3.083541000000025,
-      "bound_ms": 0.4252089999999953
+      "milp_ratio": 0.8734177215189873,
+      "plan_ms": 2.349499999999921,
+      "milp_ms": 18.571667000000048,
+      "bound_ms": 0.37008300000002237
     },
     {
       "size": 10,
@@ -210,10 +282,14 @@
       "invoices": 16,
       "plans": 3,
       "planner_cleared": "920000000",
+      "milp_plans": 3,
+      "milp_cleared": "920000000",
       "bound_cleared": "1060000000",
       "ratio": 0.8679245283018868,
-      "plan_ms": 1.0982500000000073,
-      "bound_ms": 0.24687499999998863
+      "milp_ratio": 0.8679245283018868,
+      "plan_ms": 0.9031670000000531,
+      "milp_ms": 10.533500000000004,
+      "bound_ms": 0.4987499999999727
     },
     {
       "size": 10,
@@ -221,10 +297,14 @@
       "invoices": 17,
       "plans": 2,
       "planner_cleared": "330000000",
+      "milp_plans": 2,
+      "milp_cleared": "330000000",
       "bound_cleared": "390000000",
       "ratio": 0.8461538461538461,
-      "plan_ms": 1.3141660000000002,
-      "bound_ms": 0.1660840000000121
+      "milp_ratio": 0.8461538461538461,
+      "plan_ms": 2.0183339999999816,
+      "milp_ms": 7.78454099999999,
+      "bound_ms": 0.17504200000007586
     },
     {
       "size": 10,
@@ -232,10 +312,14 @@
       "invoices": 17,
       "plans": 2,
       "planner_cleared": "70000000",
+      "milp_plans": 2,
+      "milp_cleared": "70000000",
       "bound_cleared": "70000000",
       "ratio": 1,
-      "plan_ms": 2.737083000000041,
-      "bound_ms": 0.13912499999997863
+      "milp_ratio": 1,
+      "plan_ms": 1.7720000000000482,
+      "milp_ms": 9.42837499999996,
+      "bound_ms": 0.1472919999999931
     },
     {
       "size": 10,
@@ -243,10 +327,14 @@
       "invoices": 20,
       "plans": 3,
       "planner_cleared": "510000000",
+      "milp_plans": 3,
+      "milp_cleared": "520000000",
       "bound_cleared": "880000000",
       "ratio": 0.5795454545454546,
-      "plan_ms": 1.7358750000000214,
-      "bound_ms": 0.24637500000000045
+      "milp_ratio": 0.5909090909090909,
+      "plan_ms": 2.126125000000002,
+      "milp_ms": 19.18283299999996,
+      "bound_ms": 0.23212499999999636
     },
     {
       "size": 10,
@@ -254,10 +342,14 @@
       "invoices": 17,
       "plans": 2,
       "planner_cleared": "220000000",
+      "milp_plans": 2,
+      "milp_cleared": "220000000",
       "bound_cleared": "420000000",
       "ratio": 0.5238095238095238,
-      "plan_ms": 1.223208999999997,
-      "bound_ms": 0.19570800000002464
+      "milp_ratio": 0.5238095238095238,
+      "plan_ms": 1.3553340000000844,
+      "milp_ms": 11.080540999999926,
+      "bound_ms": 0.20879200000001674
     },
     {
       "size": 10,
@@ -265,10 +357,14 @@
       "invoices": 18,
       "plans": 2,
       "planner_cleared": "620000000",
+      "milp_plans": 2,
+      "milp_cleared": "620000000",
       "bound_cleared": "830000000",
       "ratio": 0.7469879518072289,
-      "plan_ms": 1.6448749999999563,
-      "bound_ms": 0.2685830000000351
+      "milp_ratio": 0.7469879518072289,
+      "plan_ms": 2.052291999999966,
+      "milp_ms": 9.338541000000077,
+      "bound_ms": 0.2882919999999558
     },
     {
       "size": 10,
@@ -276,10 +372,14 @@
       "invoices": 19,
       "plans": 3,
       "planner_cleared": "870000000",
+      "milp_plans": 3,
+      "milp_cleared": "870000000",
       "bound_cleared": "1210000000",
       "ratio": 0.71900826446281,
-      "plan_ms": 1.914041999999995,
-      "bound_ms": 0.31408299999998235
+      "milp_ratio": 0.71900826446281,
+      "plan_ms": 1.6931660000000193,
+      "milp_ms": 17.306791999999973,
+      "bound_ms": 0.2650830000000042
     },
     {
       "size": 10,
@@ -287,10 +387,14 @@
       "invoices": 18,
       "plans": 3,
       "planner_cleared": "450000000",
+      "milp_plans": 3,
+      "milp_cleared": "450000000",
       "bound_cleared": "490000000",
       "ratio": 0.9183673469387755,
-      "plan_ms": 2.528874999999971,
-      "bound_ms": 0.30758300000002237
+      "milp_ratio": 0.9183673469387755,
+      "plan_ms": 1.5502079999999978,
+      "milp_ms": 11.221167000000037,
+      "bound_ms": 0.17841599999997015
     },
     {
       "size": 25,
@@ -298,10 +402,14 @@
       "invoices": 47,
       "plans": 7,
       "planner_cleared": "1020000000",
+      "milp_plans": 6,
+      "milp_cleared": "1140000000",
       "bound_cleared": "1510000000",
       "ratio": 0.6754966887417219,
-      "plan_ms": 8.513125000000002,
-      "bound_ms": 4.676917000000003
+      "milp_ratio": 0.7549668874172185,
+      "plan_ms": 8.674041999999986,
+      "milp_ms": 38.32512499999996,
+      "bound_ms": 4.664499999999975
     },
     {
       "size": 25,
@@ -309,10 +417,14 @@
       "invoices": 50,
       "plans": 6,
       "planner_cleared": "790000000",
+      "milp_plans": 5,
+      "milp_cleared": "910000000",
       "bound_cleared": "2180000000",
       "ratio": 0.3623853211009174,
-      "plan_ms": 10.893582999999978,
-      "bound_ms": 3.0197090000000344
+      "milp_ratio": 0.41743119266055045,
+      "plan_ms": 9.646082999999976,
+      "milp_ms": 32.77850000000001,
+      "bound_ms": 3.511792000000014
     },
     {
       "size": 25,
@@ -320,10 +432,14 @@
       "invoices": 47,
       "plans": 5,
       "planner_cleared": "590000000",
+      "milp_plans": 5,
+      "milp_cleared": "590000000",
       "bound_cleared": "970000000",
       "ratio": 0.6082474226804123,
-      "plan_ms": 7.745625000000018,
-      "bound_ms": 2.3176659999999742
+      "milp_ratio": 0.6082474226804123,
+      "plan_ms": 6.8408339999999725,
+      "milp_ms": 26.470249999999965,
+      "bound_ms": 0.8408749999999827
     },
     {
       "size": 25,
@@ -331,10 +447,14 @@
       "invoices": 49,
       "plans": 5,
       "planner_cleared": "640000000",
+      "milp_plans": 5,
+      "milp_cleared": "710000000",
       "bound_cleared": "1290000000",
       "ratio": 0.49612403100775193,
-      "plan_ms": 8.731334000000004,
-      "bound_ms": 2.1597079999999664
+      "milp_ratio": 0.5503875968992248,
+      "plan_ms": 7.477542000000085,
+      "milp_ms": 36.66929199999993,
+      "bound_ms": 2.182708000000048
     },
     {
       "size": 25,
@@ -342,10 +462,14 @@
       "invoices": 48,
       "plans": 8,
       "planner_cleared": "1210000000",
+      "milp_plans": 7,
+      "milp_cleared": "1340000000",
       "bound_cleared": "2460000000",
       "ratio": 0.491869918699187,
-      "plan_ms": 9.93633299999999,
-      "bound_ms": 4.159833999999989
+      "milp_ratio": 0.5447154471544715,
+      "plan_ms": 11.772500000000036,
+      "milp_ms": 38.10066600000005,
+      "bound_ms": 2.0219589999999243
     },
     {
       "size": 25,
@@ -353,10 +477,14 @@
       "invoices": 48,
       "plans": 9,
       "planner_cleared": "1290000000",
+      "milp_plans": 7,
+      "milp_cleared": "1310000000",
       "bound_cleared": "2200000000",
       "ratio": 0.5863636363636363,
-      "plan_ms": 12.081332999999972,
-      "bound_ms": 3.1887499999999704
+      "milp_ratio": 0.5954545454545455,
+      "plan_ms": 9.283042000000023,
+      "milp_ms": 43.29508299999998,
+      "bound_ms": 2.121167000000014
     },
     {
       "size": 25,
@@ -364,10 +492,14 @@
       "invoices": 48,
       "plans": 5,
       "planner_cleared": "980000000",
+      "milp_plans": 5,
+      "milp_cleared": "980000000",
       "bound_cleared": "1900000000",
       "ratio": 0.5157894736842106,
-      "plan_ms": 7.176166999999964,
-      "bound_ms": 2.2911249999999654
+      "milp_ratio": 0.5157894736842106,
+      "plan_ms": 7.225749999999948,
+      "milp_ms": 28.512541000000056,
+      "bound_ms": 1.2042500000000018
     },
     {
       "size": 25,
@@ -375,10 +507,14 @@
       "invoices": 47,
       "plans": 6,
       "planner_cleared": "990000000",
+      "milp_plans": 6,
+      "milp_cleared": "1020000000",
       "bound_cleared": "1680000000",
       "ratio": 0.5892857142857143,
-      "plan_ms": 7.992291999999907,
-      "bound_ms": 3.6126670000001013
+      "milp_ratio": 0.6071428571428571,
+      "plan_ms": 6.772749999999974,
+      "milp_ms": 32.572667000000024,
+      "bound_ms": 1.7068329999999605
     },
     {
       "size": 25,
@@ -386,10 +522,14 @@
       "invoices": 44,
       "plans": 6,
       "planner_cleared": "1290000000",
+      "milp_plans": 6,
+      "milp_cleared": "1290000000",
       "bound_cleared": "1590000000",
       "ratio": 0.8113207547169812,
-      "plan_ms": 9.678416999999968,
-      "bound_ms": 2.100708000000054
+      "milp_ratio": 0.8113207547169812,
+      "plan_ms": 6.584249999999884,
+      "milp_ms": 31.486625000000004,
+      "bound_ms": 1.0570420000001377
     },
     {
       "size": 25,
@@ -397,10 +537,14 @@
       "invoices": 48,
       "plans": 5,
       "planner_cleared": "750000000",
+      "milp_plans": 5,
+      "milp_cleared": "830000000",
       "bound_cleared": "1500000000",
       "ratio": 0.5,
-      "plan_ms": 7.707499999999982,
-      "bound_ms": 1.8535830000000715
+      "milp_ratio": 0.5533333333333333,
+      "plan_ms": 5.502374999999802,
+      "milp_ms": 40.65800000000013,
+      "bound_ms": 1.012666999999965
     },
     {
       "size": 25,
@@ -408,10 +552,14 @@
       "invoices": 48,
       "plans": 5,
       "planner_cleared": "710000000",
+      "milp_plans": 5,
+      "milp_cleared": "740000000",
       "bound_cleared": "1400000000",
       "ratio": 0.5071428571428571,
-      "plan_ms": 7.482124999999996,
-      "bound_ms": 3.0804580000000215
+      "milp_ratio": 0.5285714285714286,
+      "plan_ms": 6.07445800000005,
+      "milp_ms": 32.213833999999906,
+      "bound_ms": 1.8152079999999842
     },
     {
       "size": 25,
@@ -419,10 +567,14 @@
       "invoices": 49,
       "plans": 8,
       "planner_cleared": "950000000",
+      "milp_plans": 7,
+      "milp_cleared": "980000000",
       "bound_cleared": "1760000000",
       "ratio": 0.5397727272727273,
-      "plan_ms": 12.667667000000051,
-      "bound_ms": 1.8864169999999376
+      "milp_ratio": 0.5568181818181818,
+      "plan_ms": 10.84550000000013,
+      "milp_ms": 40.67429199999992,
+      "bound_ms": 2.022666000000072
     },
     {
       "size": 25,
@@ -430,10 +582,14 @@
       "invoices": 49,
       "plans": 4,
       "planner_cleared": "650000000",
+      "milp_plans": 4,
+      "milp_cleared": "650000000",
       "bound_cleared": "2600000000",
       "ratio": 0.25,
-      "plan_ms": 6.01241600000003,
-      "bound_ms": 2.086999999999989
+      "milp_ratio": 0.25,
+      "plan_ms": 4.761417000000165,
+      "milp_ms": 20.321707999999944,
+      "bound_ms": 1.8557499999999436
     },
     {
       "size": 25,
@@ -441,10 +597,14 @@
       "invoices": 49,
       "plans": 2,
       "planner_cleared": "320000000",
+      "milp_plans": 2,
+      "milp_cleared": "320000000",
       "bound_cleared": "1520000000",
       "ratio": 0.21052631578947367,
-      "plan_ms": 3.596749999999929,
-      "bound_ms": 1.8557500000000573
+      "milp_ratio": 0.21052631578947367,
+      "plan_ms": 3.38149999999996,
+      "milp_ms": 12.238250000000107,
+      "bound_ms": 1.3695829999999205
     },
     {
       "size": 25,
@@ -452,10 +612,14 @@
       "invoices": 48,
       "plans": 5,
       "planner_cleared": "1070000000",
+      "milp_plans": 4,
+      "milp_cleared": "1050000000",
       "bound_cleared": "1250000000",
       "ratio": 0.856,
-      "plan_ms": 5.932083000000034,
-      "bound_ms": 1.1927919999999403
+      "milp_ratio": 0.84,
+      "plan_ms": 5.400750000000016,
+      "milp_ms": 26.27558299999987,
+      "bound_ms": 0.949916999999914
     },
     {
       "size": 25,
@@ -463,10 +627,14 @@
       "invoices": 49,
       "plans": 5,
       "planner_cleared": "820000000",
+      "milp_plans": 4,
+      "milp_cleared": "830000000",
       "bound_cleared": "1830000000",
       "ratio": 0.44808743169398907,
-      "plan_ms": 7.19441699999993,
-      "bound_ms": 1.3745830000000296
+      "milp_ratio": 0.453551912568306,
+      "plan_ms": 7.7813330000001315,
+      "milp_ms": 25.740082999999913,
+      "bound_ms": 1.5634170000000722
     },
     {
       "size": 25,
@@ -474,10 +642,14 @@
       "invoices": 50,
       "plans": 7,
       "planner_cleared": "1050000000",
+      "milp_plans": 6,
+      "milp_cleared": "1000000000",
       "bound_cleared": "1910000000",
       "ratio": 0.5497382198952879,
-      "plan_ms": 9.205332999999996,
-      "bound_ms": 1.528208999999947
+      "milp_ratio": 0.5235602094240838,
+      "plan_ms": 10.205290999999988,
+      "milp_ms": 35.43708399999991,
+      "bound_ms": 1.536875000000009
     },
     {
       "size": 25,
@@ -485,10 +657,14 @@
       "invoices": 48,
       "plans": 6,
       "planner_cleared": "670000000",
+      "milp_plans": 5,
+      "milp_cleared": "710000000",
       "bound_cleared": "2020000000",
       "ratio": 0.3316831683168317,
-      "plan_ms": 6.87337500000001,
-      "bound_ms": 1.843458000000055
+      "milp_ratio": 0.35148514851485146,
+      "plan_ms": 8.184708,
+      "milp_ms": 29.81029199999989,
+      "bound_ms": 1.43100000000004
     },
     {
       "size": 25,
@@ -496,10 +672,14 @@
       "invoices": 48,
       "plans": 5,
       "planner_cleared": "900000000",
+      "milp_plans": 4,
+      "milp_cleared": "910000000",
       "bound_cleared": "2460000000",
       "ratio": 0.36585365853658536,
-      "plan_ms": 6.578207999999904,
-      "bound_ms": 2.280375000000049
+      "milp_ratio": 0.3699186991869919,
+      "plan_ms": 6.409375000000182,
+      "milp_ms": 27.449041999999963,
+      "bound_ms": 1.9284999999999854
     },
     {
       "size": 25,
@@ -507,10 +687,14 @@
       "invoices": 49,
       "plans": 7,
       "planner_cleared": "470000000",
+      "milp_plans": 5,
+      "milp_cleared": "520000000",
       "bound_cleared": "1130000000",
       "ratio": 0.415929203539823,
-      "plan_ms": 9.405415999999946,
-      "bound_ms": 1.5300419999999804
+      "milp_ratio": 0.46017699115044247,
+      "plan_ms": 9.236291999999821,
+      "milp_ms": 34.90691600000014,
+      "bound_ms": 1.310124999999971
     },
     {
       "size": 50,
@@ -518,10 +702,14 @@
       "invoices": 97,
       "plans": 11,
       "planner_cleared": "970000000",
+      "milp_plans": 11,
+      "milp_cleared": "990000000",
       "bound_cleared": "2480000000",
       "ratio": 0.3911290322580645,
-      "plan_ms": 27.987541999999962,
-      "bound_ms": 9.493458000000032
+      "milp_ratio": 0.39919354838709675,
+      "plan_ms": 28.70945800000004,
+      "milp_ms": 67.44462500000009,
+      "bound_ms": 9.592374999999947
     },
     {
       "size": 50,
@@ -529,10 +717,14 @@
       "invoices": 99,
       "plans": 13,
       "planner_cleared": "1100000000",
+      "milp_plans": 12,
+      "milp_cleared": "1230000000",
       "bound_cleared": "4410000000",
       "ratio": 0.2494331065759637,
-      "plan_ms": 35.585042000000044,
-      "bound_ms": 26.496374999999944
+      "milp_ratio": 0.2789115646258503,
+      "plan_ms": 30.203500000000076,
+      "milp_ms": 79.14495799999986,
+      "bound_ms": 13.485667000000149
     },
     {
       "size": 50,
@@ -540,10 +732,14 @@
       "invoices": 97,
       "plans": 9,
       "planner_cleared": "1020000000",
+      "milp_plans": 10,
+      "milp_cleared": "1040000000",
       "bound_cleared": "4220000000",
       "ratio": 0.24170616113744076,
-      "plan_ms": 20.15112499999998,
-      "bound_ms": 12.175792000000001
+      "milp_ratio": 0.24644549763033174,
+      "plan_ms": 20.512833,
+      "milp_ms": 65.83487500000001,
+      "bound_ms": 11.967249999999922
     },
     {
       "size": 50,
@@ -551,10 +747,14 @@
       "invoices": 96,
       "plans": 15,
       "planner_cleared": "1390000000",
+      "milp_plans": 14,
+      "milp_cleared": "1430000000",
       "bound_cleared": "3600000000",
       "ratio": 0.3861111111111111,
-      "plan_ms": 38.832584,
-      "bound_ms": 10.91354100000001
+      "milp_ratio": 0.3972222222222222,
+      "plan_ms": 33.05670800000007,
+      "milp_ms": 82.43329199999994,
+      "bound_ms": 10.253207999999859
     },
     {
       "size": 50,
@@ -562,10 +762,14 @@
       "invoices": 99,
       "plans": 8,
       "planner_cleared": "1000000000",
+      "milp_plans": 8,
+      "milp_cleared": "1050000000",
       "bound_cleared": "4440000000",
       "ratio": 0.22522522522522523,
-      "plan_ms": 24.42766699999993,
-      "bound_ms": 10.344375000000014
+      "milp_ratio": 0.23648648648648649,
+      "plan_ms": 18.343374999999924,
+      "milp_ms": 67.27416700000003,
+      "bound_ms": 10.598124999999982
     },
     {
       "size": 50,
@@ -573,10 +777,14 @@
       "invoices": 98,
       "plans": 11,
       "planner_cleared": "1080000000",
+      "milp_plans": 10,
+      "milp_cleared": "1250000000",
       "bound_cleared": "2320000000",
       "ratio": 0.46551724137931033,
-      "plan_ms": 33.70508399999994,
-      "bound_ms": 8.320083000000068
+      "milp_ratio": 0.5387931034482759,
+      "plan_ms": 27.41991599999983,
+      "milp_ms": 69.61587499999996,
+      "bound_ms": 7.159667000000354
     },
     {
       "size": 50,
@@ -584,10 +792,14 @@
       "invoices": 98,
       "plans": 12,
       "planner_cleared": "1070000000",
+      "milp_plans": 10,
+      "milp_cleared": "1160000000",
       "bound_cleared": "3650000000",
       "ratio": 0.29315068493150687,
-      "plan_ms": 28.93029200000001,
-      "bound_ms": 11.646833000000015
+      "milp_ratio": 0.3178082191780822,
+      "plan_ms": 26.762500000000273,
+      "milp_ms": 67.05274999999983,
+      "bound_ms": 10.525833000000148
     },
     {
       "size": 50,
@@ -595,10 +807,14 @@
       "invoices": 97,
       "plans": 10,
       "planner_cleared": "810000000",
+      "milp_plans": 11,
+      "milp_cleared": "900000000",
       "bound_cleared": "2130000000",
       "ratio": 0.38028169014084506,
-      "plan_ms": 30.272666999999956,
-      "bound_ms": 7.920082999999977
+      "milp_ratio": 0.4225352112676056,
+      "plan_ms": 24.736374999999953,
+      "milp_ms": 74.85487499999999,
+      "bound_ms": 7.6244580000002316
     },
     {
       "size": 50,
@@ -606,10 +822,14 @@
       "invoices": 98,
       "plans": 11,
       "planner_cleared": "940000000",
+      "milp_plans": 10,
+      "milp_cleared": "950000000",
       "bound_cleared": "3320000000",
       "ratio": 0.28313253012048195,
-      "plan_ms": 25.399874999999952,
-      "bound_ms": 13.389458000000104
+      "milp_ratio": 0.286144578313253,
+      "plan_ms": 25.141000000000076,
+      "milp_ms": 70.40291699999989,
+      "bound_ms": 12.926332999999886
     },
     {
       "size": 50,
@@ -617,10 +837,14 @@
       "invoices": 98,
       "plans": 8,
       "planner_cleared": "800000000",
+      "milp_plans": 8,
+      "milp_cleared": "800000000",
       "bound_cleared": "1860000000",
       "ratio": 0.43010752688172044,
-      "plan_ms": 19.56208300000003,
-      "bound_ms": 5.19275000000016
+      "milp_ratio": 0.43010752688172044,
+      "plan_ms": 20.58395900000005,
+      "milp_ms": 53.20779100000027,
+      "bound_ms": 5.619291999999859
     },
     {
       "size": 50,
@@ -628,10 +852,14 @@
       "invoices": 99,
       "plans": 7,
       "planner_cleared": "330000000",
+      "milp_plans": 6,
+      "milp_cleared": "350000000",
       "bound_cleared": "1040000000",
       "ratio": 0.3173076923076923,
-      "plan_ms": 17.873000000000047,
-      "bound_ms": 3.969416999999794
+      "milp_ratio": 0.33653846153846156,
+      "plan_ms": 17.4543749999998,
+      "milp_ms": 41.162832999999864,
+      "bound_ms": 4.012500000000273
     },
     {
       "size": 50,
@@ -639,10 +867,14 @@
       "invoices": 98,
       "plans": 8,
       "planner_cleared": "700000000",
+      "milp_plans": 7,
+      "milp_cleared": "760000000",
       "bound_cleared": "4510000000",
       "ratio": 0.15521064301552107,
-      "plan_ms": 19.159250000000156,
-      "bound_ms": 10.60349999999994
+      "milp_ratio": 0.16851441241685144,
+      "plan_ms": 19.376999999999953,
+      "milp_ms": 46.16800000000012,
+      "bound_ms": 10.186957999999777
     },
     {
       "size": 50,
@@ -650,10 +882,14 @@
       "invoices": 99,
       "plans": 8,
       "planner_cleared": "960000000",
+      "milp_plans": 8,
+      "milp_cleared": "960000000",
       "bound_cleared": "3390000000",
       "ratio": 0.2831858407079646,
-      "plan_ms": 19.74841699999979,
-      "bound_ms": 7.651208000000224
+      "milp_ratio": 0.2831858407079646,
+      "plan_ms": 18.23804199999995,
+      "milp_ms": 53.685291000000234,
+      "bound_ms": 6.93079200000011
     },
     {
       "size": 50,
@@ -661,10 +897,14 @@
       "invoices": 97,
       "plans": 8,
       "planner_cleared": "710000000",
+      "milp_plans": 8,
+      "milp_cleared": "720000000",
       "bound_cleared": "3010000000",
       "ratio": 0.23588039867109634,
-      "plan_ms": 17.608457999999928,
-      "bound_ms": 7.998207999999977
+      "milp_ratio": 0.23920265780730898,
+      "plan_ms": 17.833458000000064,
+      "milp_ms": 47.26874999999973,
+      "bound_ms": 7.533708000000388
     },
     {
       "size": 50,
@@ -672,10 +912,14 @@
       "invoices": 100,
       "plans": 8,
       "planner_cleared": "990000000",
+      "milp_plans": 8,
+      "milp_cleared": "1040000000",
       "bound_cleared": "3430000000",
       "ratio": 0.2886297376093295,
-      "plan_ms": 18.722750000000133,
-      "bound_ms": 9.71266700000001
+      "milp_ratio": 0.3032069970845481,
+      "plan_ms": 18.99479199999996,
+      "milp_ms": 52.491999999999734,
+      "bound_ms": 8.88650000000007
     },
     {
       "size": 50,
@@ -683,10 +927,14 @@
       "invoices": 99,
       "plans": 12,
       "planner_cleared": "990000000",
+      "milp_plans": 12,
+      "milp_cleared": "1060000000",
       "bound_cleared": "4260000000",
       "ratio": 0.2323943661971831,
-      "plan_ms": 27.274749999999813,
-      "bound_ms": 12.418042000000014
+      "milp_ratio": 0.24882629107981222,
+      "plan_ms": 27.65466699999979,
+      "milp_ms": 76.08145800000011,
+      "bound_ms": 12.548999999999978
     },
     {
       "size": 50,
@@ -694,10 +942,14 @@
       "invoices": 97,
       "plans": 9,
       "planner_cleared": "1050000000",
+      "milp_plans": 8,
+      "milp_cleared": "1080000000",
       "bound_cleared": "3380000000",
       "ratio": 0.3106508875739645,
-      "plan_ms": 18.9329580000001,
-      "bound_ms": 12.027000000000044
+      "milp_ratio": 0.31952662721893493,
+      "plan_ms": 19.516291999999794,
+      "milp_ms": 50.29837499999985,
+      "bound_ms": 11.77758300000005
     },
     {
       "size": 50,
@@ -705,10 +957,14 @@
       "invoices": 99,
       "plans": 12,
       "planner_cleared": "780000000",
+      "milp_plans": 11,
+      "milp_cleared": "810000000",
       "bound_cleared": "3120000000",
       "ratio": 0.25,
-      "plan_ms": 30.417207999999846,
-      "bound_ms": 14.091000000000122
+      "milp_ratio": 0.25961538461538464,
+      "plan_ms": 30.630208999999923,
+      "milp_ms": 89.7287080000001,
+      "bound_ms": 13.29995800000006
     },
     {
       "size": 50,
@@ -716,10 +972,14 @@
       "invoices": 100,
       "plans": 8,
       "planner_cleared": "660000000",
+      "milp_plans": 8,
+      "milp_cleared": "680000000",
       "bound_cleared": "4120000000",
       "ratio": 0.16019417475728157,
-      "plan_ms": 20.37695800000006,
-      "bound_ms": 8.530708999999888
+      "milp_ratio": 0.1650485436893204,
+      "plan_ms": 21.949833000000126,
+      "milp_ms": 68.77020799999991,
+      "bound_ms": 9.502916999999798
     },
     {
       "size": 50,
@@ -727,10 +987,14 @@
       "invoices": 100,
       "plans": 9,
       "planner_cleared": "790000000",
+      "milp_plans": 8,
+      "milp_cleared": "840000000",
       "bound_cleared": "2480000000",
       "ratio": 0.3185483870967742,
-      "plan_ms": 20.111625000000004,
-      "bound_ms": 6.525000000000091
+      "milp_ratio": 0.3387096774193548,
+      "plan_ms": 20.750958000000082,
+      "milp_ms": 48.713209000000006,
+      "bound_ms": 6.360874999999851
     },
     {
       "size": 100,
@@ -738,10 +1002,14 @@
       "invoices": 199,
       "plans": 11,
       "planner_cleared": "1250000000",
+      "milp_plans": 11,
+      "milp_cleared": "1250000000",
       "bound_cleared": "6730000000",
       "ratio": 0.18573551263001487,
-      "plan_ms": 72.42395800000008,
-      "bound_ms": 73.43941699999982
+      "milp_ratio": 0.18573551263001487,
+      "plan_ms": 71.84920800000009,
+      "milp_ms": 113.92391700000007,
+      "bound_ms": 77.1394580000001
     },
     {
       "size": 100,
@@ -749,10 +1017,14 @@
       "invoices": 200,
       "plans": 24,
       "planner_cleared": "3040000000",
+      "milp_plans": 23,
+      "milp_cleared": "3110000000",
       "bound_cleared": "8190000000",
       "ratio": 0.3711843711843712,
-      "plan_ms": 133.95104200000014,
-      "bound_ms": 117.35191600000007
+      "milp_ratio": 0.3797313797313797,
+      "plan_ms": 130.42970799999966,
+      "milp_ms": 230.7570840000003,
+      "bound_ms": 125.60774999999967
     },
     {
       "size": 100,
@@ -760,10 +1032,14 @@
       "invoices": 198,
       "plans": 21,
       "planner_cleared": "1740000000",
+      "milp_plans": 18,
+      "milp_cleared": "1790000000",
       "bound_cleared": "9140000000",
       "ratio": 0.19037199124726478,
-      "plan_ms": 118.66187500000001,
-      "bound_ms": 89.640083
+      "milp_ratio": 0.19584245076586435,
+      "plan_ms": 119.85416600000008,
+      "milp_ms": 182.02487500000007,
+      "bound_ms": 98.39337500000056
     },
     {
       "size": 100,
@@ -771,10 +1047,14 @@
       "invoices": 198,
       "plans": 16,
       "planner_cleared": "1640000000",
+      "milp_plans": 16,
+      "milp_cleared": "1730000000",
       "bound_cleared": "7800000000",
       "ratio": 0.21025641025641026,
-      "plan_ms": 87.59054100000026,
-      "bound_ms": 93.4253749999998
+      "milp_ratio": 0.22179487179487178,
+      "plan_ms": 85.8690830000005,
+      "milp_ms": 159.8159169999999,
+      "bound_ms": 95.38425000000007
     },
     {
       "size": 100,
@@ -782,10 +1062,14 @@
       "invoices": 199,
       "plans": 15,
       "planner_cleared": "2080000000",
+      "milp_plans": 15,
+      "milp_cleared": "2080000000",
       "bound_cleared": "8950000000",
       "ratio": 0.2324022346368715,
-      "plan_ms": 86.45520799999986,
-      "bound_ms": 90.06025
+      "milp_ratio": 0.2324022346368715,
+      "plan_ms": 85.82487500000025,
+      "milp_ms": 139.44891600000028,
+      "bound_ms": 93.94979199999943
     },
     {
       "size": 100,
@@ -793,10 +1077,14 @@
       "invoices": 197,
       "plans": 18,
       "planner_cleared": "1430000000",
+      "milp_plans": 16,
+      "milp_cleared": "1430000000",
       "bound_cleared": "5830000000",
       "ratio": 0.24528301886792453,
-      "plan_ms": 94.63037500000019,
-      "bound_ms": 65.68012499999986
+      "milp_ratio": 0.24528301886792453,
+      "plan_ms": 94.44954099999995,
+      "milp_ms": 147.60541700000067,
+      "bound_ms": 69.88529199999994
     },
     {
       "size": 100,
@@ -804,10 +1092,14 @@
       "invoices": 200,
       "plans": 15,
       "planner_cleared": "1260000000",
+      "milp_plans": 15,
+      "milp_cleared": "1250000000",
       "bound_cleared": "5690000000",
       "ratio": 0.22144112478031636,
-      "plan_ms": 85.17595799999981,
-      "bound_ms": 65.59500000000025
+      "milp_ratio": 0.21968365553602812,
+      "plan_ms": 83.29091700000026,
+      "milp_ms": 147.29216600000018,
+      "bound_ms": 69.97079199999916
     },
     {
       "size": 100,
@@ -815,10 +1107,14 @@
       "invoices": 197,
       "plans": 19,
       "planner_cleared": "1160000000",
+      "milp_plans": 19,
+      "milp_cleared": "1200000000",
       "bound_cleared": "5650000000",
       "ratio": 0.20530973451327433,
-      "plan_ms": 107.05862500000012,
-      "bound_ms": 78.3291250000002
+      "milp_ratio": 0.21238938053097345,
+      "plan_ms": 105.00179200000002,
+      "milp_ms": 176.46170799999982,
+      "bound_ms": 83.50437500000044
     },
     {
       "size": 100,
@@ -826,10 +1122,14 @@
       "invoices": 197,
       "plans": 17,
       "planner_cleared": "1270000000",
+      "milp_plans": 16,
+      "milp_cleared": "1250000000",
       "bound_cleared": "7600000000",
       "ratio": 0.16710526315789473,
-      "plan_ms": 98.70454199999995,
-      "bound_ms": 87.9530420000001
+      "milp_ratio": 0.16447368421052633,
+      "plan_ms": 97.98666700000012,
+      "milp_ms": 150.37533299999996,
+      "bound_ms": 95.14287499999955
     },
     {
       "size": 100,
@@ -837,10 +1137,14 @@
       "invoices": 199,
       "plans": 22,
       "planner_cleared": "2710000000",
+      "milp_plans": 20,
+      "milp_cleared": "2710000000",
       "bound_cleared": "7260000000",
       "ratio": 0.37327823691460055,
-      "plan_ms": 122.97299999999996,
-      "bound_ms": 98.8095000000003
+      "milp_ratio": 0.37327823691460055,
+      "plan_ms": 133.46462500000052,
+      "milp_ms": 222.22833300000002,
+      "bound_ms": 104.80070899999919
     },
     {
       "size": 100,
@@ -848,10 +1152,14 @@
       "invoices": 199,
       "plans": 14,
       "planner_cleared": "1880000000",
+      "milp_plans": 14,
+      "milp_cleared": "1920000000",
       "bound_cleared": "8330000000",
       "ratio": 0.22569027611044418,
-      "plan_ms": 78.78337499999998,
-      "bound_ms": 74.25595900000008
+      "milp_ratio": 0.2304921968787515,
+      "plan_ms": 78.28841699999975,
+      "milp_ms": 134.18329100000028,
+      "bound_ms": 77.48766700000033
     },
     {
       "size": 100,
@@ -859,10 +1167,14 @@
       "invoices": 198,
       "plans": 19,
       "planner_cleared": "1850000000",
+      "milp_plans": 18,
+      "milp_cleared": "1880000000",
       "bound_cleared": "5370000000",
       "ratio": 0.34450651769087526,
-      "plan_ms": 110.54916699999967,
-      "bound_ms": 73.38037500000019
+      "milp_ratio": 0.3500931098696462,
+      "plan_ms": 111.35379199999988,
+      "milp_ms": 177.4412080000002,
+      "bound_ms": 75.73408399999971
     },
     {
       "size": 100,
@@ -870,10 +1182,14 @@
       "invoices": 196,
       "plans": 18,
       "planner_cleared": "1360000000",
+      "milp_plans": 17,
+      "milp_cleared": "1390000000",
       "bound_cleared": "6580000000",
       "ratio": 0.2066869300911854,
-      "plan_ms": 96.88241599999992,
-      "bound_ms": 83.42241699999977
+      "milp_ratio": 0.21124620060790272,
+      "plan_ms": 96.59104200000002,
+      "milp_ms": 158.26079199999913,
+      "bound_ms": 88.25500000000011
     },
     {
       "size": 100,
@@ -881,10 +1197,14 @@
       "invoices": 199,
       "plans": 19,
       "planner_cleared": "1370000000",
+      "milp_plans": 17,
+      "milp_cleared": "1420000000",
       "bound_cleared": "7560000000",
       "ratio": 0.18121693121693122,
-      "plan_ms": 104.84820900000022,
-      "bound_ms": 80.911791
+      "milp_ratio": 0.18783068783068782,
+      "plan_ms": 103.19358399999965,
+      "milp_ms": 162.61775000000034,
+      "bound_ms": 84.6825829999998
     },
     {
       "size": 100,
@@ -892,10 +1212,14 @@
       "invoices": 200,
       "plans": 18,
       "planner_cleared": "1380000000",
+      "milp_plans": 17,
+      "milp_cleared": "1550000000",
       "bound_cleared": "7560000000",
       "ratio": 0.18253968253968253,
-      "plan_ms": 104.80033300000014,
-      "bound_ms": 80.69583300000022
+      "milp_ratio": 0.20502645502645503,
+      "plan_ms": 102.42224999999962,
+      "milp_ms": 162.33150000000023,
+      "bound_ms": 87.28008299999965
     },
     {
       "size": 100,
@@ -903,10 +1227,14 @@
       "invoices": 198,
       "plans": 24,
       "planner_cleared": "1530000000",
+      "milp_plans": 23,
+      "milp_cleared": "1630000000",
       "bound_cleared": "8030000000",
       "ratio": 0.19053549190535493,
-      "plan_ms": 131.15149999999994,
-      "bound_ms": 99.15279199999986
+      "milp_ratio": 0.20298879202988793,
+      "plan_ms": 129.86741600000096,
+      "milp_ms": 233.31979200000023,
+      "bound_ms": 106.78549999999996
     },
     {
       "size": 100,
@@ -914,10 +1242,14 @@
       "invoices": 200,
       "plans": 16,
       "planner_cleared": "1390000000",
+      "milp_plans": 16,
+      "milp_cleared": "1390000000",
       "bound_cleared": "4910000000",
       "ratio": 0.2830957230142566,
-      "plan_ms": 92.65791600000011,
-      "bound_ms": 65.34825000000001
+      "milp_ratio": 0.2830957230142566,
+      "plan_ms": 92.06999999999971,
+      "milp_ms": 158.93425000000025,
+      "bound_ms": 68.67595799999981
     },
     {
       "size": 100,
@@ -925,10 +1257,14 @@
       "invoices": 196,
       "plans": 17,
       "planner_cleared": "1550000000",
+      "milp_plans": 17,
+      "milp_cleared": "1550000000",
       "bound_cleared": "7220000000",
       "ratio": 0.2146814404432133,
-      "plan_ms": 99.11166700000012,
-      "bound_ms": 80.34608299999945
+      "milp_ratio": 0.2146814404432133,
+      "plan_ms": 89.6862919999985,
+      "milp_ms": 156.75316700000076,
+      "bound_ms": 84.48825000000033
     },
     {
       "size": 100,
@@ -936,10 +1272,14 @@
       "invoices": 197,
       "plans": 19,
       "planner_cleared": "1750000000",
+      "milp_plans": 18,
+      "milp_cleared": "1870000000",
       "bound_cleared": "6310000000",
       "ratio": 0.277337559429477,
-      "plan_ms": 114.50245799999993,
-      "bound_ms": 107.22058300000026
+      "milp_ratio": 0.29635499207606975,
+      "plan_ms": 107.36062499999935,
+      "milp_ms": 172.31383300000016,
+      "bound_ms": 93.691334000001
     },
     {
       "size": 100,
@@ -947,10 +1287,14 @@
       "invoices": 197,
       "plans": 17,
       "planner_cleared": "1440000000",
+      "milp_plans": 17,
+      "milp_cleared": "1620000000",
       "bound_cleared": "4310000000",
       "ratio": 0.33410672853828305,
-      "plan_ms": 97.47433300000012,
-      "bound_ms": 51.412750000000415
+      "milp_ratio": 0.37587006960556846,
+      "plan_ms": 94.74533300000076,
+      "milp_ms": 170.85083400000076,
+      "bound_ms": 56.62458299999889
     }
   ]
 }

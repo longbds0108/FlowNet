@@ -120,7 +120,7 @@ export default function Benchmark() {
       <Card title="Planner benchmark (synthetic networks)">
         <p className="muted">
           Seeded networks, {BENCH.seeds_per_size} per size, generated {BENCH.generated_utc} by scripts/benchmark-planner.ts on {BENCH.machine.cpu}. G / bound is the
-          planner's cleared value divided by the exact whole-network bound, so it can never exceed 1.
+          planner's cleared value divided by the exact whole-network bound, so it can never exceed 1. Greedy and MILP-assisted run on the same networks; these are measurements from that run, not a claim about other machines.
         </p>
         <div className="table-wrap">
           <table className="table">
@@ -128,10 +128,13 @@ export default function Benchmark() {
               <tr>
                 <th>Wallets</th>
                 <th>Invoices (mean)</th>
-                <th>Plans (mean)</th>
-                <th>G / bound (mean)</th>
-                <th>G / bound (min)</th>
-                <th>Plan time p50 / p95 (ms)</th>
+                <th>Greedy plans (mean)</th>
+                <th>Greedy G / bound (mean)</th>
+                <th>Greedy G / bound (min)</th>
+                <th>MILP G / bound (mean)</th>
+                <th>MILP better / worse</th>
+                <th>Greedy time p50 / p95 (ms)</th>
+                <th>MILP time p50 / p95 (ms)</th>
               </tr>
             </thead>
             <tbody>
@@ -142,8 +145,15 @@ export default function Benchmark() {
                   <td>{r.plans_mean}</td>
                   <td>{r.ratio_mean ?? '—'}</td>
                   <td>{r.ratio_min ?? '—'}</td>
+                  <td>{r.milp_ratio_mean ?? '—'}</td>
+                  <td>
+                    {r.milp_better_than_greedy} / {r.milp_worse_than_greedy}
+                  </td>
                   <td>
                     {r.plan_ms_p50} / {r.plan_ms_p95}
+                  </td>
+                  <td>
+                    {r.milp_ms_p50} / {r.milp_ms_p95}
                   </td>
                 </tr>
               ))}
