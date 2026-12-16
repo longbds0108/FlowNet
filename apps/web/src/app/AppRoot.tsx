@@ -20,6 +20,7 @@ const Benchmark = lazy(() => import('./pages/Benchmark'))
 const Evidence = lazy(() => import('./pages/Evidence'))
 const Verify = lazy(() => import('./pages/Verify'))
 const Planner = lazy(() => import('./pages/Planner'))
+const Pilot = lazy(() => import('./pages/Pilot'))
 
 const ROUTES: [string, ComponentType, string][] = [
   ['/overview', Overview, 'Overview'],
@@ -27,6 +28,7 @@ const ROUTES: [string, ComponentType, string][] = [
   ['/network', NetworkPage, 'Network'],
   ['/simulator', Simulator, 'Simulator'],
   ['/planner', Planner, 'Planner'],
+  ['/pilot', Pilot, 'Pilot'],
   ['/vault', VaultPage, 'Vault'],
   ['/settlements', Settlements, 'Settlements'],
   ['/benchmark', Benchmark, 'Benchmark'],

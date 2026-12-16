@@ -29,6 +29,7 @@ const NAV = [
   { to: '/network', label: 'Network', icon: Network },
   { to: '/simulator', label: 'Simulator', icon: FlaskConical },
   { to: '/planner', label: 'Planner', icon: Layers },
+  { to: '/pilot', label: 'Pilot', icon: FileCheck2 },
   { to: '/vault', label: 'Vault', icon: Vault },
   { to: '/settlements', label: 'Settlements', icon: Waypoints },
   { to: '/benchmark', label: 'Benchmark', icon: BarChart3 },
