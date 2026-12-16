@@ -9,6 +9,10 @@ import {
   MAX_INVOICE_UNITS,
   parseAmount,
   previewCsv,
+  PRESETS,
+  previewAccountingWithNames,
+  toCsvPreview,
+  type PresetId,
   refDigest,
   sc,
   sha256,
@@ -197,6 +201,9 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
 
 // ---------------------------------------------------------------- CSV import
 
+/** Stands for our own side in an accounting export; mapped to the connected wallet like any alias. */
+const OWN_ALIAS = '(your wallet)'
+
 function ImportCsv({ onClose }: { onClose: () => void }) {
   const w = useWallet()
   const tx = useTx()
@@ -204,18 +211,29 @@ function ImportCsv({ onClose }: { onClose: () => void }) {
   const [mapping, setMapping] = useState<Record<string, string>>({})
   const [reviewed, setReviewed] = useState(false)
   const [progress, setProgress] = useState<{ done: number; skipped: number; total: number; current: string | null } | null>(null)
+  const [format, setFormat] = useState<'generic' | PresetId>('generic')
+  const [fileText, setFileText] = useState<string | null>(null)
 
   const aliases = useMemo(() => [...new Set(preview?.accepted.flatMap((r) => [r.debtor, r.creditor]) ?? [])].sort(), [preview])
   const mapped = (a: string) => mapping[a]?.trim() ?? ''
   const mappingOk = aliases.every((a) => StrKey.isValidEd25519PublicKey(mapped(a)))
   const mine = (preview?.accepted ?? []).filter((r) => mapped(r.creditor) === w.address)
 
-  const load = async (f: File) => {
-    const text = await f.text()
-    const p = previewCsv(text, { asset: DEPLOYMENT.asset.code })
+  const run = (text: string, f: 'generic' | PresetId) => {
+    // Accounting exports name customers, not wallets: the names become aliases to map below.
+    const p =
+      f === 'generic'
+        ? previewCsv(text, { asset: DEPLOYMENT.asset.code })
+        : toCsvPreview(previewAccountingWithNames(text, { preset: f, ownWallet: OWN_ALIAS, asset: DEPLOYMENT.asset.code }))
     setPreview(p)
     setReviewed(false)
     setProgress(null)
+  }
+
+  const load = async (f: File) => {
+    const text = await f.text()
+    setFileText(text)
+    run(text, format)
   }
 
   const runQueue = async (rows: CsvRow[], i = 0, done = 0, skipped = 0) => {
@@ -266,9 +284,35 @@ function ImportCsv({ onClose }: { onClose: () => void }) {
         </button>
       }
     >
-      <p className="muted">
-        Header: <code>reference,debtor,creditor,amount,asset,due_at,partial_ok</code>. Preview checks every row and sends nothing. Up to 1,000 rows.
-      </p>
+      <label className="field">
+        <span>File format</span>
+        <select
+          className="input"
+          value={format}
+          onChange={(e) => {
+            const f = e.target.value as 'generic' | PresetId
+            setFormat(f)
+            if (fileText !== null) run(fileText, f)
+          }}
+        >
+          <option value="generic">Generic CSV (reference,debtor,creditor,amount,asset,due_at,partial_ok)</option>
+          {Object.values(PRESETS).map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {format === 'generic' ? (
+        <p className="muted">
+          Header: <code>reference,debtor,creditor,amount,asset,due_at,partial_ok</code>. Preview checks every row and sends nothing. Up to 1,000 rows.
+        </p>
+      ) : (
+        <p className="field-hint">
+          {PRESETS[format].source} Column names are not yet checked against a real export. Customer or vendor names are mapped to wallets below; your side is
+          the &quot;{OWN_ALIAS}&quot; row. Due dates must be YYYY-MM-DD. Preview sends nothing.
+        </p>
+      )}
       <input className="input" type="file" accept=".csv,text/csv" onChange={(e) => e.target.files?.[0] && load(e.target.files[0])} aria-label="CSV file" />
       {preview && (
         <>
