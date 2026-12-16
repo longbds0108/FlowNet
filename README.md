@@ -53,13 +53,19 @@ npm run dev          # http://localhost:5173  (landing at /, app at /overview)
 ```
 
 The app reads Testnet directly through public RPC and Horizon; there is no
-backend to start. To sign, install [Freighter](https://www.freighter.app/),
-switch it to Testnet and click **Connect Freighter**. Without a wallet, you can
+backend to start. To sign, click **Connect wallet** and pick any Stellar wallet
+offered by [Stellar Wallets Kit](https://stellarwalletskit.dev/): Varial
+(formerly Freighter), xBull, Albedo, Lobstr, Rabet, Hana, MetaMask (Stellar
+account), Ledger and others. Switch the wallet to Testnet first. Some wallets
+cannot report their network (Albedo, Lobstr). For every wallet, the app checks
+the returned signature before sending. It must be from the connected account,
+over the Testnet hash of the exact transaction you reviewed; otherwise nothing
+is sent ([signCheck.ts](apps/web/src/app/signCheck.ts)). Without a wallet, you can
 view any address read-only, and the Simulator has a **10/8/7 simulation**
 mode, labelled as such, that needs no wallet and sends nothing.
 
 ```bash
-npm test             # schema 15, verifier 9, web 7 tests
+npm test             # schema 15, verifier 9, web 12 tests
 cargo test           # contract: 28 tests including golden hash vectors
 npm run build        # production build of the web app
 python3 test_solver.py && python3 compare.py   # reference solver, local only
@@ -129,7 +135,7 @@ left by an interrupted run, and a withdraw of 3 FUSD. Both are described in
 | F07 | Cancel, expiry, rejection, insufficient funds, dispute and stale data all have a path | PASS | Testnet cancel and expire runs. Tests `reject_void_and_dispute_paths`, `t13`, `t14` (stale version), `t16`, `dispute_blocked_while_locked`; insufficient funds: `proposal_guards` (approve without enough available is refused) and the Testnet cancel run (withdrawing locked funds is refused in simulation, `simulation_rejections` in its tx.json) |
 | F08 | Two independent groups; a stuck group does not block the other; separate export and verification | PASS | Testnet canonical + [group2](evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z-group2) (verifier: PARTIAL, PLAN_APPROVING). Test `t18` |
 | F09a | Wallet-free demo, labelled as simulation | PASS | /simulator → "10/8/7 simulation"; landing simulator. Both are local and send nothing |
-| F09b | Testnet mode reports success only after network confirmation | NOT_RUN | Implemented in [tx.tsx](apps/web/src/app/tx.tsx): simulate, review, sign, save hash, then poll for confirmation, with an "unconfirmed" state after 60 s. Not yet exercised end to end with a real Freighter extension. The scripted flow (`scripts/run-demo.ts`) uses the same `submit`/`waitFor` code and only records confirmed results |
+| F09b | Testnet mode reports success only after network confirmation | NOT_RUN | Implemented in [tx.tsx](apps/web/src/app/tx.tsx): simulate, review, sign, save hash, then poll for confirmation, with an "unconfirmed" state after 60 s. Not yet exercised end to end with a real wallet extension. The returned signature is checked against the Testnet hash before sending (5 unit tests in [signCheck.test.ts](apps/web/src/app/signCheck.test.ts)) The scripted flow (`scripts/run-demo.ts`) uses the same `submit`/`waitFor` code and only records confirmed results |
 | F10 | Public rerun instructions, source, test logs, evidence and limitations | PASS | This README, [evidence/test-logs](evidence/test-logs), [evidence](evidence), [docs/limitations.md](docs/limitations.md) |
 
 ## Acceptance tests (spec §12)

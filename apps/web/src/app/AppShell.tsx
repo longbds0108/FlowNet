@@ -45,20 +45,21 @@ function WalletPanel() {
       <div className="wallet-panel">
         <span className={`wallet-dot ${w.canSign ? 'is-ok' : 'is-warn'}`} aria-hidden="true" />
         <div className="wallet-panel__body">
-          <span className="wallet-panel__label">{w.status === 'watch' ? 'Watching (read-only)' : w.canSign ? 'Freighter · Testnet' : 'Wrong network'}</span>
+          <span className="wallet-panel__label">{w.status === 'watch' ? 'Watching (read-only)' : w.canSign ? `${w.walletName ?? 'Wallet'}${w.networkPassphrase ? ' · Testnet' : ''}` : 'Wrong network'}</span>
           {w.address && <Short value={w.address} head={5} tail={4} />}
         </div>
         <button className="link-btn" onClick={w.disconnect}>
           Disconnect
         </button>
         {w.problem && <p className="wallet-panel__problem">{w.problem}</p>}
+        {w.note && <p className="wallet-panel__note">{w.note}</p>}
       </div>
     )
   }
   return (
     <div className="wallet-panel wallet-panel--column">
       <button className="btn btn--primary btn--block" onClick={w.connect} disabled={w.status === 'connecting'}>
-        <Wallet size={16} /> {w.status === 'connecting' ? 'Connecting…' : 'Connect Freighter'}
+        <Wallet size={16} /> {w.status === 'connecting' ? 'Connecting…' : 'Connect wallet'}
       </button>
       {!watching ? (
         <button className="link-btn" onClick={() => setWatching(true)}>

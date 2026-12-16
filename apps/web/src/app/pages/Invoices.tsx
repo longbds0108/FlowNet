@@ -138,7 +138,7 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
           <button className="btn btn--primary" disabled={!w.canSign}>
             Review and sign
           </button>
-          {!w.canSign && <span className="field-hint">Connect Freighter on Testnet to create invoices.</span>}
+          {!w.canSign && <span className="field-hint">Connect a Stellar wallet on Testnet to create invoices.</span>}
         </div>
       </form>
     </Card>
@@ -384,7 +384,7 @@ export default function Invoices() {
         actions={
           <>
             <button className="btn btn--ghost" onClick={() => setPanel('import')}>Import CSV</button>
-            <button className="btn btn--primary" onClick={() => setPanel('create')} disabled={!w.canSign} title={w.canSign ? undefined : 'Connect Freighter on Testnet'}>Create invoice</button>
+            <button className="btn btn--primary" onClick={() => setPanel('create')} disabled={!w.canSign} title={w.canSign ? undefined : 'Connect a Stellar wallet on Testnet'}>Create invoice</button>
           </>
         }
       />

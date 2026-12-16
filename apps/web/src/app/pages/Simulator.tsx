@@ -287,7 +287,7 @@ export default function Simulator() {
                 <button className="btn btn--primary" disabled={!canPropose} onClick={propose}>Propose this plan</button>
                 {!canPropose && (
                   <span className="field-hint">
-                    {!w.canSign ? 'Connect Freighter on Testnet.' : !members.includes(w.address ?? '') ? 'Only a wallet in this group can propose.' : !result || result.cleared === 0n ? 'Nothing to clear (G = 0): no plan is proposed.' : 'Group is larger than the MVP limits; choose a smaller subgroup.'}
+                    {!w.canSign ? 'Connect a Stellar wallet on Testnet.' : !members.includes(w.address ?? '') ? 'Only a wallet in this group can propose.' : !result || result.cleared === 0n ? 'Nothing to clear (G = 0): no plan is proposed.' : 'Group is larger than the MVP limits; choose a smaller subgroup.'}
                   </span>
                 )}
               </div>

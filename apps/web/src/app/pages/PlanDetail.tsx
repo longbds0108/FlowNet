@@ -99,7 +99,7 @@ export default function PlanDetail({ hash }: { hash: string }) {
   const beforeMap = new Map(rows.filter((r) => r.inv && r.before !== null).map((r) => [r.l.invoiceId, { ...r.inv!, remaining: r.before! }]))
   const changes = rows.every((r) => r.before !== null) ? walletChanges(plan.lines, beforeMap) : []
 
-  const approveBlock = !w.canSign ? 'Connect Freighter on Testnet.'
+  const approveBlock = !w.canSign ? 'Connect a Stellar wallet on Testnet.'
     : !hashOk ? 'The hash recomputed in this browser does not match. Do not approve.'
     : !member ? 'This wallet is not a participant.'
     : approved ? 'You already approved. No new signature is needed.'

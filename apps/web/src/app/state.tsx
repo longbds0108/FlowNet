@@ -1,11 +1,20 @@
-/** App-wide state: wallet (Freighter or watch-only) and the chain snapshot. */
+/** App-wide state: wallet (any Stellar wallet via Stellar Wallets Kit, or watch-only) and the chain snapshot. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import freighter from '@stellar/freighter-api'
 import { StrKey } from '@stellar/stellar-sdk'
 import type { Signer } from '@flownet/schema'
 
 import { snapshot, type Snapshot } from './chain'
 import { CHAIN } from './config'
+import { checkSigned } from './signCheck'
+
+/** The wallet kit (all adapters) is fetched only when a wallet is actually used. */
+const walletKit = () => import('./walletKit')
+
+function errorText(e: unknown): string {
+  if (e instanceof Error) return e.message
+  if (e && typeof e === 'object' && 'message' in e) return String((e as { message: unknown }).message)
+  return String(e)
+}
 
 // ---------------------------------------------------------------- wallet
 
@@ -14,10 +23,14 @@ export type WalletStatus = 'disconnected' | 'connecting' | 'connected' | 'watch'
 export interface Wallet {
   status: WalletStatus
   address: string | null
+  /** Product name of the connected wallet, e.g. "Varial" or "xBull". */
+  walletName: string | null
+  /** null when the wallet cannot report its network (Albedo, Lobstr, …). */
   networkPassphrase: string | null
-  /** True only for a Freighter wallet on the configured network. */
+  /** Connected, and not known to be on another network. Every signature is still checked against Testnet. */
   canSign: boolean
   problem: string | null
+  note: string | null
   connect: () => Promise<void>
   watch: (address: string) => boolean
   disconnect: () => void
@@ -26,55 +39,60 @@ export interface Wallet {
 
 const WalletCtx = createContext<Wallet | null>(null)
 const WATCH_KEY = 'flownet:watch'
+const KIT_ADDRESS_KEY = '@StellarWalletsKit/activeAddress'
+
+function networkProblem(passphrase: string | null): string | null {
+  if (passphrase === null || passphrase === CHAIN.networkPassphrase) return null
+  return `The wallet is on "${passphrase}". Switch it to Testnet, then reconnect.`
+}
 
 export function WalletProvider({ children }: { children: ReactNode }) {
-  // A watch-only address chosen earlier is restored on first render (no effect needed).
+  // Restored on first render without an effect: a watch-only address, or the
+  // session the kit keeps in localStorage (no wallet prompt on reload).
   const [saved] = useState(() => {
-    const v = localStorage.getItem(WATCH_KEY)
-    return v && StrKey.isValidEd25519PublicKey(v) ? v : null
+    const watch = localStorage.getItem(WATCH_KEY)
+    if (watch && StrKey.isValidEd25519PublicKey(watch)) return { kind: 'watch' as const, address: watch }
+    const kitAddress = localStorage.getItem(KIT_ADDRESS_KEY)
+    if (kitAddress && StrKey.isValidEd25519PublicKey(kitAddress)) return { kind: 'kit' as const, address: kitAddress }
+    return null
   })
-  const [status, setStatus] = useState<WalletStatus>(saved ? 'watch' : 'disconnected')
-  const [address, setAddress] = useState<string | null>(saved)
+  const [status, setStatus] = useState<WalletStatus>(saved?.kind === 'watch' ? 'watch' : saved ? 'connected' : 'disconnected')
+  const [address, setAddress] = useState<string | null>(saved?.address ?? null)
+  const [name, setName] = useState<string | null>(null)
   const [passphrase, setPassphrase] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
 
-  const readNetwork = useCallback(async () => {
-    const net = await freighter.getNetworkDetails()
-    if (net.error) throw new Error(String(net.error.message ?? net.error))
-    setPassphrase(net.networkPassphrase)
-    setProblem(net.networkPassphrase === CHAIN.networkPassphrase ? null : `Freighter is on "${net.network}". Switch it to Testnet, then reconnect.`)
+  const readWallet = useCallback(async () => {
+    const m = await walletKit()
+    setName(m.walletName())
+    const net = await m.walletNetwork()
+    setPassphrase(net)
+    setProblem(networkProblem(net))
   }, [])
 
   const connect = useCallback(async () => {
     setStatus('connecting')
     setProblem(null)
     try {
-      const c = await freighter.isConnected()
-      if (!c.isConnected) {
-        setStatus('unavailable')
-        setProblem('Freighter is not installed or is locked. You can still use the simulator and the read-only views.')
-        return
-      }
-      const acc = await freighter.requestAccess()
-      if (acc.error || !acc.address) {
-        setStatus('disconnected')
-        setProblem(acc.error ? String(acc.error.message ?? acc.error) : 'Access was not granted.')
-        return
-      }
-      setAddress(acc.address)
-      await readNetwork()
-      setStatus('connected')
+      const { address: a } = await (await walletKit()).kit().authModal()
+      if (!StrKey.isValidEd25519PublicKey(a)) throw new Error(`The wallet returned "${a}", which is not a Stellar account address.`)
+      setAddress(a)
       localStorage.removeItem(WATCH_KEY)
+      await readWallet()
+      setStatus('connected')
     } catch (e) {
-      setStatus('unavailable')
-      setProblem(e instanceof Error ? e.message : String(e))
+      setStatus('disconnected')
+      // Closing the wallet picker is a choice, not an error.
+      setProblem(/closed the modal/i.test(errorText(e)) ? null : errorText(e))
     }
-  }, [readNetwork])
+  }, [readWallet])
 
   const watch = useCallback((a: string) => {
     const v = a.trim()
     if (!StrKey.isValidEd25519PublicKey(v)) return false
+    if (localStorage.getItem(KIT_ADDRESS_KEY)) walletKit().then((m) => m.kit().disconnect()).catch(() => {})
     setAddress(v)
+    setName(null)
     setPassphrase(null)
     setStatus('watch')
     setProblem(null)
@@ -83,36 +101,54 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const disconnect = useCallback(() => {
+    if (localStorage.getItem(KIT_ADDRESS_KEY)) walletKit().then((m) => m.kit().disconnect()).catch(() => {})
     setAddress(null)
+    setName(null)
     setStatus('disconnected')
     setPassphrase(null)
     setProblem(null)
     localStorage.removeItem(WATCH_KEY)
   }, [])
 
+  // A restored kit session: read the wallet's name and network once, then follow
+  // account switches made inside the wallet.
   useEffect(() => {
-    if (saved) return
-    // Reconnect silently if the site is already allowed.
-    freighter
-      .isAllowed()
-      .then(async (a) => {
-        if (!a.isAllowed) return
-        const r = await freighter.getAddress()
-        if (r.address) {
-          setAddress(r.address)
-          await readNetwork()
-          setStatus('connected')
-        }
+    if (saved?.kind !== 'kit') return
+    let live = true
+    const t = window.setTimeout(() => readWallet().catch((e) => live && setProblem(errorText(e))), 0)
+    return () => {
+      live = false
+      window.clearTimeout(t)
+    }
+  }, [saved, readWallet])
+
+  useEffect(() => {
+    if (status !== 'connected') return
+    let unsubscribe: (() => void) | null = null
+    let live = true
+    walletKit().then((m) => {
+      if (!live) return
+      unsubscribe = m.kit().on(m.KitEventType.STATE_UPDATED, (ev) => {
+        if (ev.payload.address && ev.payload.address !== address) setAddress(ev.payload.address)
       })
-      .catch(() => {})
-  }, [saved, readNetwork])
+    })
+    return () => {
+      live = false
+      unsubscribe?.()
+    }
+  }, [status, address])
 
   const sign: Signer = useCallback(
     async (xdr, networkPassphrase) => {
       if (!address) throw new Error('No wallet connected')
-      const r = await freighter.signTransaction(xdr, { networkPassphrase, address })
-      if (r.error) throw new Error(`Wallet refused: ${String(r.error.message ?? r.error)}`)
-      return r.signedTxXdr
+      let signed: string
+      try {
+        signed = (await (await walletKit()).kit().signTransaction(xdr, { networkPassphrase, address })).signedTxXdr
+      } catch (e) {
+        throw new Error(`Wallet refused: ${errorText(e)}`, { cause: e })
+      }
+      checkSigned(xdr, signed, address, CHAIN.networkPassphrase)
+      return signed
     },
     [address],
   )
@@ -121,15 +157,20 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       address,
+      walletName: name,
       networkPassphrase: passphrase,
-      canSign: status === 'connected' && passphrase === CHAIN.networkPassphrase,
+      canSign: status === 'connected' && !!address && networkProblem(passphrase) === null,
       problem,
+      note:
+        status === 'connected' && passphrase === null
+          ? 'This wallet cannot report its network. FlowNet asks it to sign for Testnet and checks every signature before sending.'
+          : null,
       connect,
       watch,
       disconnect,
       sign,
     }),
-    [status, address, passphrase, problem, connect, watch, disconnect, sign],
+    [status, address, name, passphrase, problem, connect, watch, disconnect, sign],
   )
   return <WalletCtx.Provider value={value}>{children}</WalletCtx.Provider>
 }

@@ -31,7 +31,7 @@ This is a testnet prototype. It has **not been audited** and must not hold real 
   - T06: wrong network, issuer or trustline, as a scripted case.
   - T20: real RPC timeout.
   - T22: archived entry restore.
-  - F09b: browser signing with a real Freighter extension.
+  - F09b: browser signing with a real wallet extension (any wallet in Stellar Wallets Kit). WalletConnect is not enabled because it needs a project ID.
 - **Simulated user flows.** The web flows were exercised headless with a watch-only address. Signing in the browser was not automated.
 - **Contract test harness.** Contract tests use the Soroban test environment. The authorization tests assert the real `env.auths()` tree; `mock_all_auths` is not the only evidence.
 

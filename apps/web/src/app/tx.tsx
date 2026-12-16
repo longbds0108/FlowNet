@@ -68,7 +68,7 @@ export function TxProvider({ children }: { children: ReactNode }) {
       const id = ++live.current
       setReq(r)
       if (!WRITES_CONFIGURED) return setPhase({ k: 'blocked', message: 'Contract or SAC ID is not configured: Testnet writes are locked.' })
-      if (!wallet.address || !wallet.canSign) return setPhase({ k: 'blocked', message: wallet.problem ?? 'Connect Freighter on Testnet to sign.' })
+      if (!wallet.address || !wallet.canSign) return setPhase({ k: 'blocked', message: wallet.problem ?? 'Connect a Stellar wallet on Testnet to sign.' })
       if (chain.error) return setPhase({ k: 'blocked', message: 'RPC is not reachable. Writes are disabled until the data is current again.' })
       setPhase({ k: 'preparing' })
       prepare(CHAIN, wallet.address, r.method, r.args)
@@ -200,10 +200,10 @@ export function TxProvider({ children }: { children: ReactNode }) {
                   <button className="btn btn--primary" onClick={() => sign(phase.prepared)} disabled={phase.k === 'signing'}>
                     {phase.k === 'signing' ? (
                       <>
-                        <Loader2 className="spin" size={16} /> Waiting for Freighter…
+                        <Loader2 className="spin" size={16} /> Waiting for {wallet.walletName ?? 'your wallet'}…
                       </>
                     ) : (
-                      'Sign in Freighter'
+                      `Sign in ${wallet.walletName ?? 'wallet'}`
                     )}
                   </button>
                 </div>

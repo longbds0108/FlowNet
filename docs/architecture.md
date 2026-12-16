@@ -4,7 +4,7 @@ FlowNet is one Soroban contract, a browser app that talks to Stellar directly,
 and a set of offline tools that check the result.
 
 ```
- wallet (Freighter) ──sign──┐
+ wallet (Stellar Wallets Kit) ──sign──┐
                             ▼
  browser app ──simulate──▶ Stellar RPC ──▶ FlowNet contract ──▶ token SAC (FUSD)
      │  ▲                     │
@@ -77,9 +77,10 @@ Every write goes through one review dialog ([tx.tsx](../apps/web/src/app/tx.tsx)
 
 1. **Simulate.** On error, the wallet is never opened.
 2. **Review.** The user sees the network, contract, asset, method, summary, the plain-language statement (spec §8.1), the fee and the shortened XDR.
-3. **Sign** in Freighter.
-4. **Store the hash** before sending.
-5. **Poll** for confirmation. After 60 s the dialog shows "unconfirmed", and the user can look the hash up again. It never resubmits on its own.
+3. **Sign** in the wallet the user connected through Stellar Wallets Kit (loaded only when a wallet is used).
+4. **Check the signature** ([signCheck.ts](../apps/web/src/app/signCheck.ts)): it must be the same transaction and signed by the connected account for Testnet. This catches wallets left on another network, including those that cannot report their network.
+5. **Store the hash** before sending.
+6. **Poll** for confirmation. After 60 s the dialog shows "unconfirmed", and the user can look the hash up again. It never resubmits on its own.
 
 ## What the spec planned and this build left out
 

@@ -74,7 +74,7 @@ export default function VaultPage() {
     ? plans.filter((p) => ['Proposed', 'Approving', 'Ready'].includes(p.status) && p.members.includes(w.address!) && p.reserved[p.members.indexOf(w.address!)] > 0n)
     : []
   const now = nowSec()
-  const writeBlock = !w.canSign ? 'Connect Freighter on Testnet to deposit or withdraw.' : chain.error ? 'Data is not current (RPC unreachable).' : null
+  const writeBlock = !w.canSign ? 'Connect a Stellar wallet on Testnet to deposit or withdraw.' : chain.error ? 'Data is not current (RPC unreachable).' : null
   const trustOk = acct?.trustline && acct.trustline.authorized
 
   return (
@@ -90,7 +90,7 @@ export default function VaultPage() {
       </Card>
 
       {!w.address ? (
-        <Card><Empty title="No wallet selected." >Connect Freighter or view an address from the sidebar.</Empty></Card>
+        <Card><Empty title="No wallet selected." >Connect a wallet or view an address from the sidebar.</Empty></Card>
       ) : (
         <>
           <Card title="This wallet" actions={<a className="link-btn" href={explorerAccount(w.address)} target="_blank" rel="noreferrer">Explorer</a>}>
