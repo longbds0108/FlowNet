@@ -10,7 +10,7 @@
     "./planner-entry": "./src/planner-entry.ts"
   },
   "scripts": {
-    "test": "node --test src/schema.test.ts src/solver.test.ts src/solver.exhaustive.test.ts src/errors.test.ts src/planner.test.ts src/retry.test.ts"
+    "test": "node --test src/schema.test.ts src/solver.test.ts src/solver.exhaustive.test.ts src/errors.test.ts src/planner.test.ts src/retry.test.ts src/branding.test.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0",

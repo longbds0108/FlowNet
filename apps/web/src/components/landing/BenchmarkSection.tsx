@@ -99,19 +99,19 @@ export function BenchmarkSection() {
                     </div>
                     <span className="bar-row__value">
                       <AnimatedNumber value={v} />
-                      <span className="unit"> USDC</span>
+                      <span className="unit"> FUSD</span>
                     </span>
                   </li>
                 )
               })}
             </ul>
-            <p className="report__scale caption">Bar scale: 0 to {fmt(totalObligations)} USDC, the total face value of the three invoices.</p>
+            <p className="report__scale caption">Bar scale: 0 to {fmt(totalObligations)} FUSD, the total face value of the three invoices.</p>
           </div>
 
           <div className="report__table-wrap">
             <table className="report-table">
               <caption>
-                All metrics with {fmt(current.liquidity)} USDC from Company A. Rows copied from comparison.csv.
+                All metrics with {fmt(current.liquidity)} FUSD from Company A. Rows copied from comparison.csv.
               </caption>
               <thead>
                 <tr>
@@ -151,7 +151,7 @@ export function BenchmarkSection() {
             <ul className="report__footnotes">
               <li>Payment volume excludes vault deposits. For sequential methods it sums transfers between parties; for FlowNet it is the vault payout.</li>
               <li>
-                With 1,000 USDC, sequential payment that reuses received cash also clears 23,000. FlowNet’s difference here is how much money moves,
+                With 1,000 FUSD, sequential payment that reuses received cash also clears 23,000. FlowNet’s difference here is how much money moves,
                 not how much debt clears.
               </li>
               <li>Fees, signing time and transaction counts have not been measured. No cost or speed claim is made.</li>

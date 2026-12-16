@@ -47,11 +47,11 @@ test('bigint solver matches the Python worker vector-for-vector on random graphs
 
 test('F02: spec CSV sample previews cleanly', () => {
   const csv = `reference,debtor,creditor,amount,asset,due_at,partial_ok
-INV-001,A,B,10.0000000,USDC,2026-12-14T00:00:00Z,true
-INV-002,B,C,8.0000000,USDC,2026-12-14T00:00:00Z,true
-INV-003,C,A,7.0000000,USDC,2026-12-14T00:00:00Z,true
+INV-001,A,B,10.0000000,FUSD,2026-12-14T00:00:00Z,true
+INV-002,B,C,8.0000000,FUSD,2026-12-14T00:00:00Z,true
+INV-003,C,A,7.0000000,FUSD,2026-12-14T00:00:00Z,true
 `
-  const p = previewCsv(csv, { asset: 'USDC' })
+  const p = previewCsv(csv, { asset: 'FUSD' })
   assert.equal(p.errors.length, 0)
   assert.equal(p.accepted.length, 3)
   assert.equal(p.accepted[0].amount, 100_000_000n)
@@ -61,17 +61,17 @@ INV-003,C,A,7.0000000,USDC,2026-12-14T00:00:00Z,true
 
 test('F02/T04: CSV errors are reported per line and field', () => {
   const csv = `reference,debtor,creditor,amount,asset,due_at,partial_ok
-INV-001,A,B,1e3,USDC,2026-12-14T00:00:00Z,true
-INV-002,B,B,8,USDC,2026-12-14T00:00:00Z,true
-INV-003,C,A,-7,USDC,2026-12-14T00:00:00Z,true
-INV-004,C,A,"1,000",USDC,2026-12-14T00:00:00Z,true
-INV-005,C,A,1.00000001,USDC,2026-12-14,true
+INV-001,A,B,1e3,FUSD,2026-12-14T00:00:00Z,true
+INV-002,B,B,8,FUSD,2026-12-14T00:00:00Z,true
+INV-003,C,A,-7,FUSD,2026-12-14T00:00:00Z,true
+INV-004,C,A,"1,000",FUSD,2026-12-14T00:00:00Z,true
+INV-005,C,A,1.00000001,FUSD,2026-12-14,true
 INV-006,C,A,0,EURC,2026-12-14T00:00:00Z,maybe
-inv-007,C,A,1000000.0000001,USDC,2026-12-14T00:00:00Z,true
-INV-008,C,A,1,USDC,2026-12-14T00:00:00Z,false
-inv-008 ,C,A,2,USDC,2026-12-14T00:00:00Z,false
+inv-007,C,A,1000000.0000001,FUSD,2026-12-14T00:00:00Z,true
+INV-008,C,A,1,FUSD,2026-12-14T00:00:00Z,false
+inv-008 ,C,A,2,FUSD,2026-12-14T00:00:00Z,false
 `
-  const p = previewCsv(csv, { asset: 'USDC' })
+  const p = previewCsv(csv, { asset: 'FUSD' })
   const at = (line: number) => p.errors.filter((e) => e.line === line).map((e) => e.field)
   assert.deepEqual(at(2), ['amount'])
   assert.deepEqual(at(3), ['creditor'])
@@ -86,8 +86,8 @@ inv-008 ,C,A,2,USDC,2026-12-14T00:00:00Z,false
 })
 
 test('row limit is enforced', () => {
-  const rows = Array.from({ length: 4 }, (_, i) => `R-${i},A,B,1,USDC,2026-12-14T00:00:00Z,true`)
-  const p = previewCsv(['reference,debtor,creditor,amount,asset,due_at,partial_ok', ...rows].join('\n'), { asset: 'USDC', maxRows: 3 })
+  const rows = Array.from({ length: 4 }, (_, i) => `R-${i},A,B,1,FUSD,2026-12-14T00:00:00Z,true`)
+  const p = previewCsv(['reference,debtor,creditor,amount,asset,due_at,partial_ok', ...rows].join('\n'), { asset: 'FUSD', maxRows: 3 })
   assert.equal(p.accepted.length, 3)
   assert.equal(p.errors[0].field, 'rows')
 })

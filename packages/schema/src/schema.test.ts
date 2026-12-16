@@ -134,7 +134,7 @@ test('canonical line checks', () => {
   assert.deepEqual(sortLines([{ invoiceId: b }, { invoiceId: a }]).map((x) => x.invoiceId), [a, b])
 })
 
-test('nets for the 10/8/7 case with 1 USDC', () => {
+test('nets for the 10/8/7 case with 1 FUSD', () => {
   const byId = new Map([
     ['i1', { creditor: 'B', debtor: 'A' }],
     ['i2', { creditor: 'C', debtor: 'B' }],

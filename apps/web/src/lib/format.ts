@@ -3,8 +3,8 @@ const usd = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 /** 23000 → "23,000" */
 export const fmt = (n: number) => usd.format(Math.round(n))
 
-/** 23000 → "23,000 USDC" */
-export const fmtUsdc = (n: number) => `${fmt(n)} USDC`
+/** 23000 → "23,000 FUSD" */
+export const fmtFusd = (n: number) => `${fmt(n)} FUSD`
 
 /** 92 → "92%" — percentages here are always shares of face value cleared. */
 export const fmtPct = (n: number) => `${Math.round(n)}%`

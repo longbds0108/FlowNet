@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 export function FinancialCard({
   label,
   value,
-  unit = 'USDC',
+  unit = 'FUSD',
   tone = 'default',
   hint,
 }: {

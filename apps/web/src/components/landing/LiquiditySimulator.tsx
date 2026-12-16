@@ -69,7 +69,7 @@ export function LiquiditySimulator() {
           <div className="sim-panel__grid">
             <div className="sim-panel__left">
               <div className="sim-panel__left-head">
-                <span className="sim-tag">Sample network · 3 invoices · {fmt(totalObligations)} USDC</span>
+                <span className="sim-tag">Sample network · 3 invoices · {fmt(totalObligations)} FUSD</span>
               </div>
               <SettlementNetwork result={result} />
             </div>
@@ -82,7 +82,7 @@ export function LiquiditySimulator() {
                   </label>
                   <div className={`sim-input${invalid ? ' is-invalid' : ''}`}>
                     <label htmlFor={inputId} className="sr-only">
-                      Exact liquidity in USDC
+                      Exact liquidity in FUSD
                     </label>
                     <input
                       id={inputId}
@@ -96,7 +96,7 @@ export function LiquiditySimulator() {
                       aria-describedby={invalid ? errorId : undefined}
                       className="financial-number"
                     />
-                    <span>USDC</span>
+                    <span>FUSD</span>
                   </div>
                 </div>
                 <input
@@ -109,7 +109,7 @@ export function LiquiditySimulator() {
                   onChange={(e) => commit(Number(e.target.value))}
                   className="sim-range"
                   style={{ '--fill': `${fill}%` } as CSSProperties}
-                  aria-valuetext={`${fmt(liquidity)} USDC`}
+                  aria-valuetext={`${fmt(liquidity)} FUSD`}
                 />
                 <div className="sim-range__scale mono" aria-hidden="true">
                   <span>0</span>
@@ -138,7 +138,7 @@ export function LiquiditySimulator() {
                   <dt>Obligations cleared</dt>
                   <dd>
                     <AnimatedNumber value={result.cleared} className="sim-results__big" />
-                    <span className="sim-results__of">of {fmt(totalObligations)} USDC</span>
+                    <span className="sim-results__of">of {fmt(totalObligations)} FUSD</span>
                   </dd>
                   <dd className="sim-results__progress">
                   <div
@@ -158,13 +158,13 @@ export function LiquiditySimulator() {
                   <div>
                     <dt>Remaining debt</dt>
                     <dd>
-                      <AnimatedNumber value={result.remaining} /> <span className="unit">USDC</span>
+                      <AnimatedNumber value={result.remaining} /> <span className="unit">FUSD</span>
                     </dd>
                   </div>
                   <div>
                     <dt>Money moved</dt>
                     <dd>
-                      <AnimatedNumber value={result.netFunding} /> <span className="unit">USDC</span>
+                      <AnimatedNumber value={result.netFunding} /> <span className="unit">FUSD</span>
                     </dd>
                   </div>
                 </dl>

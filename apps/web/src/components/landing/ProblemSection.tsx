@@ -108,7 +108,7 @@ function LockedCapital() {
         <div>
           <p className="caption">Value waiting on other invoices</p>
           <p className="locked-total__value financial-number">
-            {fmt(totalObligations)} <span>USDC</span>
+            {fmt(totalObligations)} <span>FUSD</span>
           </p>
         </div>
         <div className="locked-bar" aria-hidden="true">

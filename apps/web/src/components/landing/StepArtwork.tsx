@@ -42,7 +42,7 @@ function Register() {
             <span>
               {inv.creditor} invoices {inv.debtor}
             </span>
-            <span className="financial-number">{fmt(inv.amount)} USDC</span>
+            <span className="financial-number">{fmt(inv.amount)} FUSD</span>
           </div>
           <div className="sa-invoice__foot">
             <FileCheck2 size={13} strokeWidth={1.8} aria-hidden="true" /> Document hash matches on both sides
@@ -61,7 +61,7 @@ function Fund() {
         <CompanyGlyph id="A" size={28} />
         <div>
           <p className="sa-label">Company A wallet</p>
-          <p className="financial-number">−{fmt(result.liquidity)} USDC</p>
+          <p className="financial-number">−{fmt(result.liquidity)} FUSD</p>
         </div>
       </div>
       <div className="sa-fund__arrow" aria-hidden="true">
@@ -138,9 +138,9 @@ function Calculate() {
 
 function Approve() {
   const rows = [
-    { id: 'A' as const, what: `Locks ${fmt(net('A'))} USDC`, sub: 'Payable to B drops 10,000 → 2,000' },
+    { id: 'A' as const, what: `Locks ${fmt(net('A'))} FUSD`, sub: 'Payable to B drops 10,000 → 2,000' },
     { id: 'B' as const, what: 'No funds locked', sub: 'Payable and receivable both drop by 8,000' },
-    { id: 'C' as const, what: `Receives ${fmt(-net('C'))} USDC`, sub: 'Receivable from B cleared, payable to A cleared' },
+    { id: 'C' as const, what: `Receives ${fmt(-net('C'))} FUSD`, sub: 'Receivable from B cleared, payable to A cleared' },
   ]
   return (
     <div className="sa-approve">
@@ -179,7 +179,7 @@ function Settle() {
       text: `${inv.ref}: reduce by ${fmt(result.applied[i])}`,
       out: result.residual[i] === 0 ? 'Paid' : `${fmt(result.residual[i])} left`,
     })),
-    { k: 'pay', text: `Vault pays C ${fmt(-net('C'))} USDC`, out: 'Transfer' },
+    { k: 'pay', text: `Vault pays C ${fmt(-net('C'))} FUSD`, out: 'Transfer' },
   ]
   return (
     <div className="sa-settle">
@@ -209,7 +209,7 @@ function Verify() {
   return (
     <div className="sa-verify">
       <table className="mini-table">
-        <caption className="sr-only">Sample receipt for the 1,000 USDC scenario</caption>
+        <caption className="sr-only">Sample receipt for the 1,000 FUSD scenario</caption>
         <thead>
           <tr>
             <th scope="col">Invoice</th>

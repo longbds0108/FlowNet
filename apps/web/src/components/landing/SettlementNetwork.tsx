@@ -69,7 +69,7 @@ export function SettlementNetwork({ result }: { result: ScenarioResult }) {
         <div className="sim-vault__label" style={pct(enginePos)}>
           <span>Vault</span>
           <AnimatedNumber value={result.netFunding} className="sim-vault__amount" />
-          <span className="sim-vault__unit">USDC used</span>
+          <span className="sim-vault__unit">FUSD used</span>
         </div>
 
         {companies.map((c) => {

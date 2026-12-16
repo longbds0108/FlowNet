@@ -38,7 +38,7 @@ export interface CsvPreview {
 
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
-export function previewCsv(text: string, opts: { asset: string; maxRows?: number } = { asset: 'USDC' }): CsvPreview {
+export function previewCsv(text: string, opts: { asset: string; maxRows?: number } = { asset: 'FUSD' }): CsvPreview {
   const errors: CsvError[] = []
   const accepted: CsvRow[] = []
   const duplicates: CsvPreview['duplicates'] = []

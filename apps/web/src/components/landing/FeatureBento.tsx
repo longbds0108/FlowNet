@@ -167,7 +167,7 @@ function VaultArt() {
     <div ref={ref} className={`vault-art${seen ? ' is-seen' : ''}`}>
       <div className="vault-art__head">
         <span>Company A · vault balance</span>
-        <span className="financial-number">{fmt(total)} USDC</span>
+        <span className="financial-number">{fmt(total)} FUSD</span>
       </div>
       <div className="vault-art__bar" aria-hidden="true">
         <span className="vault-art__seg vault-art__seg--available" style={{ flexGrow: 2 }} />
@@ -300,7 +300,7 @@ function ReceiptArt() {
           <span className="receipt-art__tag">Sample · not an on-chain record</span>
         </div>
         <table className="receipt-table">
-          <caption className="sr-only">Sample settlement receipt for the 1,000 USDC scenario</caption>
+          <caption className="sr-only">Sample settlement receipt for the 1,000 FUSD scenario</caption>
           <thead>
             <tr>
               <th scope="col">Invoice</th>

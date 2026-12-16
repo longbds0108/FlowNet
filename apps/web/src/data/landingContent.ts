@@ -133,11 +133,11 @@ export const faqs = [
   },
   {
     q: 'How does multilateral settlement work?',
-    a: 'When obligations form a loop — A owes B, B owes C, C owes A — part of each invoice can be cancelled against the others without money moving. FlowNet’s solver finds the largest total reduction the deposited funds allow, then the smallest amount that has to change hands. In the sample scenario, 1,000 USDC from Company A clears 23,000 of 25,000 USDC in invoices.',
+    a: 'When obligations form a loop — A owes B, B owes C, C owes A — part of each invoice can be cancelled against the others without money moving. FlowNet’s solver finds the largest total reduction the deposited funds allow, then the smallest amount that has to change hands. In the sample scenario, 1,000 FUSD from Company A clears 23,000 of 25,000 FUSD in invoices.',
   },
   {
     q: 'What happens if a participant has insufficient funds?',
-    a: 'The plan shrinks to what can be funded instead of failing. With no deposits at all, the sample still clears 21,000 USDC by offsetting the loop. Insufficient funds is different from missing consent: if a participant does not approve, the invoices involving them are removed and the plan is recalculated. Silence never counts as approval.',
+    a: 'The plan shrinks to what can be funded instead of failing. With no deposits at all, the sample still clears 21,000 FUSD by offsetting the loop. Insufficient funds is different from missing consent: if a participant does not approve, the invoices involving them are removed and the plan is recalculated. Silence never counts as approval.',
   },
   {
     q: 'Can businesses withdraw unused funds?',
@@ -153,7 +153,7 @@ export const faqs = [
   },
   {
     q: 'Why use Stellar for settlement?',
-    a: 'A Soroban contract can update every invoice and make every payout in one atomic call, enforce each participant’s explicit authorization, and leave records that any party can check against the network. USDC is issued natively on Stellar. Stellar is a technology choice: FlowNet is not affiliated with, sponsored or endorsed by the Stellar Development Foundation.',
+    a: 'A Soroban contract can update every invoice and make every payout in one atomic call, enforce each participant’s explicit authorization, and leave records that any party can check against the network. Stellar is a technology choice: FlowNet is not affiliated with, sponsored or endorsed by the Stellar Development Foundation.',
   },
   {
     q: 'How can I verify a settlement?',
@@ -161,7 +161,7 @@ export const faqs = [
   },
   {
     q: 'Is FlowNet available on Mainnet?',
-    a: 'No. FlowNet targets Stellar Testnet only, and Testnet uses no real money. Mainnet, fiat currency, multiple tokens per group, lending and payment guarantees are out of scope for this version.',
+    a: 'No. FlowNet targets Stellar Testnet only, and Testnet uses no real money. Mainnet, fiat currency, multiple tokens per group, lending and payment guarantees are out of scope for this version. Roadmap: a Mainnet version would need a real stablecoin such as USDC, an independent audit and business verification (KYB) for each participant.',
   },
 ] as const
 

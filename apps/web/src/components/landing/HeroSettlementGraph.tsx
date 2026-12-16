@@ -100,7 +100,7 @@ export function HeroSettlementGraph() {
       data-view={view}
       data-paused={!inView}
       role="group"
-      aria-label="Interactive example: three companies settle 25,000 USDC of invoices with 1,000 USDC of liquidity"
+      aria-label="Interactive example: three companies settle 25,000 FUSD of invoices with 1,000 FUSD of liquidity"
     >
       <div className="hero-art__toolbar">
         <span className="hero-art__tag">
@@ -248,7 +248,7 @@ export function HeroSettlementGraph() {
               ) : (
                 <span className="edge-label__value">
                   <AnimatedNumber value={view === 'after' ? remaining : inv.amount} />{' '}
-                  <span className="edge-label__unit">{view === 'after' ? 'left' : 'USDC'}</span>
+                  <span className="edge-label__unit">{view === 'after' ? 'left' : 'FUSD'}</span>
                 </span>
               )}
             </div>
@@ -260,25 +260,25 @@ export function HeroSettlementGraph() {
         <dl className="hero-summary__cell">
           <dt>Total obligations</dt>
           <dd className="financial-number">
-            {fmt(totalObligations)} <span>USDC</span>
+            {fmt(totalObligations)} <span>FUSD</span>
           </dd>
         </dl>
         <dl className="hero-summary__cell">
           <dt>Available liquidity</dt>
           <dd className="financial-number">
-            {fmt(result.liquidity)} <span>USDC</span>
+            {fmt(result.liquidity)} <span>FUSD</span>
           </dd>
         </dl>
         <dl className="hero-summary__cell hero-summary__cell--brand">
           <dt>Obligations cleared</dt>
           <dd className="financial-number">
-            <AnimatedNumber value={phase >= 5 ? result.cleared : 0} duration={900} /> <span>USDC</span>
+            <AnimatedNumber value={phase >= 5 ? result.cleared : 0} duration={900} /> <span>FUSD</span>
           </dd>
         </dl>
         <dl className="hero-summary__cell">
           <dt>Remaining debt</dt>
           <dd className="financial-number">
-            <AnimatedNumber value={phase >= 5 ? result.remaining : totalObligations} duration={900} /> <span>USDC</span>
+            <AnimatedNumber value={phase >= 5 ? result.remaining : totalObligations} duration={900} /> <span>FUSD</span>
           </dd>
         </dl>
         <div className="hero-summary__progress">
@@ -294,9 +294,9 @@ export function HeroSettlementGraph() {
         </div>
       </div>
       <p className="sr-only">
-        Before settlement: A owes B 10,000, B owes C 8,000 and C owes A 7,000 USDC. With 1,000 USDC from A, the plan applies
+        Before settlement: A owes B 10,000, B owes C 8,000 and C owes A 7,000 FUSD. With 1,000 FUSD from A, the plan applies
         {` ${fmt(appliedBy.I1)}, ${fmt(appliedBy.I2)} and ${fmt(appliedBy.I3)} `}
-        to the three invoices. Afterwards A still owes B 2,000 USDC; the other two invoices are paid. A pays 1,000 net and C receives 1,000 net. B
+        to the three invoices. Afterwards A still owes B 2,000 FUSD; the other two invoices are paid. A pays 1,000 net and C receives 1,000 net. B
         moves no money.
       </p>
     </div>

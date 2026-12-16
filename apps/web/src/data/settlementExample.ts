@@ -1,7 +1,7 @@
 // Subpath import: the pure solver only, so the landing page does not load the Stellar SDK.
 import { solve as solveExact } from '@flownet/schema/solver'
 
-/** Net result in whole USDC (the landing example uses whole units, so the bigint solver is exact). */
+/** Net result in whole FUSD (the landing example uses whole units, so the bigint solver is exact). */
 export interface SolveResult {
   /** G: total invoice value reduced. */
   cleared: number
@@ -38,7 +38,7 @@ export function solve(rows: readonly Invoice[], funds: Readonly<Record<string, n
 /**
  * The canonical three-party scenario from FlowNet_2.0_MVP.md §2.
  * I1: A owes B 10,000 · I2: B owes C 8,000 · I3: C owes A 7,000.
- * Only A can add liquidity; B and C deposit nothing. Units are whole USDC.
+ * Only A can add liquidity; B and C deposit nothing. Units are whole FUSD.
  */
 
 export type CompanyId = 'A' | 'B' | 'C'
@@ -88,7 +88,7 @@ export interface ScenarioResult extends SolveResult {
 
 const cache = new Map<number, ScenarioResult>()
 
-/** Runs the reference solver with A funding `liquidity` USDC and B, C funding 0. */
+/** Runs the reference solver with A funding `liquidity` FUSD and B, C funding 0. */
 export function runScenario(liquidity: number): ScenarioResult {
   const hit = cache.get(liquidity)
   if (hit) return hit
@@ -103,5 +103,5 @@ export function runScenario(liquidity: number): ScenarioResult {
   return result
 }
 
-/** The 1,000 USDC case used by the hero artwork. */
+/** The 1,000 FUSD case used by the hero artwork. */
 export const heroScenario = runScenario(LIQUIDITY_DEFAULT)
