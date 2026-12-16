@@ -7,11 +7,14 @@ import { BASE_FEE, Contract, rpc, TransactionBuilder, type Transaction, xdr } fr
 
 import { contractErrorFrom } from './errors.ts'
 import { toHex } from './hashing.ts'
+import { isPermanent, withRetry, withTimeout, type RetryOptions } from './retry.ts'
 
 export interface ChainConfig {
   rpcUrl: string
   networkPassphrase: string
   contractId: string
+  /** Extra endpoints for read-only calls only. Never used for sending. Empty by default. */
+  fallbackRpcUrls?: string[]
 }
 
 export type Signer = (envelopeXdr: string, networkPassphrase: string) => Promise<string>
@@ -114,18 +117,42 @@ export async function prepareClassic(cfg: ChainConfig, source: string, operation
   return { tx, hash: toHex(tx.hash()), minResourceFee: '0', fee: tx.fee, simulatedResult: undefined }
 }
 
+/**
+ * Read-only RPC call: the primary endpoint first, with timeout and retries, then
+ * each fallback in order. A permanent error (bad data, contract refusal) is
+ * thrown at once and is never sent to another endpoint.
+ */
+export async function readRpc<T>(cfg: ChainConfig, op: (s: rpc.Server) => Promise<T>, opts: RetryOptions & { timeoutMs?: number } = {}): Promise<T> {
+  const urls = [cfg.rpcUrl, ...(cfg.fallbackRpcUrls ?? [])]
+  const timeoutMs = opts.timeoutMs ?? 10_000
+  let last: unknown
+  for (const url of urls) {
+    try {
+      return await withRetry(
+        () => withTimeout(op(new rpc.Server(url, { allowHttp: url.startsWith('http://') })), timeoutMs, `RPC ${url}`),
+        opts,
+      )
+    } catch (e) {
+      if (isPermanent(e)) throw e
+      last = e
+    }
+  }
+  throw last
+}
+
 /** Read-only call: simulate and return the value. Never submits. */
 export async function read(cfg: ChainConfig, source: string, method: string, args: xdr.ScVal[]): Promise<xdr.ScVal> {
-  const s = server(cfg)
-  const account = await s.getAccount(source)
-  const tx = new TransactionBuilder(account, { fee: '100', networkPassphrase: cfg.networkPassphrase })
-    .addOperation(new Contract(cfg.contractId).call(method, ...args))
-    .setTimeout(30)
-    .build()
-  const sim = await s.simulateTransaction(tx)
-  if (rpc.Api.isSimulationError(sim)) throw new SimulationFailed(sim.error)
-  if (!sim.result) throw new Error(`${method}: no result`)
-  return sim.result.retval
+  return readRpc(cfg, async (s) => {
+    const account = await s.getAccount(source)
+    const tx = new TransactionBuilder(account, { fee: '100', networkPassphrase: cfg.networkPassphrase })
+      .addOperation(new Contract(cfg.contractId).call(method, ...args))
+      .setTimeout(30)
+      .build()
+    const sim = await s.simulateTransaction(tx)
+    if (rpc.Api.isSimulationError(sim)) throw new SimulationFailed(sim.error)
+    if (!sim.result) throw new Error(`${method}: no result`)
+    return sim.result.retval
+  })
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))

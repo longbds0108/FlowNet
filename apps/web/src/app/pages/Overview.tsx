@@ -13,6 +13,8 @@ export default function Overview() {
   const { all, unknown } = useInvoices()
   const plans = usePlans()
   const { vault } = useVault(w.address)
+  // Before the first successful read, totals are unknown: show a dash, never a zero.
+  const ready = chain.data !== null
   const [counterparty, setCounterparty] = useState('')
 
   const open = all.filter((i) => i.status === 'Open' || i.status === 'Partial')
@@ -75,18 +77,14 @@ export default function Overview() {
           }
         >
           <dl className="stats">
-            <Stat label="Outstanding payables">
-              <Amount units={payables} />
+            <Stat label="Outstanding payables">{ready ? <Amount units={payables} /> : '—'}</Stat>
+            <Stat label="Outstanding receivables">{ready ? <Amount units={receivables} /> : '—'}</Stat>
+            <Stat label="Net position" hint={ready ? (receivables - payables >= 0n ? 'You are owed on balance' : 'You owe on balance') : undefined}>
+              {ready ? <Amount units={receivables - payables} /> : '—'}
             </Stat>
-            <Stat label="Outstanding receivables">
-              <Amount units={receivables} />
-            </Stat>
-            <Stat label="Net position" hint={receivables - payables >= 0n ? 'You are owed on balance' : 'You owe on balance'}>
-              <Amount units={receivables - payables} />
-            </Stat>
-            <Stat label="Vault available">{vault ? <Amount units={vault.available} /> : '…'}</Stat>
+            <Stat label="Vault available">{vault ? <Amount units={vault.available} /> : '—'}</Stat>
             <Stat label="Vault locked" hint={myOpenPlans.length ? `${myOpenPlans.length} open plan(s)` : undefined}>
-              {vault ? <Amount units={vault.locked} /> : '…'}
+              {vault ? <Amount units={vault.locked} /> : '—'}
             </Stat>
           </dl>
         </Card>
@@ -94,12 +92,10 @@ export default function Overview() {
 
       <Card title="Whole contract (all groups you can see)">
         <dl className="stats">
-          <Stat label="Open invoices">{open.length}</Stat>
-          <Stat label="Outstanding">
-            <Amount units={groupOutstanding} />
-          </Stat>
-          <Stat label="Open plans">{openPlans.length}</Stat>
-          <Stat label="Settled plans">{plans.filter((p) => p.status === 'Settled').length}</Stat>
+          <Stat label="Open invoices">{ready ? open.length : '—'}</Stat>
+          <Stat label="Outstanding">{ready ? <Amount units={groupOutstanding} /> : '—'}</Stat>
+          <Stat label="Open plans">{ready ? openPlans.length : '—'}</Stat>
+          <Stat label="Settled plans">{ready ? plans.filter((p) => p.status === 'Settled').length : '—'}</Stat>
         </dl>
       </Card>
 

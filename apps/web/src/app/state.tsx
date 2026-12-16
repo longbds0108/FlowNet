@@ -178,13 +178,22 @@ export function useWallet(): Wallet {
 
 // ---------------------------------------------------------------- chain snapshot
 
+/**
+ * ok: last refresh worked. reconnecting: the first failure, retried in 3 s.
+ * unreachable: a second failure in a row, retried every 15 s and on demand.
+ */
+export type ChainHealth = 'ok' | 'reconnecting' | 'unreachable'
+
 export interface ChainState {
   data: Snapshot | null
   loading: boolean
   /** Last refresh failed: show the cached copy with its time and lock writes. */
   error: string | null
+  health: ChainHealth
   refresh: () => Promise<void>
 }
+
+const RECONNECT_MS = [3_000, 15_000]
 
 const ChainCtx = createContext<ChainState | null>(null)
 
@@ -192,35 +201,61 @@ export function ChainProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Snapshot | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [health, setHealth] = useState<ChainHealth>('ok')
   const busy = useRef(false)
+  const failures = useRef(0)
+  const retryTimer = useRef<number | undefined>(undefined)
+  const mounted = useRef(true)
+  const [retryTick, setRetryTick] = useState(0)
 
   const refresh = useCallback(async () => {
     if (busy.current) return
+    window.clearTimeout(retryTimer.current)
     busy.current = true
     setLoading(true)
     try {
-      setData(await snapshot())
+      const snap = await snapshot()
+      if (!mounted.current) return
+      failures.current = 0
+      setData(snap)
       setError(null)
+      setHealth('ok')
     } catch (e) {
+      if (!mounted.current) return
+      failures.current += 1
       setError(e instanceof Error ? e.message : String(e))
+      const step = Math.min(failures.current, RECONNECT_MS.length) - 1
+      setHealth(failures.current === 1 ? 'reconnecting' : 'unreachable')
+      // Retry on its own; the snapshot itself already retried each RPC call.
+      retryTimer.current = window.setTimeout(() => setRetryTick((t) => t + 1), RECONNECT_MS[step])
     } finally {
       busy.current = false
-      setLoading(false)
+      if (mounted.current) setLoading(false)
     }
   }, [])
 
+  // A scheduled retry bumps retryTick; this effect then runs refresh once.
   useEffect(() => {
+    if (retryTick === 0) return
+    const t = window.setTimeout(() => void refresh(), 0)
+    return () => window.clearTimeout(t)
+  }, [retryTick, refresh])
+
+  useEffect(() => {
+    mounted.current = true
     const first = window.setTimeout(refresh, 0)
     const t = window.setInterval(() => {
       if (document.visibilityState === 'visible') refresh()
     }, 30_000)
     return () => {
+      mounted.current = false
       window.clearTimeout(first)
+      window.clearTimeout(retryTimer.current)
       window.clearInterval(t)
     }
   }, [refresh])
 
-  const value = useMemo(() => ({ data, loading, error, refresh }), [data, loading, error, refresh])
+  const value = useMemo(() => ({ data, loading, error, health, refresh }), [data, loading, error, health, refresh])
   return <ChainCtx.Provider value={value}>{children}</ChainCtx.Provider>
 }
 

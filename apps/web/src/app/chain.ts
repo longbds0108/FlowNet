@@ -4,12 +4,15 @@
  * simulation. A small local cache keeps the last good copy with its timestamp
  * so the UI can stay readable (write-locked) when RPC is down (spec §8.2).
  */
-import { rpc } from '@stellar/stellar-sdk'
+import type { rpc } from '@stellar/stellar-sdk'
 import {
   decode,
+  fetchJson,
   invoiceFromNative,
   planFromNative,
   read,
+  readRpc,
+  withRetry,
   receiptFromNative,
   sc,
   SimulationFailed,
@@ -45,7 +48,6 @@ export interface Snapshot {
   syncedAt: string
 }
 
-const server = () => new rpc.Server(CHAIN.rpcUrl)
 const CACHE_KEY = `flownet:events:${DEPLOYMENT.flownet_contract_id}`
 
 interface EventCache {
@@ -81,8 +83,7 @@ function plain(v: unknown): unknown {
 
 /** Incremental getEvents sync with a cursor; re-reading a page never duplicates (keyed by event id). */
 export async function syncEvents(): Promise<{ events: EventRow[]; latest: number; oldest: number; gap: boolean }> {
-  const s = server()
-  const health = await s.getHealth()
+  const health = await readRpc(CHAIN, (s) => s.getHealth())
   const cache = loadCache()
   const byId = new Map(cache.events.map((e) => [e.id, e]))
   const gap = DEPLOYMENT.start_ledger < health.oldestLedger
@@ -91,9 +92,11 @@ export async function syncEvents(): Promise<{ events: EventRow[]; latest: number
   for (let page = 0; page < 40; page++) {
     let res: rpc.Api.GetEventsResponse
     try {
-      res = cursor
-        ? await s.getEvents({ filters, cursor, limit: 200 })
-        : await s.getEvents({ filters, startLedger: Math.max(DEPLOYMENT.start_ledger, health.oldestLedger), limit: 200 })
+      res = await readRpc(CHAIN, (s) =>
+        cursor
+          ? s.getEvents({ filters, cursor, limit: 200 })
+          : s.getEvents({ filters, startLedger: Math.max(DEPLOYMENT.start_ledger, health.oldestLedger), limit: 200 }),
+      )
     } catch (e) {
       // cursor outside the window: restart from the oldest readable ledger
       if (cursor) {
@@ -216,13 +219,14 @@ export interface AccountInfo {
 }
 
 export async function accountInfo(address: string): Promise<AccountInfo> {
-  const r = await fetch(`${DEPLOYMENT.horizon_url}/accounts/${address}`)
-  if (r.status === 404) return { exists: false, xlm: null, trustline: null, subentries: 0 }
-  if (!r.ok) throw new Error(`Horizon ${r.status}`)
-  const a = (await r.json()) as {
-    balances: { asset_type: string; asset_code?: string; asset_issuer?: string; balance: string; limit?: string; is_authorized?: boolean }[]
-    subentry_count: number
-  }
+  const { status, body } = await withRetry(() =>
+    fetchJson<{
+      balances: { asset_type: string; asset_code?: string; asset_issuer?: string; balance: string; limit?: string; is_authorized?: boolean }[]
+      subentry_count: number
+    }>(`${DEPLOYMENT.horizon_url}/accounts/${address}`),
+  )
+  if (status === 404 || !body) return { exists: false, xlm: null, trustline: null, subentries: 0 }
+  const a = body
   const native = a.balances.find((b) => b.asset_type === 'native')
   const tl = a.balances.find((b) => b.asset_code === DEPLOYMENT.asset.code && b.asset_issuer === DEPLOYMENT.asset.issuer)
   return {

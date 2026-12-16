@@ -7,10 +7,14 @@ export const DEPLOYMENT = deployment
 /** Empty IDs lock every Testnet write (spec §3.2). */
 export const WRITES_CONFIGURED = Boolean(deployment.flownet_contract_id && deployment.expected_sac_id)
 
+/** Only https endpoints from the config are used as fallbacks. None are added by default. */
+const FALLBACKS = (deployment.rpc_fallback_urls as string[]).filter((u) => /^https:\/\//.test(u))
+
 export const CHAIN: ChainConfig = {
   rpcUrl: deployment.rpc_url,
   networkPassphrase: deployment.network_passphrase,
   contractId: deployment.flownet_contract_id,
+  fallbackRpcUrls: FALLBACKS,
 }
 
 export const SAC: ChainConfig = { ...CHAIN, contractId: deployment.expected_sac_id }

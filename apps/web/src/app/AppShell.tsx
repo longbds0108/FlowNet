@@ -91,12 +91,18 @@ function WalletPanel() {
 function SyncStatus() {
   const c = useChain()
   const at = c.data?.syncedAt ? new Date(c.data.syncedAt).toLocaleTimeString() : null
+  const text =
+    c.health === 'reconnecting'
+      ? 'Reconnecting…'
+      : c.health === 'unreachable'
+        ? `Testnet RPC unreachable · retrying every 15 s · ${at ? `copy from ${at}` : 'no data yet'} · writes off`
+        : c.data
+          ? `Ledger ${c.data.latestLedger} · synced ${at}`
+          : 'Syncing…'
   return (
     <div className={`sync ${c.error ? 'sync--error' : ''}`} role="status">
       <Gauge size={14} aria-hidden="true" />
-      <span>
-        {c.error ? `RPC unreachable · showing ${at ? `copy from ${at}` : 'no data'} · writes off` : c.data ? `Ledger ${c.data.latestLedger} · synced ${at}` : 'Syncing…'}
-      </span>
+      <span>{text}</span>
       <button className="icon-btn icon-btn--sm" onClick={c.refresh} aria-label="Refresh from chain" disabled={c.loading}>
         <RefreshCw size={13} className={c.loading ? 'spin' : ''} />
       </button>

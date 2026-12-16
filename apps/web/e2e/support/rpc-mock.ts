@@ -331,12 +331,24 @@ function answer(method: string, params: Record<string, unknown>): unknown {
   }
 }
 
+export interface MockOptions {
+  /** Answer HTTP 503 to the first N RPC requests, then behave normally (a transient outage). */
+  failFirst?: number
+  /** Answer HTTP 503 to every RPC request (RPC is down). */
+  failAll?: boolean
+}
+
 /** Route every Testnet RPC and Horizon call on the page to the offline answers above. */
-export async function mockTestnet(page: Page): Promise<{ unmocked: string[] }> {
+export async function mockTestnet(page: Page, opts: MockOptions = {}): Promise<{ unmocked: string[]; rejected: number }> {
   const unmocked: string[] = []
+  let rejected = 0
   const rpcHost = new URL(DEPLOYMENT.rpc_url).origin
   await page.route(`${rpcHost}/**`, async (route: Route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    if (opts.failAll || rejected < (opts.failFirst ?? 0)) {
+      rejected++
+      return route.fulfill({ status: 503, headers: CORS, contentType: 'text/plain', body: 'service unavailable (injected)' })
+    }
     const body = route.request().postDataJSON() as { id: number | string; method: string; params: Record<string, unknown> }
     let result: unknown
     try {
@@ -353,6 +365,6 @@ export async function mockTestnet(page: Page): Promise<{ unmocked: string[] }> {
   })
   const horizon = new URL(DEPLOYMENT.horizon_url).origin
   await page.route(`${horizon}/**`, (route) => route.fulfill({ status: 404, headers: CORS, contentType: 'application/json', body: '{"status":404,"title":"Resource Missing"}' }))
-  return { unmocked }
+  return { unmocked, get rejected() { return rejected } }
 }
 

@@ -6,6 +6,7 @@
   "network_id": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
   "rpc_url": "https://soroban-testnet.stellar.org",
   "horizon_url": "https://horizon-testnet.stellar.org",
+  "rpc_fallback_urls": [],
   "explorer_url": "https://stellar.expert/explorer/testnet",
   "protocol_version": 30,
   "asset": {
