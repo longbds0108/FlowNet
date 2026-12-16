@@ -5,7 +5,7 @@ import { formatAmountShort, planHash, sc, toJson, walletChanges, type InvoiceVie
 import { accountInfo, getInvoice, getPlan, type AccountInfo } from '../chain'
 import { DEPLOYMENT, explorerTx } from '../config'
 import { download, nowSec, referenceOf, useVault } from '../data'
-import { Link } from '../router'
+import { Link, useSearch } from '../router'
 import { useChain, useWallet } from '../state'
 import { useTx } from '../tx'
 import { alias, Amount, Card, DateTime, Full, Notice, PageHead, StatusBadge, relative, time } from '../ui'
@@ -61,6 +61,8 @@ function ShareLink({ hash }: { hash: string }) {
 
 export default function PlanDetail({ hash }: { hash: string }) {
   const w = useWallet()
+  // ?review=1 comes from a shared link (or an MCP agent): the page explains, the wallet still signs.
+  const review = useSearch().get('review') === '1'
   const chain = useChain()
   const tx = useTx()
   const [plan, setPlan] = useState<PlanView | 'unknown' | null | undefined>(undefined)
@@ -176,6 +178,11 @@ export default function PlanDetail({ hash }: { hash: string }) {
             </a>
           )}
         </section>
+      )}
+      {review && open && (
+        <Notice tone="info">
+          You opened this plan to review it. Read the statement under Approve, then approve from your own wallet. Opening the link signs nothing and moves no money.
+        </Notice>
       )}
       {!hashOk && <Notice tone="error">Hash mismatch: this browser computes {recomputed}. Approval is disabled.</Notice>}
       {stale && open && <Notice tone="warn">An invoice in this plan changed after it was proposed. It cannot become Ready; cancel it (or wait for expiry) and recompute.</Notice>}
