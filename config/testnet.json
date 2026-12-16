@@ -7,6 +7,10 @@
   "rpc_url": "https://soroban-testnet.stellar.org",
   "horizon_url": "https://horizon-testnet.stellar.org",
   "rpc_fallback_urls": [],
+  "canonical_plan_hash": "ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27",
+  "canonical_settle_tx": "ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d",
+  "canonical_bundle": "2026-12-15-p30-L6265094/canonical-20261215T154322Z",
+  "demo_video_url": "",
   "explorer_url": "https://stellar.expert/explorer/testnet",
   "protocol_version": 30,
   "asset": {

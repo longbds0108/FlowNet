@@ -11,6 +11,7 @@ import {
   Network,
   RefreshCw,
   ShieldCheck,
+  GraduationCap,
   Vault,
   Wallet,
   Waypoints,
@@ -35,6 +36,7 @@ const NAV = [
   { to: '/benchmark', label: 'Benchmark', icon: BarChart3 },
   { to: '/evidence', label: 'Evidence', icon: FileCheck2 },
   { to: '/verify', label: 'Verify', icon: ShieldCheck },
+  { to: '/judge', label: 'For judges', icon: GraduationCap },
 ]
 
 function WalletPanel() {
