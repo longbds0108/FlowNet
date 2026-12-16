@@ -710,7 +710,9 @@ export default function Invoices() {
                         </button>
                       </td>
                       <td data-label="Parties">
-                        <Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} />
+                        <span className="party-pair">
+                          <Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} />
+                        </span>
                       </td>
                       <td data-label="Face" className="num">
                         <Amount units={i.face} />
