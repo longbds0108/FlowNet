@@ -47,3 +47,16 @@ export async function verifyBundle(b: Bundle, opts: { offline?: boolean; rpcUrl?
   }
   return { label, exit, flags, checks, plan_status: facts.status ?? null }
 }
+
+export {
+  buildUiBundle,
+  entriesFromUiBundle,
+  isUiBundleText,
+  UI_BUNDLE_FORMAT,
+  type UiBundle,
+  type UiBundleInput,
+  type UiInvoiceState,
+  type UiLine,
+  type UiReceipt,
+  type UiSnapshot,
+} from './uiBundle.ts'
