@@ -37,18 +37,12 @@ const SOURCES: { id: Source; label: string }[] = [
 
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 5)}…${a.slice(-4)}` : a)
 
-/** Circle layout for the before/after drawing. */
-function positions(wallets: string[]) {
-  const n = Math.max(wallets.length, 1)
-  return new Map(
-    wallets.map((w, k) => {
-      const a = (2 * Math.PI * k) / n - Math.PI / 2
-      return [w, { x: 150 + 118 * Math.cos(a), y: 150 + 118 * Math.sin(a) }] as const
-    }),
-  )
-}
-
-const NODE_R = 15
+const VIEW_W = 360
+const BOX_W = 152
+const BOX_H = 46
+const ROW = 58
+const HEAD = 26
+const PAD = 4
 
 /** Outstanding amount per directed pair (debtor → creditor), summed over invoices. */
 function pairsOf(invoices: PlannerInvoice[], amounts: Record<string, bigint>) {
@@ -64,68 +58,112 @@ function pairsOf(invoices: PlannerInvoice[], amounts: Record<string, bigint>) {
   return [...sums.values()]
 }
 
-function Graph({
-  title,
-  invoices,
-  amounts,
-  pos,
-}: {
-  title: string
-  invoices: PlannerInvoice[]
-  amounts: Record<string, bigint>
-  pos: Map<string, { x: number; y: number }>
-}) {
+/**
+ * Wallets as boxes in three zones: those that owe more than they are owed (left),
+ * those owed more (right), and those that balance (bottom). Each open debt is one
+ * straight line between the boxes, with its amount at the midpoint.
+ */
+function Graph({ title, invoices, amounts }: { title: string; invoices: PlannerInvoice[]; amounts: Record<string, bigint> }) {
   const markerId = `arrow-${title.replace(/\W/g, '')}`
   const pairs = pairsOf(invoices, amounts)
   const largest = pairs.reduce((m, p) => (p.amount > m ? p.amount : m), 0n)
+
+  const totals = new Map<string, { owes: bigint; owed: bigint }>()
+  const add = (w: string, key: 'owes' | 'owed', v: bigint) => {
+    const t = totals.get(w) ?? { owes: 0n, owed: 0n }
+    t[key] += v
+    totals.set(w, t)
+  }
+  for (const p of pairs) {
+    add(p.debtor, 'owes', p.amount)
+    add(p.creditor, 'owed', p.amount)
+  }
+  const byNet = (a: string, b: string) => {
+    const na = totals.get(a)!
+    const nb = totals.get(b)!
+    const da = na.owes > na.owed ? na.owes - na.owed : na.owed - na.owes
+    const db = nb.owes > nb.owed ? nb.owes - nb.owed : nb.owed - nb.owes
+    return da === db ? (a < b ? -1 : 1) : db > da ? 1 : -1
+  }
+  const wallets = [...totals.keys()]
+  const owing = wallets.filter((w) => totals.get(w)!.owes > totals.get(w)!.owed).sort(byNet)
+  const owed = wallets.filter((w) => totals.get(w)!.owed > totals.get(w)!.owes).sort(byNet)
+  const even = wallets.filter((w) => totals.get(w)!.owed === totals.get(w)!.owes).sort()
+
+  const rows = Math.max(owing.length, owed.length, 1)
+  const mainH = HEAD + rows * ROW + PAD
+  const evenH = even.length ? HEAD + Math.ceil(even.length / 2) * ROW + PAD : 0
+  const H = mainH + evenH
+
+  const at = new Map<string, { x: number; y: number }>()
+  owing.forEach((w, k) => at.set(w, { x: 16, y: HEAD + k * ROW }))
+  owed.forEach((w, k) => at.set(w, { x: 192, y: HEAD + k * ROW }))
+  even.forEach((w, k) => at.set(w, { x: 16 + (k % 2) * 176, y: mainH + HEAD + Math.floor(k / 2) * ROW }))
+
+  const zone = (x: number, y: number, w: number, h: number, label: string) => (
+    <g key={label} className="planner-zone">
+      <rect x={x} y={y} width={w} height={h} rx="8" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="4 4" />
+      <text x={x + 10} y={y + 16} fontSize="10" fill="currentColor" fillOpacity="0.6">
+        {label}
+      </text>
+    </g>
+  )
+
   return (
     <figure className="planner-graph">
       <figcaption className="muted">{title}</figcaption>
-      <svg viewBox="0 0 300 300" role="img" aria-label={`${title}: ${pairs.length} debtor → creditor pairs still open`}>
+      <svg viewBox={`0 0 ${VIEW_W} ${H}`} role="img" aria-label={`${title}: ${pairs.length} open debts between ${wallets.length} wallets`}>
         <defs>
           {/* Fixed arrowhead size: userSpaceOnUse keeps it from scaling with the line width. */}
-          <marker id={markerId} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+          <marker id={markerId} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto">
             <path d="M0 0L10 5L0 10z" fill="currentColor" fillOpacity="0.6" />
           </marker>
         </defs>
+        {owing.length > 0 && zone(8, 0, 168, mainH - PAD, 'Owes more')}
+        {owed.length > 0 && zone(184, 0, 168, mainH - PAD, 'Is owed more')}
+        {even.length > 0 && zone(8, mainH, VIEW_W - 16, evenH - PAD, 'Balanced')}
         {pairs.map((p) => {
-          const a = pos.get(p.debtor)!
-          const b = pos.get(p.creditor)!
-          const dx = b.x - a.x
-          const dy = b.y - a.y
+          const a = at.get(p.debtor)!
+          const b = at.get(p.creditor)!
+          const ca = { x: a.x + BOX_W / 2, y: a.y + BOX_H / 2 }
+          const cb = { x: b.x + BOX_W / 2, y: b.y + BOX_H / 2 }
+          const dx = cb.x - ca.x
+          const dy = cb.y - ca.y
           const len = Math.hypot(dx, dy)
           if (len === 0) return null
           const ux = dx / len
           const uy = dy / len
-          // Start and end just outside the circles, so arrowheads sit on the edge of the node.
-          const sx = a.x + ux * (NODE_R + 2)
-          const sy = a.y + uy * (NODE_R + 2)
-          const ex = b.x - ux * (NODE_R + 4)
-          const ey = b.y - uy * (NODE_R + 4)
-          // A gentle bend. A→B and B→A bend to opposite sides, so a pair of opposite debts stays readable.
-          const bend = 0.14 * len
-          const cx = (sx + ex) / 2 - uy * bend
-          const cy = (sy + ey) / 2 + ux * bend
+          // Distance from a box centre to its edge along the line, so lines start and end on the box border.
+          const edge = Math.min(ux !== 0 ? BOX_W / 2 / Math.abs(ux) : Infinity, uy !== 0 ? BOX_H / 2 / Math.abs(uy) : Infinity)
+          const sx = ca.x + ux * (edge + 2)
+          const sy = ca.y + uy * (edge + 2)
+          const ex = cb.x - ux * (edge + 4)
+          const ey = cb.y - uy * (edge + 4)
           const width = 1 + 2.5 * Math.sqrt(Number(p.amount) / Number(largest))
+          const label = formatAmountShort(p.amount)
+          const lw = label.length * 5.4 + 6
+          const mx = (sx + ex) / 2
+          const my = (sy + ey) / 2
           return (
-            <path
-              key={`${p.debtor}>${p.creditor}`}
-              d={`M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={width.toFixed(2)}
-              strokeOpacity={0.4}
-              markerEnd={`url(#${markerId})`}
-            >
-              <title>{`${short(p.debtor)} → ${short(p.creditor)}: ${formatAmount(p.amount)} FUSD`}</title>
-            </path>
+            <g key={`${p.debtor}>${p.creditor}`}>
+              <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="currentColor" strokeWidth={width.toFixed(2)} strokeOpacity={0.4} markerEnd={`url(#${markerId})`}>
+                <title>{`${short(p.debtor)} → ${short(p.creditor)}: ${formatAmount(p.amount)} FUSD`}</title>
+              </line>
+              <rect x={mx - lw / 2} y={my - 7} width={lw} height={14} rx="3" fill="var(--surface, #fff)" fillOpacity="0.9" />
+              <text x={mx} y={my + 3.5} textAnchor="middle" fontSize="9" fill="currentColor" fontFamily="var(--font-mono)">
+                {label}
+              </text>
+            </g>
           )
         })}
-        {[...pos].map(([w, p]) => (
+        {[...at].map(([w, p]) => (
           <g key={w}>
-            <circle cx={p.x} cy={p.y} r={NODE_R} fill="var(--surface, #fff)" stroke="currentColor" />
-            <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize="9" fill="currentColor">
-              {short(w).slice(0, 6)}
+            <rect x={p.x} y={p.y} width={BOX_W} height={BOX_H} rx="6" fill="var(--surface, #fff)" stroke="currentColor" />
+            <text x={p.x + 10} y={p.y + 18} fontSize="11" fontWeight="600" fill="currentColor">
+              {short(w)}
+            </text>
+            <text x={p.x + 10} y={p.y + 34} fontSize="9" fill="currentColor" fillOpacity="0.7">
+              {`owes ${formatAmountShort(totals.get(w)!.owes)} · owed ${formatAmountShort(totals.get(w)!.owed)}`}
             </text>
           </g>
         ))}
@@ -183,7 +221,6 @@ export default function Planner() {
   )
   const ready = liquidity !== null && !badOverride
   const result: PlannerResult | null = useMemo(() => (ready ? planNetwork(invoices, funds, undefined, { search }) : null), [invoices, funds, ready, search])
-  const pos = useMemo(() => positions(wallets), [wallets])
   const totalFace = invoices.reduce((s, i) => s + i.remaining, 0n)
   const before = Object.fromEntries(invoices.map((i) => [i.id, i.remaining]))
 
@@ -398,10 +435,10 @@ export default function Planner() {
 
             <Card title="Before and after">
               <div className="planner-graphs">
-                <Graph title="Before" invoices={invoices} amounts={before} pos={pos} />
-                <Graph title="After all plans" invoices={invoices} amounts={result.leftover} pos={pos} />
+                <Graph title="Before" invoices={invoices} amounts={before} />
+                <Graph title="After all plans" invoices={invoices} amounts={result.leftover} />
               </div>
-              <p className="muted">Arrows point from debtor to creditor. Each pair is one line; its width follows the outstanding amount, relative to the largest pair.</p>
+              <p className="muted">Each box shows what the wallet owes and is owed. Arrows point from debtor to creditor; line width follows the amount, relative to the largest pair.</p>
             </Card>
 
             <Card title="Plans in execution order">
