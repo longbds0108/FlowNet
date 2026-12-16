@@ -383,6 +383,19 @@
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
 }
 
+/* Judge page: long hashes wrap inside their card instead of pushing the grid wider. */
+.judge-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.judge-facts > div {
+  min-width: 0;
+}
+
+.judge-facts dd {
+  overflow-wrap: anywhere;
+}
+
 .stat {
   display: grid;
   gap: 2px;
@@ -1011,6 +1024,20 @@ textarea.input {
   color: var(--dark-text);
   font-family: var(--font-mono);
   font-size: 12px;
+}
+
+/* Copy-paste command blocks (Judge page). Scroll inside the block instead of widening the page. */
+.code {
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--dark-background);
+  color: var(--dark-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 /* ---------- Transaction review dialog ---------- */
