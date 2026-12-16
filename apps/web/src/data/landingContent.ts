@@ -161,7 +161,7 @@ export const faqs = [
   },
   {
     q: 'Is FlowNet available on Mainnet?',
-    a: 'No. FlowNet targets Stellar Testnet only, and Testnet uses no real money. Mainnet, fiat currency, multiple tokens per group, lending and payment guarantees are out of scope for this version. Roadmap: a Mainnet version would need a real stablecoin such as USDC, an independent audit and business verification (KYB) for each participant.',
+    a: 'No. FlowNet targets Stellar Testnet only, and Testnet uses no real money. Mainnet, fiat currency, multiple tokens per group, lending and payment guarantees are out of scope for this version. Roadmap: a Mainnet version would use a real stablecoin such as USDC or EURC, and would need an independent audit and business verification (KYB) for each participant.',
   },
 ] as const
 

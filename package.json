@@ -30,6 +30,7 @@
     "test:python": "python3 test_solver.py",
     "mcp": "node packages/mcp/src/server.ts",
     "status:render": "node scripts/render-status.ts",
-    "status:check": "node scripts/render-status.ts --check"
+    "status:check": "node scripts/render-status.ts --check",
+    "og:render": "node scripts/render-og.ts"
   }
 }

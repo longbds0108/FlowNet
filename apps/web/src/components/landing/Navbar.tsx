@@ -111,6 +111,11 @@ export function Navbar() {
                   <span>Launch App</span>
                   <ArrowUpRight className="btn__icon" size={18} strokeWidth={1.9} aria-hidden="true" />
                 </a>
+                {links.github && (
+                  <a href={links.github} className="btn btn--ghost btn--lg" target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+                    GitHub
+                  </a>
+                )}
                 {!links.appIsLive && <p className="caption">The full app is in development. Launch App opens the simulator below.</p>}
               </div>
             </nav>

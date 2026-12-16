@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Colours follow apps/web/src/styles/tokens.css. Illustration only: the invoices shown are sample data. -->
+  <rect width="1200" height="630" fill="#f8faf9"/>
+  <rect x="0" y="0" width="1200" height="10" fill="#006b60"/>
+  <text x="80" y="128" font-family="Manrope, Geist, Arial, sans-serif" font-size="34" font-weight="700" fill="#006b60">FlowNet</text>
+  <text x="80" y="240" font-family="Manrope, Geist, Arial, sans-serif" font-size="68" font-weight="700" fill="#102a35">Settle more</text>
+  <text x="80" y="318" font-family="Manrope, Geist, Arial, sans-serif" font-size="68" font-weight="700" fill="#102a35">with less liquidity</text>
+  <text x="80" y="380" font-family="Geist, Arial, sans-serif" font-size="26" fill="#52676f">Multilateral invoice netting on Stellar Testnet</text>
+  <rect x="80" y="430" width="600" height="96" rx="16" fill="#ffffff" stroke="#dfe8e5" stroke-width="2"/>
+  <text x="108" y="468" font-family="Geist, Arial, sans-serif" font-size="20" fill="#586b72">Sample network (illustration)</text>
+  <text x="108" y="506" font-family="Geist Mono, Menlo, monospace" font-size="22" font-weight="600" fill="#102a35">23,000 FUSD of invoices · 1,000 FUSD vault</text>
+  <text x="80" y="580" font-family="Geist, Arial, sans-serif" font-size="20" fill="#586b72">FUSD is a simulated test asset. Testnet only. Not audited.</text>
+  <g transform="translate(950 330) scale(0.78)">
+    <circle r="210" fill="none" stroke="#dfe8e5" stroke-width="2"/>
+    <g fill="none" stroke="#a5cfc3" stroke-width="4" stroke-linecap="round">
+      <line x1="0" y1="-150" x2="143" y2="-46"/>
+      <line x1="143" y1="-46" x2="88" y2="121"/>
+      <line x1="88" y1="121" x2="-88" y2="121"/>
+      <line x1="-88" y1="121" x2="-143" y2="-46"/>
+      <line x1="-143" y1="-46" x2="0" y2="-150"/>
+    </g>
+    <g fill="none" stroke="#32d6a0" stroke-width="7" stroke-linecap="round">
+      <line x1="0" y1="-150" x2="88" y2="121"/>
+      <line x1="88" y1="121" x2="-143" y2="-46"/>
+      <line x1="-143" y1="-46" x2="143" y2="-46"/>
+    </g>
+    <g font-family="Geist, Arial, sans-serif" font-size="26" font-weight="600" fill="#102a35" text-anchor="middle" stroke="#006b60" stroke-width="4">
+      <circle cx="0" cy="-150" r="34" fill="#ddf5ee"/><text x="0" y="-143" stroke="none">A</text>
+      <circle cx="143" cy="-46" r="34" fill="#ddf5ee"/><text x="143" y="-39" stroke="none">B</text>
+      <circle cx="88" cy="121" r="34" fill="#ddf5ee"/><text x="88" y="128" stroke="none">C</text>
+      <circle cx="-88" cy="121" r="34" fill="#ddf5ee"/><text x="-88" y="128" stroke="none">D</text>
+      <circle cx="-143" cy="-46" r="34" fill="#ddf5ee"/><text x="-143" y="-39" stroke="none">E</text>
+    </g>
+  </g>
+</svg>

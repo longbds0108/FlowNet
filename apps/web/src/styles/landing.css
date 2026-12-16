@@ -682,8 +682,13 @@ main:focus {
   }
 }
 
+/* Launch App stays in the header on phones too. Below 480 px the GitHub icon moves into the menu. */
+.nav__cta {
+  white-space: nowrap;
+}
+
 @media (max-width: 479px) {
-  .nav__cta {
+  .nav__icon-link {
     display: none;
   }
 }
