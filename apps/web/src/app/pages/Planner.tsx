@@ -14,7 +14,6 @@ import {
   previewCsv,
   randomNonce,
   sc,
-  UNIT,
   type PlannedPlan,
   type PlannerInvoice,
   type PlannerResult,
@@ -49,6 +48,22 @@ function positions(wallets: string[]) {
   )
 }
 
+const NODE_R = 15
+
+/** Outstanding amount per directed pair (debtor → creditor), summed over invoices. */
+function pairsOf(invoices: PlannerInvoice[], amounts: Record<string, bigint>) {
+  const sums = new Map<string, { debtor: string; creditor: string; amount: bigint }>()
+  for (const i of invoices) {
+    const left = amounts[i.id] ?? 0n
+    if (left <= 0n) continue
+    const key = `${i.debtor}>${i.creditor}`
+    const cur = sums.get(key)
+    if (cur) cur.amount += left
+    else sums.set(key, { debtor: i.debtor, creditor: i.creditor, amount: left })
+  }
+  return [...sums.values()]
+}
+
 function Graph({
   title,
   invoices,
@@ -60,39 +75,55 @@ function Graph({
   amounts: Record<string, bigint>
   pos: Map<string, { x: number; y: number }>
 }) {
+  const markerId = `arrow-${title.replace(/\W/g, '')}`
+  const pairs = pairsOf(invoices, amounts)
+  const largest = pairs.reduce((m, p) => (p.amount > m ? p.amount : m), 0n)
   return (
     <figure className="planner-graph">
       <figcaption className="muted">{title}</figcaption>
-      <svg viewBox="0 0 300 300" role="img" aria-label={`${title}: ${invoices.filter((i) => (amounts[i.id] ?? 0n) > 0n).length} open invoices`}>
+      <svg viewBox="0 0 300 300" role="img" aria-label={`${title}: ${pairs.length} debtor → creditor pairs still open`}>
         <defs>
-          <marker id={`arrow-${title.replace(/\W/g, '')}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0 0L10 5L0 10z" fill="currentColor" />
+          {/* Fixed arrowhead size: userSpaceOnUse keeps it from scaling with the line width. */}
+          <marker id={markerId} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0L10 5L0 10z" fill="currentColor" fillOpacity="0.6" />
           </marker>
         </defs>
-        {invoices.map((i) => {
-          const left = amounts[i.id] ?? 0n
-          const a = pos.get(i.debtor)!
-          const b = pos.get(i.creditor)!
-          if (left === 0n) return null
+        {pairs.map((p) => {
+          const a = pos.get(p.debtor)!
+          const b = pos.get(p.creditor)!
+          const dx = b.x - a.x
+          const dy = b.y - a.y
+          const len = Math.hypot(dx, dy)
+          if (len === 0) return null
+          const ux = dx / len
+          const uy = dy / len
+          // Start and end just outside the circles, so arrowheads sit on the edge of the node.
+          const sx = a.x + ux * (NODE_R + 2)
+          const sy = a.y + uy * (NODE_R + 2)
+          const ex = b.x - ux * (NODE_R + 4)
+          const ey = b.y - uy * (NODE_R + 4)
+          // A gentle bend. A→B and B→A bend to opposite sides, so a pair of opposite debts stays readable.
+          const bend = 0.14 * len
+          const cx = (sx + ex) / 2 - uy * bend
+          const cy = (sy + ey) / 2 + ux * bend
+          const width = 1 + 2.5 * Math.sqrt(Number(p.amount) / Number(largest))
           return (
-            <line
-              key={i.id}
-              x1={a.x}
-              y1={a.y}
-              x2={b.x}
-              y2={b.y}
+            <path
+              key={`${p.debtor}>${p.creditor}`}
+              d={`M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`}
+              fill="none"
               stroke="currentColor"
-              strokeWidth={Math.max(1, Number(left / UNIT))}
-              strokeOpacity={0.45}
-              markerEnd={`url(#arrow-${title.replace(/\W/g, '')})`}
+              strokeWidth={width.toFixed(2)}
+              strokeOpacity={0.4}
+              markerEnd={`url(#${markerId})`}
             >
-              <title>{`${i.id}: ${short(i.debtor)} → ${short(i.creditor)} ${formatAmount(left)}`}</title>
-            </line>
+              <title>{`${short(p.debtor)} → ${short(p.creditor)}: ${formatAmount(p.amount)} FUSD`}</title>
+            </path>
           )
         })}
         {[...pos].map(([w, p]) => (
           <g key={w}>
-            <circle cx={p.x} cy={p.y} r={15} fill="var(--surface, #fff)" stroke="currentColor" />
+            <circle cx={p.x} cy={p.y} r={NODE_R} fill="var(--surface, #fff)" stroke="currentColor" />
             <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize="9" fill="currentColor">
               {short(w).slice(0, 6)}
             </text>
@@ -370,7 +401,7 @@ export default function Planner() {
                 <Graph title="Before" invoices={invoices} amounts={before} pos={pos} />
                 <Graph title="After all plans" invoices={invoices} amounts={result.leftover} pos={pos} />
               </div>
-              <p className="muted">Arrows point from debtor to creditor. Line width is the outstanding amount in the drawing.</p>
+              <p className="muted">Arrows point from debtor to creditor. Each pair is one line; its width follows the outstanding amount, relative to the largest pair.</p>
             </Card>
 
             <Card title="Plans in execution order">
