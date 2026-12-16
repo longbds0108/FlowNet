@@ -22,3 +22,7 @@ FlowNet_2.0_Starter.zip
 contracts/flownet/test_snapshots/
 target/
 workers/indexer/state/
+
+# Playwright output
+test-results/
+playwright-report/
