@@ -25,6 +25,8 @@
     "e2e:live": "npm run e2e:live -w apps/web",
     "verify:offline": "bash scripts/verify-offline.sh",
     "check:branding": "node scripts/check-branding.ts",
+    "testnet:all": "node scripts/run-all.ts",
+    "t06": "node scripts/t06.ts",
     "test:python": "python3 test_solver.py",
     "mcp": "node packages/mcp/src/server.ts",
     "status:render": "node scripts/render-status.ts",

@@ -149,7 +149,7 @@ left by an interrupted run, and a withdraw of 3 FUSD. Both are described in
 
 <!-- status:begin -->
 Generated from docs/status.json by scripts/render-status.ts. Edit that file, not this table.
-Updated 2026-12-16: 7 done · 6 partly done · 7 not run · 2 TODO (human). Live version: [/judge](https://flownet-alpha.vercel.app/judge).
+Updated 2026-12-16: 8 done · 8 partly done · 6 not run · 2 TODO (human). Live version: [/judge](https://flownet-alpha.vercel.app/judge).
 
 | Area | ID | State | Item | Evidence |
 |---|---|---|---|---|
@@ -161,9 +161,11 @@ Updated 2026-12-16: 7 done · 6 partly done · 7 not run · 2 TODO (human). Live
 | Working product | W6 | Partly done | Testnet runs: 7 runs of 6 scenarios, not the target of 3 runs of 10 | evidence/2026-12-15-p30-L6265094 |
 | Working product | W7 | Partly done | Wallet signing on Testnet with one wallet only (Hana: trustline and deposit) | evidence/manual/2026-12-16-hana-wallet.md |
 | Working product | W8 | NOT_RUN | Full propose, approve, settle through the UI with 2 or 3 wallets | none yet |
-| Working product | W9 | NOT_RUN | Scripted T06: wrong network, issuer or trustline is blocked before any send | none yet |
-| Working product | W10 | NOT_RUN | Scripted T20: timeout after send, hash stored first, no automatic resend | none yet |
+| Working product | W9 | Done | Scripted T06: wrong network, wrong issuer, unfunded account blocked before any build or send (read-only run on Testnet) | scripts/t06.ts; evidence/scenarios/t06-20261216T142100Z.json; packages/schema/src/send-guards.test.ts |
+| Working product | W10 | Partly done | Scripted T20: lost answer after send, hash stored first, one send, status by lookup. Proven with a fake RPC client; not yet a real RPC timeout on Testnet | packages/schema/src/submit.test.ts |
 | Working product | W11 | NOT_RUN | T22: archived entry restored and then read again | none yet |
+| Working product | W13 | Partly done | Plan share link /plan/<hash> and test-FUSD guidance on the Vault page; no browser run with a second wallet yet | apps/web/src/app/pages/PlanDetail.tsx; apps/web/src/app/pages/Vault.tsx |
+| Working product | W14 | NOT_RUN | scripts/run-all.ts: runs every scenario N times on Testnet and publishes the evidence. Written, not run, because it sends transactions | scripts/run-all.ts; npm run testnet:all |
 | Working product | W12 | TODO (human) | Live round trip with 2 or 3 wallets, then the UI bundle committed to evidence/ui/ | HUMAN_TASKS.md |
 | Innovation | I1 | Partly done | Group planner is greedy; it has no proof against the best split of a whole network | packages/schema/src/planner.test.ts (invariants only) |
 | Innovation | I2 | Partly done | MCP server: tested in process and over stdio; no session with a real AI client | packages/mcp/src/*.test.ts; docs/mcp.md |

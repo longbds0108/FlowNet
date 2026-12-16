@@ -59,20 +59,52 @@ export function server(cfg: ChainConfig): rpc.Server {
 export async function preflight(cfg: ChainConfig, expectedProtocol?: number) {
   const s = server(cfg)
   const [health, net, latest] = await Promise.all([s.getHealth(), s.getNetwork(), s.getLatestLedger()])
-  const problems: string[] = []
-  if (health.status !== 'healthy') problems.push(`RPC status ${health.status}`)
-  if (net.passphrase !== cfg.networkPassphrase) problems.push(`passphrase mismatch: ${net.passphrase}`)
-  if (expectedProtocol !== undefined && Number(net.protocolVersion) !== expectedProtocol) {
-    problems.push(`protocol ${net.protocolVersion}, expected ${expectedProtocol}`)
-  }
+  const verdict = evaluatePreflight(cfg, { healthStatus: health.status, passphrase: net.passphrase, protocolVersion: Number(net.protocolVersion) }, expectedProtocol)
   return {
-    ok: problems.length === 0,
-    problems,
+    ...verdict,
     protocolVersion: Number(net.protocolVersion),
     latestLedger: latest.sequence,
     oldestLedger: health.oldestLedger,
     retentionWindow: health.ledgerRetentionWindow,
   }
+}
+
+export interface NetworkFacts {
+  healthStatus: string
+  passphrase: string
+  protocolVersion: number
+}
+
+/** Pure part of preflight: any problem here means nothing may be sent (spec T06). */
+export function evaluatePreflight(cfg: ChainConfig, facts: NetworkFacts, expectedProtocol?: number): { ok: boolean; problems: string[] } {
+  const problems: string[] = []
+  if (facts.healthStatus !== 'healthy') problems.push(`RPC status ${facts.healthStatus}`)
+  if (facts.passphrase !== cfg.networkPassphrase) problems.push(`passphrase mismatch: ${facts.passphrase}`)
+  if (expectedProtocol !== undefined && facts.protocolVersion !== expectedProtocol) {
+    problems.push(`protocol ${facts.protocolVersion}, expected ${expectedProtocol}`)
+  }
+  return { ok: problems.length === 0, problems }
+}
+
+export interface TrustlineFacts {
+  exists: boolean
+  trustline: { balance: string; limit: string; authorized: boolean } | null
+}
+
+/**
+ * Before a payment in the asset: the account must exist, have a trustline to
+ * the configured issuer and code, and be authorised by the issuer (spec T06).
+ */
+export function trustlineProblems(asset: { code: string; issuer: string }, account: TrustlineFacts): string[] {
+  if (!account.exists) return ['account does not exist on Testnet']
+  if (!account.trustline) return [`no trustline to ${asset.code} issued by ${asset.issuer}`]
+  if (!account.trustline.authorized) return [`trustline to ${asset.code} is not authorised by the issuer`]
+  return []
+}
+
+/** Throws before any wallet opens or any transaction is built, if a precondition failed. */
+export function assertCanSend(problems: string[]): void {
+  if (problems.length > 0) throw new Error(`Not sent: ${problems.join('; ')}.`)
 }
 
 /** Build one invocation, simulate, and assemble. Throws before any wallet opens on error. */
@@ -157,19 +189,40 @@ export async function read(cfg: ChainConfig, source: string, method: string, arg
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+/** The two RPC calls used after a send. Tests pass a fake; the app uses rpc.Server. */
+export interface TxClient {
+  sendTransaction(tx: Transaction): Promise<rpc.Api.SendTransactionResponse>
+  getTransaction(hash: string): Promise<rpc.Api.GetTransactionResponse>
+}
+
+export interface WaitOptions {
+  /** How long to keep looking the hash up. Default 60 s. */
+  budgetMs?: number
+  client?: TxClient
+  sleep?: (ms: number) => Promise<void>
+}
+
 /**
- * Poll getTransaction: 1, 2, 4 then at most 5 s; after 60 s report UNCONFIRMED
- * and let the caller keep looking the hash up. Never builds a new payment.
+ * Poll getTransaction: 1, 2, 4 then at most 5 s; after the budget report
+ * UNCONFIRMED and let the caller keep looking the hash up. Lookup errors are
+ * retried by polling; this never builds or sends a transaction.
  */
-export async function waitFor(cfg: ChainConfig, hash: string, envelopeXdr: string, budgetMs = 60_000): Promise<Submitted> {
-  const s = server(cfg)
+export async function waitFor(cfg: ChainConfig, hash: string, envelopeXdr: string, opts: WaitOptions = {}): Promise<Submitted> {
+  const client = opts.client ?? server(cfg)
+  const pause = opts.sleep ?? sleep
+  const budgetMs = opts.budgetMs ?? 60_000
   const delays = [1000, 2000, 4000]
   let waited = 0
   for (let i = 0; waited < budgetMs; i++) {
-    const d = delays[i] ?? 5000
-    await sleep(d)
+    const d = Math.min(delays[i] ?? 5000, budgetMs - waited)
+    await pause(d)
     waited += d
-    const r = await s.getTransaction(hash)
+    let r: rpc.Api.GetTransactionResponse
+    try {
+      r = await client.getTransaction(hash)
+    } catch {
+      continue // the lookup itself failed: keep polling within the budget
+    }
     if (r.status === rpc.Api.GetTransactionStatus.SUCCESS || r.status === rpc.Api.GetTransactionStatus.FAILED) {
       return {
         hash,
@@ -187,31 +240,28 @@ export async function waitFor(cfg: ChainConfig, hash: string, envelopeXdr: strin
 }
 
 /**
- * Sign and send a prepared envelope. `onHash` runs before sending so the
- * caller can persist the hash (spec §10.3).
+ * Sign and send a prepared envelope, exactly once (spec §10.3). `onHash` runs
+ * before the send so the caller can store the hash. If the send fails, is
+ * rejected for being busy, or its answer is lost, the hash is looked up and the
+ * envelope is never sent again. Only an ERROR answer is thrown, since the
+ * network refused the transaction outright.
  */
-export async function submit(
-  cfg: ChainConfig,
-  prepared: Prepared,
-  sign: Signer,
-  onHash?: (hash: string) => void,
-): Promise<Submitted> {
-  const s = server(cfg)
+export async function submit(cfg: ChainConfig, prepared: Prepared, sign: Signer, onHash?: (hash: string) => void, opts: WaitOptions = {}): Promise<Submitted> {
+  const client = opts.client ?? server(cfg)
   const signedXdr = await sign(prepared.tx.toXDR(), cfg.networkPassphrase)
   const signed = TransactionBuilder.fromXDR(signedXdr, cfg.networkPassphrase) as Transaction
   const hash = toHex(signed.hash())
   onHash?.(hash)
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const sent = await s.sendTransaction(signed)
-    if (sent.status === 'PENDING' || sent.status === 'DUPLICATE') return waitFor(cfg, hash, signedXdr)
-    if (sent.status === 'TRY_AGAIN_LATER') {
-      await sleep(2000 * (attempt + 1))
-      const known = await s.getTransaction(hash)
-      if (known.status !== rpc.Api.GetTransactionStatus.NOT_FOUND) return waitFor(cfg, hash, signedXdr)
-      continue // resend the same, still-valid envelope
-    }
-    const detail = sent.errorResult ? sent.errorResult.result.type : 'ERROR'
-    throw new Error(`sendTransaction ${sent.status}: ${detail}`)
+  let sent: rpc.Api.SendTransactionResponse
+  try {
+    sent = await client.sendTransaction(signed)
+  } catch {
+    return waitFor(cfg, hash, signedXdr, { ...opts, client })
   }
-  return { hash, status: 'UNCONFIRMED', ledger: null, createdAt: null, feeCharged: null, returnValue: undefined, envelopeXdr: signedXdr, resultXdr: null }
+  if (sent.status === 'PENDING' || sent.status === 'DUPLICATE' || sent.status === 'TRY_AGAIN_LATER') {
+    return waitFor(cfg, hash, signedXdr, { ...opts, client })
+  }
+  // The network's refusal, as base64 TransactionResult XDR; decoded by the caller if needed.
+  const detail = sent.errorResult ? sent.errorResult.toXDR('base64') : 'ERROR'
+  throw new Error(`sendTransaction ${sent.status}: ${detail}`)
 }

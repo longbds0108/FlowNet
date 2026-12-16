@@ -1,0 +1,46 @@
+{
+  "scenario": "T06",
+  "utc": "2026-12-16T14:21:00.602Z",
+  "network": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "read_only": true,
+  "note": "Read-only checks on Testnet. No transaction was built, signed or sent in this run.",
+  "cases": [
+    {
+      "case": "live preflight on the configured Testnet RPC",
+      "problems": [],
+      "blocked": false,
+      "sent": false
+    },
+    {
+      "case": "preflight against a Mainnet passphrase",
+      "problems": [
+        "passphrase mismatch: Public Global Stellar Network ; September 2015"
+      ],
+      "blocked": true,
+      "sent": false
+    },
+    {
+      "case": "demo wallet A, real FUSD issuer",
+      "problems": [],
+      "blocked": false,
+      "sent": false
+    },
+    {
+      "case": "demo wallet A, wrong issuer",
+      "problems": [
+        "no trustline to FUSD issued by GALO2HZTSHKLGT3PTGO4TNMCIQYMKMY7BES4BWSDNNJFC67UGEOJVQHG"
+      ],
+      "blocked": true,
+      "sent": false
+    },
+    {
+      "case": "unfunded account",
+      "problems": [
+        "account does not exist on Testnet"
+      ],
+      "blocked": true,
+      "sent": false
+    }
+  ]
+}

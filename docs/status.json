@@ -5,43 +5,165 @@
     {
       "area": "Working product",
       "items": [
-        { "id": "W1", "state": "DONE", "item": "Contract on Testnet, 28 contract tests, source unchanged since the P0 build", "evidence": "cargo test; git log -- contracts/" },
-        { "id": "W2", "state": "DONE", "item": "Live app on Vercel production, public without login", "evidence": "config/testnet.json live_url" },
-        { "id": "W3", "state": "DONE", "item": "RPC reads retry with backoff; reconnecting state; no zeros while data is unknown", "evidence": "packages/schema/src/retry.test.ts; apps/web/e2e/rpc-resilience.spec.ts" },
-        { "id": "W4", "state": "DONE", "item": "Offline verifier checks every committed evidence bundle", "evidence": "npm run verify:offline" },
-        { "id": "W5", "state": "DONE", "item": "Browser verification by plan hash, transaction hash and bundle", "evidence": "/verify and /judge; apps/web/e2e/verify.spec.ts" },
-        { "id": "W6", "state": "PARTIAL", "item": "Testnet runs: 7 runs of 6 scenarios, not the target of 3 runs of 10", "evidence": "evidence/2026-12-15-p30-L6265094" },
-        { "id": "W7", "state": "PARTIAL", "item": "Wallet signing on Testnet with one wallet only (Hana: trustline and deposit)", "evidence": "evidence/manual/2026-12-16-hana-wallet.md" },
-        { "id": "W8", "state": "NOT_RUN", "item": "Full propose, approve, settle through the UI with 2 or 3 wallets", "evidence": "none yet" },
-        { "id": "W9", "state": "NOT_RUN", "item": "Scripted T06: wrong network, issuer or trustline is blocked before any send", "evidence": "none yet" },
-        { "id": "W10", "state": "NOT_RUN", "item": "Scripted T20: timeout after send, hash stored first, no automatic resend", "evidence": "none yet" },
-        { "id": "W11", "state": "NOT_RUN", "item": "T22: archived entry restored and then read again", "evidence": "none yet" },
-        { "id": "W12", "state": "TODO_HUMAN", "item": "Live round trip with 2 or 3 wallets, then the UI bundle committed to evidence/ui/", "evidence": "HUMAN_TASKS.md" }
+        {
+          "id": "W1",
+          "state": "DONE",
+          "item": "Contract on Testnet, 28 contract tests, source unchanged since the P0 build",
+          "evidence": "cargo test; git log -- contracts/"
+        },
+        {
+          "id": "W2",
+          "state": "DONE",
+          "item": "Live app on Vercel production, public without login",
+          "evidence": "config/testnet.json live_url"
+        },
+        {
+          "id": "W3",
+          "state": "DONE",
+          "item": "RPC reads retry with backoff; reconnecting state; no zeros while data is unknown",
+          "evidence": "packages/schema/src/retry.test.ts; apps/web/e2e/rpc-resilience.spec.ts"
+        },
+        {
+          "id": "W4",
+          "state": "DONE",
+          "item": "Offline verifier checks every committed evidence bundle",
+          "evidence": "npm run verify:offline"
+        },
+        {
+          "id": "W5",
+          "state": "DONE",
+          "item": "Browser verification by plan hash, transaction hash and bundle",
+          "evidence": "/verify and /judge; apps/web/e2e/verify.spec.ts"
+        },
+        {
+          "id": "W6",
+          "state": "PARTIAL",
+          "item": "Testnet runs: 7 runs of 6 scenarios, not the target of 3 runs of 10",
+          "evidence": "evidence/2026-12-15-p30-L6265094"
+        },
+        {
+          "id": "W7",
+          "state": "PARTIAL",
+          "item": "Wallet signing on Testnet with one wallet only (Hana: trustline and deposit)",
+          "evidence": "evidence/manual/2026-12-16-hana-wallet.md"
+        },
+        {
+          "id": "W8",
+          "state": "NOT_RUN",
+          "item": "Full propose, approve, settle through the UI with 2 or 3 wallets",
+          "evidence": "none yet"
+        },
+        {
+          "id": "W9",
+          "state": "DONE",
+          "item": "Scripted T06: wrong network, wrong issuer, unfunded account blocked before any build or send (read-only run on Testnet)",
+          "evidence": "scripts/t06.ts; evidence/scenarios/t06-20261216T142100Z.json; packages/schema/src/send-guards.test.ts"
+        },
+        {
+          "id": "W10",
+          "state": "PARTIAL",
+          "item": "Scripted T20: lost answer after send, hash stored first, one send, status by lookup. Proven with a fake RPC client; not yet a real RPC timeout on Testnet",
+          "evidence": "packages/schema/src/submit.test.ts"
+        },
+        {
+          "id": "W11",
+          "state": "NOT_RUN",
+          "item": "T22: archived entry restored and then read again",
+          "evidence": "none yet"
+        },
+        {
+          "id": "W13",
+          "state": "PARTIAL",
+          "item": "Plan share link /plan/<hash> and test-FUSD guidance on the Vault page; no browser run with a second wallet yet",
+          "evidence": "apps/web/src/app/pages/PlanDetail.tsx; apps/web/src/app/pages/Vault.tsx"
+        },
+        {
+          "id": "W14",
+          "state": "NOT_RUN",
+          "item": "scripts/run-all.ts: runs every scenario N times on Testnet and publishes the evidence. Written, not run, because it sends transactions",
+          "evidence": "scripts/run-all.ts; npm run testnet:all"
+        },
+        {
+          "id": "W12",
+          "state": "TODO_HUMAN",
+          "item": "Live round trip with 2 or 3 wallets, then the UI bundle committed to evidence/ui/",
+          "evidence": "HUMAN_TASKS.md"
+        }
       ]
     },
     {
       "area": "Innovation",
       "items": [
-        { "id": "I1", "state": "PARTIAL", "item": "Group planner is greedy; it has no proof against the best split of a whole network", "evidence": "packages/schema/src/planner.test.ts (invariants only)" },
-        { "id": "I2", "state": "PARTIAL", "item": "MCP server: tested in process and over stdio; no session with a real AI client", "evidence": "packages/mcp/src/*.test.ts; docs/mcp.md" },
-        { "id": "I3", "state": "NOT_RUN", "item": "Network-wide optimal planner and a benchmark on 10 to 100 wallets", "evidence": "none yet" }
+        {
+          "id": "I1",
+          "state": "PARTIAL",
+          "item": "Group planner is greedy; it has no proof against the best split of a whole network",
+          "evidence": "packages/schema/src/planner.test.ts (invariants only)"
+        },
+        {
+          "id": "I2",
+          "state": "PARTIAL",
+          "item": "MCP server: tested in process and over stdio; no session with a real AI client",
+          "evidence": "packages/mcp/src/*.test.ts; docs/mcp.md"
+        },
+        {
+          "id": "I3",
+          "state": "NOT_RUN",
+          "item": "Network-wide optimal planner and a benchmark on 10 to 100 wallets",
+          "evidence": "none yet"
+        }
       ]
     },
     {
       "area": "Market fit",
       "items": [
-        { "id": "M1", "state": "TODO_HUMAN", "item": "User interviews: 0 conducted", "evidence": "docs/interviews.md" },
-        { "id": "M2", "state": "PARTIAL", "item": "CSV import: the app's own layout only; accounting presets not built", "evidence": "packages/schema/src/csv.ts" },
-        { "id": "M3", "state": "PARTIAL", "item": "Market notes use only sources that were opened and checked", "evidence": "docs/market.md" }
+        {
+          "id": "M1",
+          "state": "TODO_HUMAN",
+          "item": "User interviews: 0 conducted",
+          "evidence": "docs/interviews.md"
+        },
+        {
+          "id": "M2",
+          "state": "PARTIAL",
+          "item": "CSV import: the app's own layout only; accounting presets not built",
+          "evidence": "packages/schema/src/csv.ts"
+        },
+        {
+          "id": "M3",
+          "state": "PARTIAL",
+          "item": "Market notes use only sources that were opened and checked",
+          "evidence": "docs/market.md"
+        }
       ]
     },
     {
       "area": "Code quality",
       "items": [
-        { "id": "Q1", "state": "DONE", "item": "Lint, typecheck, unit tests, build, offline verify and the test-asset label check pass locally", "evidence": "npm run lint, typecheck, test, build, verify:offline, check:branding" },
-        { "id": "Q2", "state": "DONE", "item": "The test asset is labelled FUSD everywhere the app shows an amount", "evidence": "npm run check:branding scans apps/web/dist" },
-        { "id": "Q3", "state": "NOT_RUN", "item": "CI has not run on GitHub yet", "evidence": ".github/workflows/ci.yml" },
-        { "id": "Q4", "state": "NOT_RUN", "item": "Prettier and strict TypeScript for schema, verifier and mcp", "evidence": "none yet" }
+        {
+          "id": "Q1",
+          "state": "DONE",
+          "item": "Lint, typecheck, unit tests, build, offline verify and the test-asset label check pass locally",
+          "evidence": "npm run lint, typecheck, test, build, verify:offline, check:branding"
+        },
+        {
+          "id": "Q2",
+          "state": "DONE",
+          "item": "The test asset is labelled FUSD everywhere the app shows an amount",
+          "evidence": "npm run check:branding scans apps/web/dist"
+        },
+        {
+          "id": "Q3",
+          "state": "NOT_RUN",
+          "item": "CI has not run on GitHub yet",
+          "evidence": ".github/workflows/ci.yml"
+        },
+        {
+          "id": "Q4",
+          "state": "NOT_RUN",
+          "item": "Prettier and strict TypeScript for schema, verifier and mcp",
+          "evidence": "none yet"
+        }
       ]
     }
   ]

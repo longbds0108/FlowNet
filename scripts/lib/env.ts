@@ -13,6 +13,9 @@ export interface Deployment {
   network_passphrase: string
   network_id: string
   rpc_url: string
+  horizon_url: string
+  reader_account: string
+  demo_wallets: Record<string, string>
   explorer_url: string
   protocol_version: number
   asset: { code: string; issuer: string; decimals: number; simulated: boolean; label: string }
