@@ -15,8 +15,5 @@ export function checkSigned(original: string, signed: string, address: string, p
   const kp = Keypair.fromPublicKey(address)
   const hint = toHex(kp.signatureHint())
   const ok = tx.signatures.some((s) => toHex(s.hint.toBytes()) === hint && kp.verify(want, s.signature.toBytes()))
-  if (!ok)
-    throw new Error(
-      'The wallet did not sign this transaction for Stellar Testnet with the connected account. Switch the wallet to Testnet and try again. Nothing was sent.',
-    )
+  if (!ok) throw new Error('The wallet did not sign this transaction for Stellar Testnet with the connected account. Switch the wallet to Testnet and try again. Nothing was sent.')
 }

@@ -1,0 +1,4 @@
+# Wallet modules are frozen (AGENTS.md): formatting must not touch them.
+apps/web/src/app/walletKit.ts
+apps/web/src/app/signCheck.ts
+apps/web/src/app/signCheck.test.ts
