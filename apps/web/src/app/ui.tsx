@@ -86,7 +86,7 @@ const PLAN_TONE: Record<PlanStatusName, string> = {
 }
 
 export function StatusBadge({ status }: { status: InvoiceStatusName | PlanStatusName | 'Unknown' }) {
-  const tone = status === 'Unknown' ? 'muted' : (INV_TONE as Record<string, string>)[status] ?? PLAN_TONE[status as PlanStatusName]
+  const tone = status === 'Unknown' ? 'muted' : ((INV_TONE as Record<string, string>)[status] ?? PLAN_TONE[status as PlanStatusName])
   return <span className={`status status--${tone}`}>{status}</span>
 }
 
@@ -145,7 +145,10 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | '
 }
 
 export function time(sec: bigint | number): string {
-  return new Date(Number(sec) * 1000).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
+  return new Date(Number(sec) * 1000)
+    .toISOString()
+    .replace('T', ' ')
+    .replace(/\.\d+Z$/, ' UTC')
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -203,6 +206,13 @@ export function Toaster() {
 export function relative(sec: bigint | number): string {
   const d = Number(sec) - Date.now() / 1000
   const abs = Math.abs(d)
-  const s = abs < 90 ? `${Math.round(abs)} s` : abs < 5400 ? `${Math.round(abs / 60)} min` : abs < 172800 ? `${Math.round(abs / 3600)} h` : `${Math.round(abs / 86400)} d`
+  const s =
+    abs < 90
+      ? `${Math.round(abs)} s`
+      : abs < 5400
+        ? `${Math.round(abs / 60)} min`
+        : abs < 172800
+          ? `${Math.round(abs / 3600)} h`
+          : `${Math.round(abs / 86400)} d`
   return d >= 0 ? `in ${s}` : `${s} ago`
 }

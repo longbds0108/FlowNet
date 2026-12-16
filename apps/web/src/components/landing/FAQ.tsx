@@ -15,9 +15,7 @@ export function FAQ() {
           <h2 id="faq-title" className="section-heading">
             Frequently asked questions.
           </h2>
-          <p className="lede">
-            Straight answers about how FlowNet works, what it does not do yet, and what is visible on a public network.
-          </p>
+          <p className="lede">Straight answers about how FlowNet works, what it does not do yet, and what is visible on a public network.</p>
         </Reveal>
 
         <div className="faq__list">

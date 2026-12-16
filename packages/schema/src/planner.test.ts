@@ -15,10 +15,7 @@ const inv = (id: string, debtor: string, creditor: string, amount: bigint, versi
 })
 
 test('spec §2: the 10/8/7 network is one plan that clears 23 with 1 from the vault', () => {
-  const r = planNetwork(
-    [inv('I1', 'A', 'B', 10n * UNIT), inv('I2', 'B', 'C', 8n * UNIT), inv('I3', 'C', 'A', 7n * UNIT)],
-    { A: UNIT, B: 0n, C: 0n },
-  )
+  const r = planNetwork([inv('I1', 'A', 'B', 10n * UNIT), inv('I2', 'B', 'C', 8n * UNIT), inv('I3', 'C', 'A', 7n * UNIT)], { A: UNIT, B: 0n, C: 0n })
   assert.equal(r.plans.length, 1)
   assert.equal(r.cleared, 23n * UNIT)
   assert.equal(r.funding, UNIT)
@@ -41,7 +38,10 @@ test('a network larger than one contract plan is split into several plans in ord
   }
   const r = planNetwork(invoices, {})
   assert.equal(r.plans.length, 6)
-  assert.deepEqual(r.plans.map((p) => p.order), [1, 2, 3, 4, 5, 6])
+  assert.deepEqual(
+    r.plans.map((p) => p.order),
+    [1, 2, 3, 4, 5, 6],
+  )
   assert.equal(r.cleared, 36n * UNIT)
 })
 
@@ -62,10 +62,7 @@ test('limits: a 5-wallet ring cannot be netted without liquidity (a plan holds a
 const network = fc
   .record({
     wallets: fc.integer({ min: 2, max: 8 }),
-    invoices: fc.array(
-      fc.record({ d: fc.nat(7), c: fc.nat(7), amount: fc.integer({ min: 1, max: 50 }) }),
-      { minLength: 1, maxLength: 25 },
-    ),
+    invoices: fc.array(fc.record({ d: fc.nat(7), c: fc.nat(7), amount: fc.integer({ min: 1, max: 50 }) }), { minLength: 1, maxLength: 25 }),
     liquidity: fc.array(fc.integer({ min: 0, max: 20 }), { minLength: 8, maxLength: 8 }),
   })
   .map(({ wallets, invoices, liquidity }) => {
@@ -73,9 +70,7 @@ const network = fc
     const list: PlannerInvoice[] = invoices
       .map((x, k) => ({ x, k }))
       .filter(({ x }) => x.d % wallets !== x.c % wallets)
-      .map(({ x, k }) =>
-        inv(`I${String(k).padStart(3, '0')}`, names[x.d % wallets], names[x.c % wallets], BigInt(x.amount) * UNIT),
-      )
+      .map(({ x, k }) => inv(`I${String(k).padStart(3, '0')}`, names[x.d % wallets], names[x.c % wallets], BigInt(x.amount) * UNIT))
     const funds = Object.fromEntries(names.map((n, k) => [n, BigInt(liquidity[k]) * UNIT]))
     return { list, funds }
   })
@@ -89,7 +84,11 @@ test('property: every plan balances, stays in the contract limits, never repeats
       const spent: Record<string, bigint> = {}
       for (const p of r.plans) {
         // Σ nets = 0 and the nets recomputed from the lines match the stored ones.
-        assert.equal(p.nets.reduce((s, n) => s + n, 0n), 0n, 'balanced')
+        assert.equal(
+          p.nets.reduce((s, n) => s + n, 0n),
+          0n,
+          'balanced',
+        )
         const applied: AppliedLine[] = p.lines.map((l) => ({ invoiceId: l.invoiceId, applied: l.applied }))
         const part = participants(applied, byId)
         assert.deepEqual(part.members, p.members)
@@ -117,7 +116,10 @@ test('property: every plan balances, stays in the contract limits, never repeats
       }
       for (const [m, v] of Object.entries(spent)) assert.ok(v <= (funds[m] ?? 0n), `funding ${m}`)
       // Totals and leftovers agree with what was applied.
-      assert.equal(r.cleared, r.plans.reduce((s, p) => s + p.cleared, 0n))
+      assert.equal(
+        r.cleared,
+        r.plans.reduce((s, p) => s + p.cleared, 0n),
+      )
       assert.ok(r.cleared <= r.totalFace)
       for (const i of list) assert.equal(r.leftover[i.id], remaining.get(i.id), `leftover ${i.id}`)
     }),

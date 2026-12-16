@@ -22,11 +22,19 @@ export function navigate(to: string, opts: { replace?: boolean } = {}) {
 
 /** The app path without the deployment base, e.g. "/overview". */
 export function usePath(): string {
-  return useSyncExternalStore(subscribe, () => stripBase(window.location.pathname), () => '/')
+  return useSyncExternalStore(
+    subscribe,
+    () => stripBase(window.location.pathname),
+    () => '/',
+  )
 }
 
 export function useSearch(): URLSearchParams {
-  const s = useSyncExternalStore(subscribe, () => window.location.search, () => '')
+  const s = useSyncExternalStore(
+    subscribe,
+    () => window.location.search,
+    () => '',
+  )
   return new URLSearchParams(s)
 }
 

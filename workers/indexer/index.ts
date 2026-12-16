@@ -61,7 +61,15 @@ function load(): State {
 }
 
 const plain = (v: unknown): unknown =>
-  typeof v === 'bigint' ? v.toString() : v instanceof Uint8Array ? toHex(v) : Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)])) : v
+  typeof v === 'bigint'
+    ? v.toString()
+    : v instanceof Uint8Array
+      ? toHex(v)
+      : Array.isArray(v)
+        ? v.map(plain)
+        : v && typeof v === 'object'
+          ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]))
+          : v
 
 async function sync(state: State) {
   const s = server(cfg)
@@ -123,7 +131,11 @@ async function reconcile(state: State) {
   const liability = BigInt(decode(await read(cfg, reader, 'get_liability', [])) as bigint)
   checks.push({ what: 'total liability', indexed: total.toString(), rpc: liability.toString(), ok: total === liability })
   const ids = rows.map((r) => r.id)
-  return { checks, duplicates: ids.length - new Set(ids).size, byType: rows.reduce<Record<string, number>>((m, r) => ((m[r.type] = (m[r.type] ?? 0) + 1), m), {}) }
+  return {
+    checks,
+    duplicates: ids.length - new Set(ids).size,
+    byType: rows.reduce<Record<string, number>>((m, r) => ((m[r.type] = (m[r.type] ?? 0) + 1), m), {}),
+  }
 }
 
 const state = load()

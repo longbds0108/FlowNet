@@ -48,7 +48,11 @@ interface Arc {
 }
 
 export function solve(rows: readonly Row[], funds: Readonly<Record<string, bigint>>): Solution {
-  checkPlan(rows, funds, rows.map(() => 0n))
+  checkPlan(
+    rows,
+    funds,
+    rows.map(() => 0n),
+  )
   const owners = Object.keys(funds).sort()
   const M = 1n + Object.values(funds).reduce((s, v) => s + v, 0n)
   const nodes = [...owners, HUB]

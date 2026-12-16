@@ -20,6 +20,8 @@
     "build:contract": "stellar contract build",
     "verify": "node packages/verifier/src/cli.ts",
     "lint": "npm run lint -w apps/web",
+    "format": "prettier --write \"packages/*/src/**/*.{ts,tsx}\" \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/e2e/**/*.ts\" \"scripts/**/*.ts\" \"workers/**/*.ts\"",
+    "format:check": "prettier --check \"packages/*/src/**/*.{ts,tsx}\" \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/e2e/**/*.ts\" \"scripts/**/*.ts\" \"workers/**/*.ts\"",
     "typecheck": "npm run typecheck -w apps/web",
     "typecheck:tools": "tsc -p tsconfig.tools.json",
     "e2e": "npm run e2e -w apps/web",
@@ -36,5 +38,8 @@
     "status:check": "node scripts/render-status.ts --check",
     "og:render": "node scripts/render-og.ts",
     "mcp:smoke": "node scripts/mcp-smoke.ts"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
   }
 }

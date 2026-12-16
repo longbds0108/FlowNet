@@ -67,7 +67,10 @@ const E = actor('fn-e', 'E')
 const alias = new Map([A, B, C, D, E].map((x) => [x.address, x.name]))
 const fn = new FlowNet(d, cfg, A.address)
 
-const utc = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
+const utc = new Date()
+  .toISOString()
+  .replace(/[-:]/g, '')
+  .replace(/\.\d+Z$/, 'Z')
 const runId = `${scenario}-${utc}`
 const tag = `R${utc.slice(2, 13)}${scenario.slice(0, 2).toUpperCase()}` // unique reference prefix per run
 
@@ -131,9 +134,7 @@ async function snapshot(invoices: Created[], wallets: Actor[]) {
 }
 
 function linesFrom(invoices: InvoiceView[], out: SolverOutput): PlanLine[] {
-  const lines = invoices
-    .map((inv, i) => ({ invoiceId: inv.id, expectedVersion: inv.version, applied: BigInt(out.applied[i]) }))
-    .filter((l) => l.applied > 0n)
+  const lines = invoices.map((inv, i) => ({ invoiceId: inv.id, expectedVersion: inv.version, applied: BigInt(out.applied[i]) })).filter((l) => l.applied > 0n)
   return sortLines(lines)
 }
 
@@ -148,12 +149,33 @@ async function proposePlan(proposer: Actor, created: Created[], budgets: Record<
   if (BigInt(out.cleared) === 0n) throw new Error('G = 0: nothing to propose (spec §7.1)')
   const nonce = randomNonce()
   const expiresAt = nowSec() + expiresIn
-  const local = planHash({ networkId: d.network_id, contract: d.flownet_contract_id, token: d.expected_sac_id, proposer: proposer.address, nonce, expiresAt, lines })
+  const local = planHash({
+    networkId: d.network_id,
+    contract: d.flownet_contract_id,
+    token: d.expected_sac_id,
+    proposer: proposer.address,
+    nonce,
+    expiresAt,
+    lines,
+  })
   const viewHash = await fn.onchainPlanHash(proposer.address, nonce, lines, expiresAt)
   if (viewHash !== local) throw new Error(`plan hash mismatch local ${local} chain ${viewHash}`)
   await fn.call(proposer, 'propose', [sc.address(proposer.address), sc.bytes32(nonce), sc.planLines(lines), sc.u64(expiresAt)], `propose (${proposer.name})`)
   const plan = (await fn.plan(local))!
-  return { hash: local, nonce, expiresAt, lines, plan, solver: { input: { invoices: solverInput.map(([a, b, r]) => [a, b, r.toString()]), funds: Object.fromEntries(Object.entries(budgets).map(([k, v]) => [k, v.toString()])) }, output: out } }
+  return {
+    hash: local,
+    nonce,
+    expiresAt,
+    lines,
+    plan,
+    solver: {
+      input: {
+        invoices: solverInput.map(([a, b, r]) => [a, b, r.toString()]),
+        funds: Object.fromEntries(Object.entries(budgets).map(([k, v]) => [k, v.toString()])),
+      },
+      output: out,
+    },
+  }
 }
 
 async function approve(plan: string, who: Actor) {
@@ -163,7 +185,13 @@ async function approve(plan: string, who: Actor) {
   return { wallet: who.name, address: who.address, tx_hash: tx.hash, ledger: tx.ledger, created_at: tx.created_at, vault_after: v }
 }
 
-function writeBundle(name: string, parts: Record<string, Record<string, unknown>>, extra: { plan_hash: string | null; solver_version: string | null; title: string; tcodes: string[] }, events: unknown[], metrics: [string, string | number | bigint][]) {
+function writeBundle(
+  name: string,
+  parts: Record<string, Record<string, unknown>>,
+  extra: { plan_hash: string | null; solver_version: string | null; title: string; tcodes: string[] },
+  events: unknown[],
+  metrics: [string, string | number | bigint][],
+) {
   const bundle = new Bundle(d.deployment_epoch, name)
   const ledgers = fn.txs.map((t) => t.ledger).filter((x): x is number => x !== null)
   bundle.json('manifest.json', {
@@ -214,7 +242,8 @@ async function main() {
   for (const w of [A, B, C]) {
     const v = await fn.vault(w.address)
     if (v.locked > 0n) throw new Error(`${w.name} has ${formatAmount(v.locked)} locked by an open plan: cancel or expire it first`)
-    if (v.available > 0n) await fn.call(w, 'withdraw', [sc.address(w.address), sc.i128(v.available)], `reset: withdraw ${formatAmount(v.available)} (${w.name})`)
+    if (v.available > 0n)
+      await fn.call(w, 'withdraw', [sc.address(w.address), sc.i128(v.available)], `reset: withdraw ${formatAmount(v.available)} (${w.name})`)
   }
 
   const created = await createInvoices([
@@ -226,7 +255,21 @@ async function main() {
   if (scenario === 'canonical') {
     // T01 on-chain: same pair, same reference in lower case -> same ID -> refused.
     const first = created[0]
-    await fn.expectRejected(B, 'create_invoice', [sc.address(B.address), sc.address(A.address), sc.bytes32(refDigest(first.reference.toLowerCase())), sc.bytes32(first.commitment), sc.i128(first.face), sc.u64(nowSec()), sc.bool(true)], 'DuplicateInvoice', 'duplicate reference, other case (T01)')
+    await fn.expectRejected(
+      B,
+      'create_invoice',
+      [
+        sc.address(B.address),
+        sc.address(A.address),
+        sc.bytes32(refDigest(first.reference.toLowerCase())),
+        sc.bytes32(first.commitment),
+        sc.i128(first.face),
+        sc.u64(nowSec()),
+        sc.bool(true),
+      ],
+      'DuplicateInvoice',
+      'duplicate reference, other case (T01)',
+    )
   }
 
   if (S.deposit > 0n) await fn.call(A, 'deposit', [sc.address(A.address), sc.i128(S.deposit)], `deposit ${formatAmount(S.deposit)} (A)`)
@@ -293,13 +336,18 @@ async function main() {
 
   let localDigest: string | null = null
   if (receipt) {
-    const byId = new Map(((after.invoices as unknown) as InvoiceView[]).map((v) => [v.id, v]))
+    const byId = new Map((after.invoices as unknown as InvoiceView[]).map((v) => [v.id, v]))
     localDigest = receiptDigest({
       plan: p.hash,
       settledAt: receipt.settledAt,
       totalApplied: receipt.totalApplied,
       totalPaid: receipt.totalPaid,
-      outcome: p.lines.map((l) => ({ invoiceId: l.invoiceId, applied: l.applied, remainingAfter: byId.get(l.invoiceId)!.remaining, versionAfter: byId.get(l.invoiceId)!.version })),
+      outcome: p.lines.map((l) => ({
+        invoiceId: l.invoiceId,
+        applied: l.applied,
+        remainingAfter: byId.get(l.invoiceId)!.remaining,
+        versionAfter: byId.get(l.invoiceId)!.version,
+      })),
     })
     if (localDigest !== receipt.digest) throw new Error(`receipt digest mismatch local ${localDigest} chain ${receipt.digest}`)
   }
@@ -310,7 +358,16 @@ async function main() {
     {
       'invoices.json': {
         wallets: Object.fromEntries([A, B, C].map((w) => [w.name, w.address])),
-        invoices: created.map((c) => ({ reference: c.reference, ref_digest: refDigest(c.reference), invoice_id: c.id, creditor: c.creditor.name, debtor: c.debtor.name, face: c.face, partial_ok: true, doc_commitment: c.commitment })),
+        invoices: created.map((c) => ({
+          reference: c.reference,
+          ref_digest: refDigest(c.reference),
+          invoice_id: c.id,
+          creditor: c.creditor.name,
+          debtor: c.debtor.name,
+          face: c.face,
+          partial_ok: true,
+          doc_commitment: c.commitment,
+        })),
       },
       'plan.json': {
         plan_hash: p.hash,
@@ -359,14 +416,23 @@ async function main() {
       source: 'testnet',
       tx_hashes: group2.txHashes,
     })
-    bundle.json('plan.json', { plan_hash: group2.hash, status: plan2?.status, approvals_bitmap: plan2?.approvals, members: plan2?.members.map((m) => ({ wallet: alias.get(m), address: m })), lines: plan2?.lines })
-    bundle.json('invoices.json', { invoices: group2.created.map((c) => ({ reference: c.reference, invoice_id: c.id, creditor: c.creditor.name, debtor: c.debtor.name, face: c.face })) })
+    bundle.json('plan.json', {
+      plan_hash: group2.hash,
+      status: plan2?.status,
+      approvals_bitmap: plan2?.approvals,
+      members: plan2?.members.map((m) => ({ wallet: alias.get(m), address: m })),
+      lines: plan2?.lines,
+    })
+    bundle.json('invoices.json', {
+      invoices: group2.created.map((c) => ({ reference: c.reference, invoice_id: c.id, creditor: c.creditor.name, debtor: c.debtor.name, face: c.face })),
+    })
     bundle.seal()
     console.log(`Evidence (group 2): ${bundle.dir}`)
   }
 
   console.log(`\n${fn.txs.length} transactions, ${fn.rejections.length} simulation-only rejections, fees ${fees} stroops`)
-  if (receipt) console.log(`receipt G=${formatAmount(receipt.totalApplied)} L=${formatAmount(receipt.totalPaid)} digest ${receipt.digest.slice(0, 16)}… (matches local)`)
+  if (receipt)
+    console.log(`receipt G=${formatAmount(receipt.totalApplied)} L=${formatAmount(receipt.totalPaid)} digest ${receipt.digest.slice(0, 16)}… (matches local)`)
   return dir
 }
 
@@ -375,4 +441,3 @@ main().catch((e) => {
   if (fn.txs.length) console.error(`Transactions already on chain: ${fn.txs.map((t) => t.hash).join(', ')}`)
   process.exit(1)
 })
-

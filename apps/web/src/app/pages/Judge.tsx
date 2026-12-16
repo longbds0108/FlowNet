@@ -22,7 +22,15 @@ const STATE_TONE: Record<string, string> = {
 }
 
 const CLONE = ['git clone https://github.com/longbds0108/FlowNet.git', 'cd FlowNet', 'npm ci && npm run dev'].join('\n')
-const CHECKS = ['npm test', 'npm run lint && npm run typecheck', 'npm run build && npm run check:branding', 'npm run verify:offline', 'cargo test', 'python3 test_solver.py', 'npm run e2e'].join('\n')
+const CHECKS = [
+  'npm test',
+  'npm run lint && npm run typecheck',
+  'npm run build && npm run check:branding',
+  'npm run verify:offline',
+  'cargo test',
+  'python3 test_solver.py',
+  'npm run e2e',
+].join('\n')
 
 /** Runs one real check on click and shows its rows. */
 function VerifyNow({ label, run }: { label: string; run: () => Promise<Row[]> }) {
@@ -33,7 +41,9 @@ function VerifyNow({ label, run }: { label: string; run: () => Promise<Row[]> })
     try {
       setRows(await run())
     } catch (e) {
-      setRows([{ id: 'rpc', status: 'MISSING', detail: `Testnet could not be read right now (${e instanceof Error ? e.message : String(e)}). Try again in a moment.` }])
+      setRows([
+        { id: 'rpc', status: 'MISSING', detail: `Testnet could not be read right now (${e instanceof Error ? e.message : String(e)}). Try again in a moment.` },
+      ])
     } finally {
       setBusy(false)
     }
@@ -57,7 +67,11 @@ function VerifyNow({ label, run }: { label: string; run: () => Promise<Row[]> })
               {rows.map((r, i) => (
                 <tr key={`${r.id}-${i}`}>
                   <td>
-                    <span className={`status status--${r.status === 'PASS' ? 'ok' : r.status === 'FAIL' ? 'error' : r.status === 'MISSING' ? 'warn' : 'muted'}`}>{r.status}</span>
+                    <span
+                      className={`status status--${r.status === 'PASS' ? 'ok' : r.status === 'FAIL' ? 'error' : r.status === 'MISSING' ? 'warn' : 'muted'}`}
+                    >
+                      {r.status}
+                    </span>
                   </td>
                   <td className="mono">{r.id}</td>
                   <td>{r.detail as ReactNode}</td>
@@ -85,9 +99,7 @@ export default function Judge() {
         title="For judges"
         lead="Everything needed to check this project in a few minutes. The checks run in your browser against Stellar Testnet, and every claim below points to something you can open or run."
       />
-      <Notice tone="warn">
-        Testnet prototype. It has not been audited, it uses no real money, and amounts are in FUSD, a simulated test asset.
-      </Notice>
+      <Notice tone="warn">Testnet prototype. It has not been audited, it uses no real money, and amounts are in FUSD, a simulated test asset.</Notice>
 
       <Card title="Live deployment">
         <dl className="stats judge-facts">
@@ -155,7 +167,8 @@ export default function Judge() {
           </div>
         </dl>
         <p className="muted">
-          To check the same bundle from a terminal, with no network: <span className="mono">npm run verify -- evidence/{DEPLOYMENT.canonical_bundle} --offline</span>
+          To check the same bundle from a terminal, with no network:{' '}
+          <span className="mono">npm run verify -- evidence/{DEPLOYMENT.canonical_bundle} --offline</span>
         </p>
       </Card>
 
@@ -176,8 +189,8 @@ export default function Judge() {
             <ul className="row-list">
               {area.items.map((it) => (
                 <li key={it.id}>
-                  <span className={`status status--${STATE_TONE[it.state] ?? 'muted'}`}>{STATE_LABEL[it.state] ?? it.state}</span>{' '}
-                  <span>{it.item}</span> <span className="muted">· {it.evidence}</span>
+                  <span className={`status status--${STATE_TONE[it.state] ?? 'muted'}`}>{STATE_LABEL[it.state] ?? it.state}</span> <span>{it.item}</span>{' '}
+                  <span className="muted">· {it.evidence}</span>
                 </li>
               ))}
             </ul>

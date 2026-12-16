@@ -93,21 +93,38 @@ export default function GroupInvite() {
             <table className="table table--cards">
               <caption className="sr-only">Invoices in the group</caption>
               <thead>
-                <tr><th>Invoice</th><th>Debtor → Creditor</th><th className="num">Remaining</th><th>Status</th></tr>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Debtor → Creditor</th>
+                  <th className="num">Remaining</th>
+                  <th>Status</th>
+                </tr>
               </thead>
               <tbody>
                 {view.found.map((i, k) =>
                   i ? (
                     <tr key={i.id}>
-                      <td data-label="Invoice" className="mono">{i.id.slice(0, 8)}…</td>
-                      <td data-label="Parties"><Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} /></td>
-                      <td data-label="Remaining" className="num"><Amount units={i.remaining} /></td>
-                      <td data-label="Status"><StatusBadge status={i.status} /></td>
+                      <td data-label="Invoice" className="mono">
+                        {i.id.slice(0, 8)}…
+                      </td>
+                      <td data-label="Parties">
+                        <Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} />
+                      </td>
+                      <td data-label="Remaining" className="num">
+                        <Amount units={i.remaining} />
+                      </td>
+                      <td data-label="Status">
+                        <StatusBadge status={i.status} />
+                      </td>
                     </tr>
                   ) : (
                     <tr key={`missing-${k}`}>
-                      <td data-label="Invoice" className="mono">{parsed.invoices[k].slice(0, 8)}…</td>
-                      <td data-label="Parties" colSpan={3} className="muted">Not on this contract ({DEPLOYMENT.flownet_contract_id.slice(0, 6)}…)</td>
+                      <td data-label="Invoice" className="mono">
+                        {parsed.invoices[k].slice(0, 8)}…
+                      </td>
+                      <td data-label="Parties" colSpan={3} className="muted">
+                        Not on this contract ({DEPLOYMENT.flownet_contract_id.slice(0, 6)}…)
+                      </td>
                     </tr>
                   ),
                 )}
@@ -123,7 +140,9 @@ export default function GroupInvite() {
             <p>
               Without any vault cash, the open invoices above net to <Amount units={view.netting.cleared} /> across {view.netting.plans.length} plan(s).
             </p>
-            <p className="field-hint">An estimate computed in this browser from the on-chain invoices. The contract checks every plan again when it is proposed.</p>
+            <p className="field-hint">
+              An estimate computed in this browser from the on-chain invoices. The contract checks every plan again when it is proposed.
+            </p>
           </>
         ) : (
           <Empty title="No open invoice in this group." />

@@ -141,17 +141,17 @@ export function LiquiditySimulator() {
                     <span className="sim-results__of">of {fmt(totalObligations)} FUSD</span>
                   </dd>
                   <dd className="sim-results__progress">
-                  <div
-                    className="progress progress--dark"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(result.clearedPct)}
-                    aria-label="Share of obligations cleared"
-                  >
-                    <div className="progress__fill" style={{ transform: `scaleX(${result.clearedPct / 100})` }} />
-                  </div>
-                  <span className="financial-number">{fmtPct(result.clearedPct)}</span>
+                    <div
+                      className="progress progress--dark"
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(result.clearedPct)}
+                      aria-label="Share of obligations cleared"
+                    >
+                      <div className="progress__fill" style={{ transform: `scaleX(${result.clearedPct / 100})` }} />
+                    </div>
+                    <span className="financial-number">{fmtPct(result.clearedPct)}</span>
                   </dd>
                 </dl>
                 <dl className="sim-results__row">
@@ -219,8 +219,8 @@ export function LiquiditySimulator() {
             </div>
           </div>
           <p className="sim-footnote">
-            Illustrative simulation using sample invoices. Network fees are excluded. The percentage is the share of invoice value cleared,
-            not a saving. Runs the project’s reference solver (solver.py, ported to TypeScript) locally.
+            Illustrative simulation using sample invoices. Network fees are excluded. The percentage is the share of invoice value cleared, not a saving. Runs
+            the project’s reference solver (solver.py, ported to TypeScript) locally.
           </p>
         </Reveal>
       </div>

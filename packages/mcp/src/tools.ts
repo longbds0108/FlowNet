@@ -102,7 +102,9 @@ export async function getInvoices(address: string) {
   }
   const invoices = []
   for (const id of ids) {
-    const native = await read(CHAIN, DEPLOYMENT.reader_account, 'get_invoice', [sc.bytes32(id)]).then(scValToNative).catch(() => null)
+    const native = await read(CHAIN, DEPLOYMENT.reader_account, 'get_invoice', [sc.bytes32(id)])
+      .then(scValToNative)
+      .catch(() => null)
     if (!native) continue
     const inv = invoiceFromNative(id, native as Record<string, unknown>)
     if (inv.creditor === me || inv.debtor === me) {
@@ -208,7 +210,8 @@ export async function verifyPlan(planHashInput: string) {
       wallets: p.members.length,
       lines: p.lines.length,
       hash_recomputes: recomputed === hash,
-      note: recomputed === hash ? 'The stored plan recomputes to this hash.' : 'DATA_MISMATCH: the stored plan does not recompute to this hash. Do not trust it.',
+      note:
+        recomputed === hash ? 'The stored plan recomputes to this hash.' : 'DATA_MISMATCH: the stored plan does not recompute to this hash. Do not trust it.',
     }
   } catch (e) {
     if (e instanceof ToolError && e.message.startsWith('No plan')) return { plan_hash: hash, found: false, note: e.message }
@@ -291,11 +294,14 @@ export async function verifyTx(txHashInput: string) {
   const hash = hash32(txHashInput, 'tx_hash')
   const r = await server(CHAIN).getTransaction(hash)
   const index = path.join(ROOT, 'apps/web/public/data/evidence-index.json')
-  const bundle = existsSync(index)
-    ? (JSON.parse(readFileSync(index, 'utf8')) as EvidenceIndex).bundles.find((b) => b.tx_hashes.includes(hash))
-    : undefined
+  const bundle = existsSync(index) ? (JSON.parse(readFileSync(index, 'utf8')) as EvidenceIndex).bundles.find((b) => b.tx_hashes.includes(hash)) : undefined
   if (r.status === rpc.Api.GetTransactionStatus.NOT_FOUND) {
-    return { tx_hash: hash, status: 'NOT_FOUND', note: 'Not on RPC: it never reached Testnet, or it is older than the RPC window.', bundle: bundle?.path ?? null }
+    return {
+      tx_hash: hash,
+      status: 'NOT_FOUND',
+      note: 'Not on RPC: it never reached Testnet, or it is older than the RPC window.',
+      bundle: bundle?.path ?? null,
+    }
   }
   return {
     tx_hash: hash,
@@ -316,7 +322,18 @@ export async function verifyBundle(dirInput: string) {
     throw new ToolError('Not an evidence bundle: no manifest.json in that folder.')
   }
   const v = await verify(dir, { offline: true })
-  return JSON.parse(toJson({ label: v.label, exit: v.exit, flags: v.flags, plan_status: v.plan_status, checks: v.checks.map((c) => ({ id: c.id, status: c.status, detail: c.detail })) }, 0))
+  return JSON.parse(
+    toJson(
+      {
+        label: v.label,
+        exit: v.exit,
+        flags: v.flags,
+        plan_status: v.plan_status,
+        checks: v.checks.map((c) => ({ id: c.id, status: c.status, detail: c.detail })),
+      },
+      0,
+    ),
+  )
 }
 
 export const ACTIONS = {
@@ -377,4 +394,3 @@ export async function buildUnsignedTx(action: string, params: ActionParams) {
     note: 'Unsigned. The envelope must be signed by the source account in its own wallet, then submitted. This server does not sign or submit.',
   }
 }
-

@@ -19,10 +19,26 @@ const WHO = [
 ]
 
 const WEEKS = [
-  { week: 1, title: 'Agree', text: 'Confirm the participants, the purpose and what is shared. Each participant consents in writing and creates a Testnet wallet.' },
-  { week: 2, title: 'Load and accept', text: 'Each creditor imports its invoices from a CSV, checks the preview and signs each row. Each debtor accepts or rejects its own invoices.' },
-  { week: 3, title: 'Plan and settle', text: 'The planner proposes plans in order. Every participant reviews its own change and approves the same hash. Settlement moves FUSD test tokens only.' },
-  { week: 4, title: 'Review', text: 'Verify every settlement from its evidence bundle, record what was hard to do, and decide whether to continue. Nothing here touches real money.' },
+  {
+    week: 1,
+    title: 'Agree',
+    text: 'Confirm the participants, the purpose and what is shared. Each participant consents in writing and creates a Testnet wallet.',
+  },
+  {
+    week: 2,
+    title: 'Load and accept',
+    text: 'Each creditor imports its invoices from a CSV, checks the preview and signs each row. Each debtor accepts or rejects its own invoices.',
+  },
+  {
+    week: 3,
+    title: 'Plan and settle',
+    text: 'The planner proposes plans in order. Every participant reviews its own change and approves the same hash. Settlement moves FUSD test tokens only.',
+  },
+  {
+    week: 4,
+    title: 'Review',
+    text: 'Verify every settlement from its evidence bundle, record what was hard to do, and decide whether to continue. Nothing here touches real money.',
+  },
 ]
 
 const PUBLIC_ON_CHAIN = [
@@ -55,7 +71,9 @@ export default function Pilot() {
         title="Pilot"
         lead="A four-week trial on Stellar Testnet with a small group that already owes each other money. It is a test with FUSD test tokens, not a commercial service."
       />
-      <Notice tone="warn">No pilot has been run. There are 0 pilot partners and 0 interviews so far. The groups below are candidates to approach, not customers.</Notice>
+      <Notice tone="warn">
+        No pilot has been run. There are 0 pilot partners and 0 interviews so far. The groups below are candidates to approach, not customers.
+      </Notice>
 
       <Card title="Who it might suit">
         <ul className="plain-list">
@@ -71,7 +89,9 @@ export default function Pilot() {
         <ol className="guide-steps">
           {WEEKS.map((s) => (
             <li key={s.week} className="guide-step">
-              <span className="guide-step__mark" aria-hidden="true">{s.week}</span>
+              <span className="guide-step__mark" aria-hidden="true">
+                {s.week}
+              </span>
               <div className="guide-step__body">
                 <div className="guide-step__title">{s.title}</div>
                 <p className="muted">{s.text}</p>
@@ -83,13 +103,24 @@ export default function Pilot() {
 
       <div className="pilot-grid">
         <Card title="Public on chain">
-          <ul className="plain-list">{PUBLIC_ON_CHAIN.map((x) => <li key={x}>{x}</li>)}</ul>
+          <ul className="plain-list">
+            {PUBLIC_ON_CHAIN.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
         </Card>
         <Card title="Kept off chain">
-          <ul className="plain-list">{OFF_CHAIN.map((x) => <li key={x}>{x}</li>)}</ul>
+          <ul className="plain-list">
+            {OFF_CHAIN.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
         </Card>
       </div>
-      <p className="muted">Privacy in one line: the chain shows amounts between wallets, not what the invoices are for. Anyone with the wallet addresses can still see the amounts, so only share addresses with consenting parties.</p>
+      <p className="muted">
+        Privacy in one line: the chain shows amounts between wallets, not what the invoices are for. Anyone with the wallet addresses can still see the amounts,
+        so only share addresses with consenting parties.
+      </p>
 
       <Card title="Get in touch">
         {PILOT_EMAIL ? (
@@ -100,11 +131,25 @@ export default function Pilot() {
               window.location.href = `mailto:${PILOT_EMAIL}?subject=${subject}&body=${body}`
             }}
           >
-            <label>Name<input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
-            <label>Organisation<input className="input" value={org} onChange={(e) => setOrg(e.target.value)} /></label>
-            <label>Role<input className="input" value={role} onChange={(e) => setRole(e.target.value)} /></label>
-            <label>What would you test?<textarea className="input" rows={4} value={msg} onChange={(e) => setMsg(e.target.value)} /></label>
-            <button className="btn btn--primary" type="submit">Open an email draft</button>
+            <label>
+              Name
+              <input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+            </label>
+            <label>
+              Organisation
+              <input className="input" value={org} onChange={(e) => setOrg(e.target.value)} />
+            </label>
+            <label>
+              Role
+              <input className="input" value={role} onChange={(e) => setRole(e.target.value)} />
+            </label>
+            <label>
+              What would you test?
+              <textarea className="input" rows={4} value={msg} onChange={(e) => setMsg(e.target.value)} />
+            </label>
+            <button className="btn btn--primary" type="submit">
+              Open an email draft
+            </button>
             <p className="field-hint">This opens your own email app with the text filled in. Nothing is collected or stored by FlowNet.</p>
           </form>
         ) : (
@@ -132,7 +177,10 @@ function LiquidityEstimate() {
     }
   })()
 
-  const result = rows && amount !== null ? planNetwork(rows, Object.fromEntries([...new Set(rows.flatMap((r) => [r.debtor, r.creditor]))].map((w) => [w, amount * UNIT]))) : null
+  const result =
+    rows && amount !== null
+      ? planNetwork(rows, Object.fromEntries([...new Set(rows.flatMap((r) => [r.debtor, r.creditor]))].map((w) => [w, amount * UNIT])))
+      : null
   const face = rows?.reduce((s, r) => s + r.remaining, 0n) ?? 0n
 
   const onFile = async (file: File) => {
@@ -145,30 +193,51 @@ function LiquidityEstimate() {
   return (
     <Card title="Liquidity estimate on your own invoices">
       <p className="muted">
-        Upload your invoices in the same CSV format as /invoices. The estimate runs in this browser and nothing is sent. It is an estimate on the data you enter, not market data, and not a promise of savings.
+        Upload your invoices in the same CSV format as /invoices. The estimate runs in this browser and nothing is sent. It is an estimate on the data you
+        enter, not market data, and not a promise of savings.
       </p>
-      <input className="input" type="file" accept=".csv,text/csv" aria-label="Invoices CSV for the estimate" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
+      <input
+        className="input"
+        type="file"
+        accept=".csv,text/csv"
+        aria-label="Invoices CSV for the estimate"
+        onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
+      />
       <label className="field-row">
         <span>Cash each wallet can put into the vault (FUSD)</span>
-        <input className="input input--sm mono" inputMode="decimal" value={liquidity} onChange={(e) => setLiquidity(e.target.value)} aria-invalid={amount === null} />
+        <input
+          className="input input--sm mono"
+          inputMode="decimal"
+          value={liquidity}
+          onChange={(e) => setLiquidity(e.target.value)}
+          aria-invalid={amount === null}
+        />
       </label>
       {amount === null && <Notice tone="error">Enter a number such as 0 or 2.5.</Notice>}
       {rows && (
         <>
-          <p className="muted">{fileName}: {rows.length} accepted row(s), {errors} row(s) with errors skipped.</p>
+          <p className="muted">
+            {fileName}: {rows.length} accepted row(s), {errors} row(s) with errors skipped.
+          </p>
           {result && (
             <dl className="stats">
-              <Stat label="Cleared (G)"><Amount units={result.cleared} /></Stat>
-              <Stat label="Vault cash needed (L)"><Amount units={result.funding} /></Stat>
+              <Stat label="Cleared (G)">
+                <Amount units={result.cleared} />
+              </Stat>
+              <Stat label="Vault cash needed (L)">
+                <Amount units={result.funding} />
+              </Stat>
               <Stat label="Cash not needed to move (G − L)" hint="Estimate">
                 <Amount units={result.cleared - result.funding} />
               </Stat>
-              <Stat label="Share of face value cleared">
-                {face === 0n ? '—' : `${((Number(result.cleared) / Number(face)) * 100).toFixed(0)}%`}
-              </Stat>
+              <Stat label="Share of face value cleared">{face === 0n ? '—' : `${((Number(result.cleared) / Number(face)) * 100).toFixed(0)}%`}</Stat>
             </dl>
           )}
-          {result && <p className="muted">Of {formatAmount(face)} FUSD face value in your file. “Cash not needed to move” is cleared value minus the cash that must actually be funded.</p>}
+          {result && (
+            <p className="muted">
+              Of {formatAmount(face)} FUSD face value in your file. “Cash not needed to move” is cleared value minus the cash that must actually be funded.
+            </p>
+          )}
         </>
       )}
     </Card>

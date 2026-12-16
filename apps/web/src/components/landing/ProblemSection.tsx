@@ -30,12 +30,7 @@ export function ProblemSection() {
             {problems.map((p, i) => {
               const Icon = icons[i]
               return (
-                <li
-                  key={p.n}
-                  ref={register(i)}
-                  className={`problem-item${active === i ? ' is-active' : ''}`}
-                  onMouseEnter={() => setActive(i)}
-                >
+                <li key={p.n} ref={register(i)} className={`problem-item${active === i ? ' is-active' : ''}`} onMouseEnter={() => setActive(i)}>
                   <button type="button" className="problem-item__btn" aria-pressed={active === i} onClick={() => setActive(i)}>
                     <span className="problem-item__n mono">{p.n}</span>
                     <span className="problem-item__icon">

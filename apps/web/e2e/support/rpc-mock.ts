@@ -119,8 +119,7 @@ const CORS = {
 const u64 = (v: string) => nativeToScVal(BigInt(v), { type: 'u64' })
 const i128 = (v: string | bigint) => nativeToScVal(BigInt(v), { type: 'i128' })
 const sym = (k: string, val: xdr.ScVal) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(k), val })
-const map = (entries: [string, xdr.ScVal][]) =>
-  xdr.ScVal.scvMap([...entries].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => sym(k, v)))
+const map = (entries: [string, xdr.ScVal][]) => xdr.ScVal.scvMap([...entries].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => sym(k, v)))
 
 /** The contract's Plan struct as a contracttype map (keys sorted, as Soroban requires). */
 function planScVal(p: BundlePlan): xdr.ScVal {
@@ -200,7 +199,13 @@ function contractView(fn: string, args: xdr.ScVal[]): Reply {
     const inv = INVOICES.get(id)
     return inv ? { ok: invoiceScVal(inv) } : { err: 114 }
   }
-  if (fn === 'get_vault') return { ok: map([['available', i128('0')], ['locked', i128('0')]]) }
+  if (fn === 'get_vault')
+    return {
+      ok: map([
+        ['available', i128('0')],
+        ['locked', i128('0')],
+      ]),
+    }
   if (fn === 'get_receipt') {
     const hash = Buffer.from(scValToNative(args[0]) as Uint8Array).toString('hex')
     const r = RECEIPTS.get(hash)
@@ -302,7 +307,8 @@ function answer(method: string, params: Record<string, unknown>): unknown {
     case 'simulateTransaction': {
       const tx = TransactionBuilder.fromXDR(params.transaction, DEPLOYMENT.network_passphrase) as Transaction
       const op = tx.operations[0] as Operation.InvokeHostFunction
-      const call = field<{ functionName: unknown; args: unknown }>(op.func, 'invokeContract') ?? field<{ functionName: unknown; args: unknown }>(op.func, 'value')
+      const call =
+        field<{ functionName: unknown; args: unknown }>(op.func, 'invokeContract') ?? field<{ functionName: unknown; args: unknown }>(op.func, 'value')
       const fn = String(field<Uint8Array | string>(call, 'functionName'))
       const reply = contractView(fn, field<xdr.ScVal[]>(call, 'args'))
       if ('err' in reply) {
@@ -355,16 +361,32 @@ export async function mockTestnet(page: Page, opts: MockOptions = {}): Promise<{
       result = answer(body.method, body.params)
     } catch (e) {
       console.error('[rpc-mock]', body.method, String(e))
-      return route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ jsonrpc: '2.0', id: body.id, error: { code: -32603, message: `mock failed: ${String(e)}` } }) })
+      return route.fulfill({
+        status: 200,
+        headers: CORS,
+        contentType: 'application/json',
+        body: JSON.stringify({ jsonrpc: '2.0', id: body.id, error: { code: -32603, message: `mock failed: ${String(e)}` } }),
+      })
     }
     if (result === undefined) {
       unmocked.push(body.method)
-      return route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ jsonrpc: '2.0', id: body.id, error: { code: -32601, message: `not mocked: ${body.method}` } }) })
+      return route.fulfill({
+        status: 200,
+        headers: CORS,
+        contentType: 'application/json',
+        body: JSON.stringify({ jsonrpc: '2.0', id: body.id, error: { code: -32601, message: `not mocked: ${body.method}` } }),
+      })
     }
     return route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ jsonrpc: '2.0', id: body.id, result }) })
   })
   const horizon = new URL(DEPLOYMENT.horizon_url).origin
-  await page.route(`${horizon}/**`, (route) => route.fulfill({ status: 404, headers: CORS, contentType: 'application/json', body: '{"status":404,"title":"Resource Missing"}' }))
-  return { unmocked, get rejected() { return rejected } }
+  await page.route(`${horizon}/**`, (route) =>
+    route.fulfill({ status: 404, headers: CORS, contentType: 'application/json', body: '{"status":404,"title":"Resource Missing"}' }),
+  )
+  return {
+    unmocked,
+    get rejected() {
+      return rejected
+    },
+  }
 }
-

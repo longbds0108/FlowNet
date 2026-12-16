@@ -32,8 +32,15 @@ export class Bundle {
 
   /** SHA256SUMS over every file except itself, sorted by name. */
   seal() {
-    const files = readdirSync(this.dir).filter((f) => f !== 'SHA256SUMS').sort()
-    const lines = files.map((f) => `${createHash('sha256').update(readFileSync(path.join(this.dir, f))).digest('hex')}  ${f}`)
+    const files = readdirSync(this.dir)
+      .filter((f) => f !== 'SHA256SUMS')
+      .sort()
+    const lines = files.map(
+      (f) =>
+        `${createHash('sha256')
+          .update(readFileSync(path.join(this.dir, f)))
+          .digest('hex')}  ${f}`,
+    )
     writeFileSync(path.join(this.dir, 'SHA256SUMS'), lines.join('\n') + '\n')
   }
 }

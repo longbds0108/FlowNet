@@ -89,7 +89,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const watch = useCallback((a: string) => {
     const v = a.trim()
     if (!StrKey.isValidEd25519PublicKey(v)) return false
-    if (localStorage.getItem(KIT_ADDRESS_KEY)) walletKit().then((m) => m.kit().disconnect()).catch(() => {})
+    if (localStorage.getItem(KIT_ADDRESS_KEY))
+      walletKit()
+        .then((m) => m.kit().disconnect())
+        .catch(() => {})
     setAddress(v)
     setName(null)
     setPassphrase(null)
@@ -100,7 +103,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const disconnect = useCallback(() => {
-    if (localStorage.getItem(KIT_ADDRESS_KEY)) walletKit().then((m) => m.kit().disconnect()).catch(() => {})
+    if (localStorage.getItem(KIT_ADDRESS_KEY))
+      walletKit()
+        .then((m) => m.kit().disconnect())
+        .catch(() => {})
     setAddress(null)
     setName(null)
     setStatus('disconnected')

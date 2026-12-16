@@ -71,7 +71,9 @@ export function hasBeforeSnapshot(hash: string): boolean {
 export async function buildSettledBundle(plan: PlanView, share: 'public' | 'private' = 'private'): Promise<UiBundle> {
   const raw = localStorage.getItem(key(plan.hash))
   if (!raw) {
-    throw new Error('This browser did not record the state before settlement, so a complete bundle cannot be built here. Export from the browser that sent Settle.')
+    throw new Error(
+      'This browser did not record the state before settlement, so a complete bundle cannot be built here. Export from the browser that sent Settle.',
+    )
   }
   const before = JSON.parse(raw) as UiSnapshot
   const after = await readSnapshot(plan)

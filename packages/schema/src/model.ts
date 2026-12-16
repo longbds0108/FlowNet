@@ -80,10 +80,7 @@ export interface WalletChange {
   receivableAfter: bigint
 }
 
-export function walletChanges(
-  lines: AppliedLine[],
-  byId: Map<string, Pick<InvoiceView, 'creditor' | 'debtor' | 'remaining'>>,
-): WalletChange[] {
+export function walletChanges(lines: AppliedLine[], byId: Map<string, Pick<InvoiceView, 'creditor' | 'debtor' | 'remaining'>>): WalletChange[] {
   const p = participants(lines, byId)
   return p.members.map((address, i) => {
     let payableBefore = 0n

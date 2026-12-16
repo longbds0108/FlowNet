@@ -45,24 +45,24 @@ export function HowItWorks() {
               <span className="how__rail-fill" />
             </span>
             <ol className="how__steps">
-            {steps.map((s, i) => (
-              <li key={s.n} ref={register(i)} className={`how-step${active === i ? ' is-active' : ''}${i < active ? ' is-done' : ''}`}>
-                <span className="how-step__num mono" aria-hidden="true">
-                  {s.n}
-                </span>
-                <div className="how-step__content">
-                  <div className="how-step__mobile-art" aria-hidden="true">
-                    <StepArtwork step={i} />
+              {steps.map((s, i) => (
+                <li key={s.n} ref={register(i)} className={`how-step${active === i ? ' is-active' : ''}${i < active ? ' is-done' : ''}`}>
+                  <span className="how-step__num mono" aria-hidden="true">
+                    {s.n}
+                  </span>
+                  <div className="how-step__content">
+                    <div className="how-step__mobile-art" aria-hidden="true">
+                      <StepArtwork step={i} />
+                    </div>
+                    <h3 className="how-step__title">
+                      <span className="sr-only">Step {i + 1}: </span>
+                      {s.title}
+                    </h3>
+                    <p className="how-step__body">{s.body}</p>
+                    <p className="how-step__detail">{s.detail}</p>
                   </div>
-                  <h3 className="how-step__title">
-                    <span className="sr-only">Step {i + 1}: </span>
-                    {s.title}
-                  </h3>
-                  <p className="how-step__body">{s.body}</p>
-                  <p className="how-step__detail">{s.detail}</p>
-                </div>
-              </li>
-            ))}
+                </li>
+              ))}
             </ol>
           </div>
         </div>

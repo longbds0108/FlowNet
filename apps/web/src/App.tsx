@@ -47,7 +47,13 @@ export default function App() {
   if (path === '/' || path === '/index.html') return <Landing />
   return (
     <MotionConfig reducedMotion="user">
-      <Suspense fallback={<div className="app-boot" role="status">Loading FlowNet…</div>}>
+      <Suspense
+        fallback={
+          <div className="app-boot" role="status">
+            Loading FlowNet…
+          </div>
+        }
+      >
         <AppRoot />
       </Suspense>
     </MotionConfig>

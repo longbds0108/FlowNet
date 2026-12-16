@@ -35,10 +35,7 @@ test('T06: an unhealthy RPC and a protocol mismatch both block', () => {
 test('T06: a missing account, a missing trustline and an unauthorised trustline each block', () => {
   assert.deepEqual(trustlineProblems(asset, { exists: false, trustline: null }), ['account does not exist on Testnet'])
   assert.match(trustlineProblems(asset, { exists: true, trustline: null })[0], /no trustline to FUSD issued by GC4EUOTY/)
-  assert.match(
-    trustlineProblems(asset, { exists: true, trustline: { balance: '0', limit: '100', authorized: false } })[0],
-    /not authorised/,
-  )
+  assert.match(trustlineProblems(asset, { exists: true, trustline: { balance: '0', limit: '100', authorized: false } })[0], /not authorised/)
   assert.deepEqual(trustlineProblems(asset, { exists: true, trustline: { balance: '5', limit: '100', authorized: true } }), [])
 })
 

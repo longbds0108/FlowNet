@@ -99,7 +99,8 @@ export function TxProvider({ children }: { children: ReactNode }) {
         req.onConfirmed?.(res)
         chain.refresh()
       } else if (res.status === 'UNCONFIRMED') setPhase({ k: 'unconfirmed', hash: res.hash, envelope: res.envelopeXdr })
-      else setPhase({ k: 'failed', message: 'The network recorded the transaction as FAILED. Balances were not changed by FlowNet; check fees.', hash: res.hash })
+      else
+        setPhase({ k: 'failed', message: 'The network recorded the transaction as FAILED. Balances were not changed by FlowNet; check fees.', hash: res.hash })
     } catch (e) {
       setPhase({ k: 'failed', message: e instanceof Error ? e.message : String(e) })
     }
@@ -204,7 +205,8 @@ export function TxProvider({ children }: { children: ReactNode }) {
 
             {phase.k === 'preparing' && (
               <p className="tx-status">
-                <Loader2 className="spin" size={16} /> {req.operation ? 'Building the transaction.' : 'Simulating on Testnet. Only an estimate until the network confirms.'}
+                <Loader2 className="spin" size={16} />{' '}
+                {req.operation ? 'Building the transaction.' : 'Simulating on Testnet. Only an estimate until the network confirms.'}
               </p>
             )}
             {phase.k === 'blocked' && (
@@ -218,7 +220,10 @@ export function TxProvider({ children }: { children: ReactNode }) {
                   <div>
                     <dt>Estimated fee</dt>
                     <dd>
-                      {stroopsToXlm(phase.prepared.fee)} XLM <span className="muted">(resource fee {stroopsToXlm(phase.prepared.minResourceFee)} XLM, paid in XLM, separate from {DEPLOYMENT.asset.code})</span>
+                      {stroopsToXlm(phase.prepared.fee)} XLM{' '}
+                      <span className="muted">
+                        (resource fee {stroopsToXlm(phase.prepared.minResourceFee)} XLM, paid in XLM, separate from {DEPLOYMENT.asset.code})
+                      </span>
                     </dd>
                   </div>
                   <div>
@@ -249,7 +254,8 @@ export function TxProvider({ children }: { children: ReactNode }) {
             )}
             {phase.k === 'submitted' && (
               <p className="tx-status">
-                <Loader2 className="spin" size={16} /> Sent. Waiting for the network to confirm <span className="mono">{phase.hash.slice(0, 12)}…</span>. The hash is saved; you can close this window.
+                <Loader2 className="spin" size={16} /> Sent. Waiting for the network to confirm <span className="mono">{phase.hash.slice(0, 12)}…</span>. The
+                hash is saved; you can close this window.
               </p>
             )}
             {phase.k === 'done' && (

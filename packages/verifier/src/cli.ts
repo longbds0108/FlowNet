@@ -31,7 +31,10 @@ export function isBundleTarget(p: string): boolean {
 
 export function loadBundle(target: string): Bundle {
   if (isFile(target)) return bundleFrom(path.basename(target), entriesFromUiBundle(readFileSync(target, 'utf8')))
-  return bundleFrom(path.basename(target), readdirSync(target).map((f) => [f, new Uint8Array(readFileSync(path.join(target, f)))]))
+  return bundleFrom(
+    path.basename(target),
+    readdirSync(target).map((f) => [f, new Uint8Array(readFileSync(path.join(target, f)))]),
+  )
 }
 
 export async function verify(dir: string, opts: { offline?: boolean; rpcUrl?: string } = {}): Promise<Verdict> {
@@ -51,7 +54,10 @@ async function main() {
   if (args.includes('--write') && isFile(target)) {
     console.error('--write needs a bundle directory; a bundle file is read but not changed.')
   } else if (args.includes('--write')) {
-    writeFileSync(path.join(target, 'verification.json'), toJson({ verifier: '@flownet/verifier 0.1.0', checked_at_utc: new Date().toISOString(), ...v }) + '\n')
+    writeFileSync(
+      path.join(target, 'verification.json'),
+      toJson({ verifier: '@flownet/verifier 0.1.0', checked_at_utc: new Date().toISOString(), ...v }) + '\n',
+    )
   }
   if (args.includes('--json')) {
     console.log(toJson(v))

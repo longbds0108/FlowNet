@@ -89,8 +89,7 @@ export function HeroSettlementGraph() {
   const showFlow = phase >= 3 && phase <= 5 && !reduced
   const sequenceRunning = phase > 0 && phase < 6
 
-  const engineLabel =
-    phase === 4 ? 'Calculating plan…' : phase === 5 ? 'Applying plan' : done && view === 'after' ? 'Plan applied' : 'Settlement engine'
+  const engineLabel = phase === 4 ? 'Calculating plan…' : phase === 5 ? 'Applying plan' : done && view === 'after' ? 'Plan applied' : 'Settlement engine'
 
   return (
     <div
@@ -171,11 +170,7 @@ export function HeroSettlementGraph() {
               <g key={inv.id} className={`edge${phase >= 2 ? ' is-drawn' : ''}${cleared ? ' is-cleared' : ''}`}>
                 <path d={cubicPath(curve)} className="edge__track" />
                 <path d={cubicPath(curve)} className="edge__line" pathLength={1} style={{ strokeWidth: widthFor(amount) }} />
-                <path
-                  d="M-5 -4.5 L2 0 L-5 4.5"
-                  className="edge__arrow"
-                  transform={`translate(${ax} ${ay}) rotate(${cubicAngle(curve, 0.3)})`}
-                />
+                <path d="M-5 -4.5 L2 0 L-5 4.5" className="edge__arrow" transform={`translate(${ax} ${ay}) rotate(${cubicAngle(curve, 0.3)})`} />
                 {showFlow && (
                   <circle r="3.2" className="edge__dot">
                     <animateMotion dur="2.2s" repeatCount="indefinite" path={cubicPath(curve)} />
@@ -186,7 +181,10 @@ export function HeroSettlementGraph() {
           })}
 
           {/* Settlement engine: layered geometry around the mark. */}
-          <g className={`engine${phase >= 4 ? ' is-active' : ''}${phase === 4 ? ' is-computing' : ''}`} transform={`translate(${enginePos[0]} ${enginePos[1]})`}>
+          <g
+            className={`engine${phase >= 4 ? ' is-active' : ''}${phase === 4 ? ' is-computing' : ''}`}
+            transform={`translate(${enginePos[0]} ${enginePos[1]})`}
+          >
             <circle r="58" className="engine__halo" />
             <g className="engine__ring">
               <rect x="-44" y="-44" width="88" height="88" rx="22" transform="rotate(45)" className="engine__layer engine__layer--1" />
@@ -282,7 +280,14 @@ export function HeroSettlementGraph() {
           </dd>
         </dl>
         <div className="hero-summary__progress">
-          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase >= 5 ? Math.round(result.clearedPct) : 0} aria-label="Share of obligations cleared">
+          <div
+            className="progress"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={phase >= 5 ? Math.round(result.clearedPct) : 0}
+            aria-label="Share of obligations cleared"
+          >
             <div className="progress__fill" style={{ transform: `scaleX(${phase >= 5 ? result.clearedPct / 100 : 0})` }} />
           </div>
           <p>
@@ -296,8 +301,8 @@ export function HeroSettlementGraph() {
       <p className="sr-only">
         Before settlement: A owes B 10,000, B owes C 8,000 and C owes A 7,000 FUSD. With 1,000 FUSD from A, the plan applies
         {` ${fmt(appliedBy.I1)}, ${fmt(appliedBy.I2)} and ${fmt(appliedBy.I3)} `}
-        to the three invoices. Afterwards A still owes B 2,000 FUSD; the other two invoices are paid. A pays 1,000 net and C receives 1,000 net. B
-        moves no money.
+        to the three invoices. Afterwards A still owes B 2,000 FUSD; the other two invoices are paid. A pays 1,000 net and C receives 1,000 net. B moves no
+        money.
       </p>
     </div>
   )

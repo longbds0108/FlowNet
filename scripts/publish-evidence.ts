@@ -47,16 +47,21 @@ for (const epoch of readdirSync(SRC).sort()) {
 
     const v = await verify(dir, { offline })
     const checked = new Date().toISOString()
-    writeFileSync(path.join(dest, 'verification.json'), toJson({ verifier: '@flownet/verifier 0.1.0', checked_at_utc: checked, mode: offline ? 'offline' : 'online', ...v }) + '\n')
+    writeFileSync(
+      path.join(dest, 'verification.json'),
+      toJson({ verifier: '@flownet/verifier 0.1.0', checked_at_utc: checked, mode: offline ? 'offline' : 'online', ...v }) + '\n',
+    )
 
     const metricsFile = path.join(dir, 'metrics.csv')
-    const metrics = !existsSync(metricsFile) ? {} : Object.fromEntries(
-      readFileSync(metricsFile, 'utf8')
-        .trim()
-        .split('\n')
-        .slice(1)
-        .map((l) => l.split(',')),
-    )
+    const metrics = !existsSync(metricsFile)
+      ? {}
+      : Object.fromEntries(
+          readFileSync(metricsFile, 'utf8')
+            .trim()
+            .split('\n')
+            .slice(1)
+            .map((l) => l.split(',')),
+        )
     index.push({
       epoch,
       run_id: run,
@@ -113,7 +118,10 @@ if (existsSync(UI_SRC)) {
   }
 }
 
-writeFileSync(path.join(ROOT, 'apps/web/public/data/evidence-index.json'), toJson({ generated_at_utc: new Date().toISOString(), bundles: index, ui_runs: uiRuns }) + '\n')
+writeFileSync(
+  path.join(ROOT, 'apps/web/public/data/evidence-index.json'),
+  toJson({ generated_at_utc: new Date().toISOString(), bundles: index, ui_runs: uiRuns }) + '\n',
+)
 
 // Local (non-chain) reference data shown on /benchmark.
 mkdirSync(DATA, { recursive: true })

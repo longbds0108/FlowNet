@@ -43,20 +43,33 @@ const live = await preflight(cfg, d.protocol_version)
 record('live preflight on the configured Testnet RPC', live.problems)
 
 // 2. A wallet or RPC on Mainnet is refused.
-record('preflight against a Mainnet passphrase', evaluatePreflight(cfg, { healthStatus: 'healthy', passphrase: 'Public Global Stellar Network ; September 2015', protocolVersion: d.protocol_version }, d.protocol_version).problems)
+record(
+  'preflight against a Mainnet passphrase',
+  evaluatePreflight(
+    cfg,
+    { healthStatus: 'healthy', passphrase: 'Public Global Stellar Network ; September 2015', protocolVersion: d.protocol_version },
+    d.protocol_version,
+  ).problems,
+)
 
 // 3. Demo wallet A has the real trustline: allowed.
 const A = d.demo_wallets.A as string
 record(`demo wallet A, real ${asset.code} issuer`, trustlineProblems(asset, await facts(d.horizon_url, A, asset.code, asset.issuer)))
 
 // 4. Wrong issuer: the same code from another account has no trustline: blocked.
-record('demo wallet A, wrong issuer', trustlineProblems({ code: asset.code, issuer: d.reader_account }, await facts(d.horizon_url, A, asset.code, d.reader_account)))
+record(
+  'demo wallet A, wrong issuer',
+  trustlineProblems({ code: asset.code, issuer: d.reader_account }, await facts(d.horizon_url, A, asset.code, d.reader_account)),
+)
 
 // 5. Account that was never funded: blocked.
 const fresh = Keypair.random().publicKey()
 record('unfunded account', trustlineProblems(asset, await facts(d.horizon_url, fresh, asset.code, asset.issuer)))
 
-const utc = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
+const utc = new Date()
+  .toISOString()
+  .replace(/[-:]/g, '')
+  .replace(/\.\d+Z$/, 'Z')
 const dir = path.join(ROOT, 'evidence', 'scenarios')
 mkdirSync(dir, { recursive: true })
 const file = path.join(dir, `t06-${utc}.json`)

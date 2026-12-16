@@ -94,8 +94,26 @@ test('a bundle built from chain state passes every bundle check', () => {
   assert.equal(bundle.signed_via, 'web-ui')
   const checks = checksOf(JSON.stringify(bundle))
   const failed = checks.filter((c) => c.status === 'FAIL')
-  assert.deepEqual(failed.map((c) => `${c.id}: ${c.detail}`), [])
-  for (const id of ['checksums', 'manifest.fields', 'manifest.network_id', 'data_class', 'invoices.ids', 'plan.hash', 'plan.lines', 'plan.balance', 'residuals', 'receipt.totals', 'receipt.digest', 'token.movements', 'solvency', 'funding']) {
+  assert.deepEqual(
+    failed.map((c) => `${c.id}: ${c.detail}`),
+    [],
+  )
+  for (const id of [
+    'checksums',
+    'manifest.fields',
+    'manifest.network_id',
+    'data_class',
+    'invoices.ids',
+    'plan.hash',
+    'plan.lines',
+    'plan.balance',
+    'residuals',
+    'receipt.totals',
+    'receipt.digest',
+    'token.movements',
+    'solvency',
+    'funding',
+  ]) {
     assert.equal(checks.find((c) => c.id === id)?.status, 'PASS', id)
   }
 })
@@ -159,7 +177,10 @@ test('the verifier reads an exported bundle file offline and says VERIFIED_LOCAL
   const file = path.join(dir, 'flownet-ui-bundle.json')
   writeFileSync(file, JSON.stringify(buildUiBundle(scenario()), null, 2))
   const v = await verify(file, { offline: true })
-  assert.deepEqual(v.checks.filter((c) => c.status === 'FAIL').map((c) => c.id), [])
+  assert.deepEqual(
+    v.checks.filter((c) => c.status === 'FAIL').map((c) => c.id),
+    [],
+  )
   assert.equal(v.label, 'VERIFIED_LOCAL')
   assert.equal(v.exit, 0)
 })

@@ -14,11 +14,21 @@ function Checks({ rows }: { rows: Row[] }) {
   return (
     <div className="table-wrap">
       <table className="table">
-        <thead><tr><th>Result</th><th>Check</th><th>Detail</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Result</th>
+            <th>Check</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${r.id}-${i}`}>
-              <td><span className={`status status--${r.status === 'PASS' ? 'ok' : r.status === 'FAIL' ? 'error' : r.status === 'MISSING' ? 'warn' : 'muted'}`}>{r.status}</span></td>
+              <td>
+                <span className={`status status--${r.status === 'PASS' ? 'ok' : r.status === 'FAIL' ? 'error' : r.status === 'MISSING' ? 'warn' : 'muted'}`}>
+                  {r.status}
+                </span>
+              </td>
               <td className="mono">{r.id}</td>
               <td>{r.detail}</td>
             </tr>
@@ -34,7 +44,12 @@ function VerdictView({ v, title }: { v: Verdict; title: string }) {
     <Card title={title} actions={<span className={`status status--${VERDICT_TONE[v.label] ?? 'muted'}`}>{v.label}</span>}>
       <p className="muted">
         Exit code {v.exit} · plan status {v.plan_status ?? 'unknown'}
-        {v.flags.length > 0 && <> · <span className="mono">{v.flags.join(' · ')}</span></>}
+        {v.flags.length > 0 && (
+          <>
+            {' '}
+            · <span className="mono">{v.flags.join(' · ')}</span>
+          </>
+        )}
       </p>
       <Checks rows={v.checks.map((c) => ({ id: `${c.source}:${c.id}`, status: c.status, detail: c.detail }))} />
     </Card>
@@ -74,19 +89,42 @@ function ByPlan({ initial }: { initial: string }) {
   }, [initial])
   return (
     <Card title="By plan hash">
-      <form className="inline-form" onSubmit={(e) => { e.preventDefault(); navigate(`/verify?plan=${hash.trim().toLowerCase()}`, { replace: true }); run(hash.trim().toLowerCase()) }}>
-        <label htmlFor="v-plan" className="sr-only">Plan hash</label>
+      <form
+        className="inline-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          navigate(`/verify?plan=${hash.trim().toLowerCase()}`, { replace: true })
+          run(hash.trim().toLowerCase())
+        }}
+      >
+        <label htmlFor="v-plan" className="sr-only">
+          Plan hash
+        </label>
         <input id="v-plan" className="input mono" placeholder="64-character plan hash" value={hash} onChange={(e) => setHash(e.target.value)} />
-        <button className="btn btn--primary" disabled={busy}>{busy ? 'Checking…' : 'Check'}</button>
+        <button className="btn btn--primary" disabled={busy}>
+          {busy ? 'Checking…' : 'Check'}
+        </button>
       </form>
       {error && <Notice tone="error">{error}</Notice>}
       {state && (
         <>
           <Checks rows={state.rows} />
           <p className="muted">
-            {state.tx && <><a href={explorerTx(state.tx)} target="_blank" rel="noreferrer">Settle transaction <ExternalLink size={11} /></a> · </>}
+            {state.tx && (
+              <>
+                <a href={explorerTx(state.tx)} target="_blank" rel="noreferrer">
+                  Settle transaction <ExternalLink size={11} />
+                </a>{' '}
+                ·{' '}
+              </>
+            )}
             <Link to={`/settlements/${hash.trim().toLowerCase()}`}>Open plan</Link>
-            {state.bundle && <> · <Link to={`/verify?bundle=${encodeURIComponent(state.bundle.path)}`}>Verify its evidence bundle</Link></>}
+            {state.bundle && (
+              <>
+                {' '}
+                · <Link to={`/verify?bundle=${encodeURIComponent(state.bundle.path)}`}>Verify its evidence bundle</Link>
+              </>
+            )}
           </p>
         </>
       )}
@@ -123,17 +161,34 @@ function ByTx() {
   }
   return (
     <Card title="By transaction hash">
-      <form className="inline-form" onSubmit={(e) => { e.preventDefault(); run() }}>
-        <label htmlFor="v-tx" className="sr-only">Transaction hash</label>
+      <form
+        className="inline-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          run()
+        }}
+      >
+        <label htmlFor="v-tx" className="sr-only">
+          Transaction hash
+        </label>
         <input id="v-tx" className="input mono" placeholder="64-character transaction hash" value={hash} onChange={(e) => setHash(e.target.value)} />
-        <button className="btn btn--primary" disabled={busy}>{busy ? 'Checking…' : 'Check'}</button>
+        <button className="btn btn--primary" disabled={busy}>
+          {busy ? 'Checking…' : 'Check'}
+        </button>
       </form>
       {out && (
         <>
           <Checks rows={out.rows} />
           <p className="muted">
-            <a href={explorerTx(hash.trim().toLowerCase())} target="_blank" rel="noreferrer">Explorer <ExternalLink size={11} /></a>
-            {out.bundle && <> · part of <Link to={`/verify?bundle=${encodeURIComponent(out.bundle.path)}`}>{out.bundle.run_id}</Link></>}
+            <a href={explorerTx(hash.trim().toLowerCase())} target="_blank" rel="noreferrer">
+              Explorer <ExternalLink size={11} />
+            </a>
+            {out.bundle && (
+              <>
+                {' '}
+                · part of <Link to={`/verify?bundle=${encodeURIComponent(out.bundle.path)}`}>{out.bundle.run_id}</Link>
+              </>
+            )}
           </p>
         </>
       )}
@@ -175,11 +230,11 @@ function ByBundle({ initial }: { initial: string | null }) {
             if (live) return runEntries(initial.split('/').pop() ?? 'ui bundle', entriesFromUiBundle(text))
           })
       : loadIndex().then(async (idx) => {
-        const entry = idx.bundles.find((b) => b.path === initial)
-        if (!entry) throw new Error(`No published bundle at ${initial}`)
-        const files = await fetchBundleFiles(entry)
-        if (live) await runEntries(entry.run_id, files)
-      })
+          const entry = idx.bundles.find((b) => b.path === initial)
+          if (!entry) throw new Error(`No published bundle at ${initial}`)
+          const files = await fetchBundleFiles(entry)
+          if (live) await runEntries(entry.run_id, files)
+        })
     load.catch((e) => live && setError(e instanceof Error ? e.message : String(e)))
     return () => {
       live = false
@@ -190,7 +245,10 @@ function ByBundle({ initial }: { initial: string | null }) {
   return (
     <>
       <Card title="Evidence bundle">
-        <p>Select every file of one bundle folder (manifest.json, SHA256SUMS and the rest), or one bundle file exported from the web app (flownet-ui-bundle-….json). Files are read in this browser and never uploaded anywhere.</p>
+        <p>
+          Select every file of one bundle folder (manifest.json, SHA256SUMS and the rest), or one bundle file exported from the web app
+          (flownet-ui-bundle-….json). Files are read in this browser and never uploaded anywhere.
+        </p>
         <div className="inline-form">
           <label className="btn btn--ghost">
             Choose files
@@ -219,10 +277,15 @@ function ByBundle({ initial }: { initial: string | null }) {
             />
           </label>
           <label className="check">
-            <input type="checkbox" checked={offline} onChange={(e) => setOffline(e.target.checked)} /> Offline (bundle only, no RPC; best result is VERIFIED_LOCAL)
+            <input type="checkbox" checked={offline} onChange={(e) => setOffline(e.target.checked)} /> Offline (bundle only, no RPC; best result is
+            VERIFIED_LOCAL)
           </label>
         </div>
-        {busy && <p className="muted" role="status">Verifying…</p>}
+        {busy && (
+          <p className="muted" role="status">
+            Verifying…
+          </p>
+        )}
         {error && <Notice tone="error">{error}</Notice>}
       </Card>
       {result && <VerdictView v={result.v} title={`Result: ${result.name}`} />}
@@ -241,7 +304,9 @@ export default function Verify() {
         lead="Check a settlement without trusting this site: hashes are recomputed in your browser from contract state, and bundles are checked file by file against SHA256SUMS and the network. The same checks run from the command line: npm run verify -- <bundle-dir>."
       />
       <Notice tone="info">
-        Labels: VERIFIED_ONCHAIN (bundle matches Testnet), VERIFIED_LOCAL (bundle consistent, network not consulted), PARTIAL (something is missing or the plan did not settle), ARCHIVE_ONLY (history is older than the RPC window), DATA_MISMATCH (something disagrees). This is a testnet prototype and has not been audited.
+        Labels: VERIFIED_ONCHAIN (bundle matches Testnet), VERIFIED_LOCAL (bundle consistent, network not consulted), PARTIAL (something is missing or the plan
+        did not settle), ARCHIVE_ONLY (history is older than the RPC window), DATA_MISMATCH (something disagrees). This is a testnet prototype and has not been
+        audited.
       </Notice>
       <ByPlan initial={plan} />
       <ByTx />

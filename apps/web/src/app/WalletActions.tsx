@@ -38,7 +38,12 @@ export function WalletRequired({
   className?: string
 }) {
   const w = useWallet()
-  if (w.canSign) return <button type="button" className={className} onClick={onReady}>{children}</button>
+  if (w.canSign)
+    return (
+      <button type="button" className={className} onClick={onReady}>
+        {children}
+      </button>
+    )
   return (
     <span className="wallet-required">
       <button type="button" className={`${className} is-locked`} aria-describedby="wallet-required-hint" onClick={() => void w.connect()}>

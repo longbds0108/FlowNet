@@ -182,9 +182,7 @@ export function planNetwork(
       degree.set(i.creditor, (degree.get(i.creditor) ?? 0) + 1)
     }
     const wallets = [...degree.keys()].sort(cmp)
-    const milpSeeds = new Set(
-      search === 'milp' ? [...wallets].sort((a, b) => (degree.get(b)! - degree.get(a)!) || cmp(a, b)).slice(0, MILP_SEEDS) : [],
-    )
+    const milpSeeds = new Set(search === 'milp' ? [...wallets].sort((a, b) => degree.get(b)! - degree.get(a)! || cmp(a, b)).slice(0, MILP_SEEDS) : [])
     let best: Candidate | null = null
     for (const seed of wallets) {
       const neighbours = new Set<string>()
@@ -192,7 +190,7 @@ export function planNetwork(
         if (i.debtor === seed) neighbours.add(i.creditor)
         if (i.creditor === seed) neighbours.add(i.debtor)
       }
-      const ranked = [...neighbours].sort((a, b) => (degree.get(b)! - degree.get(a)!) || cmp(a, b))
+      const ranked = [...neighbours].sort((a, b) => degree.get(b)! - degree.get(a)! || cmp(a, b))
       const pool = ranked.slice(0, 4)
       for (let k = 1; k < limits.maxMembers && k <= pool.length; k++) {
         for (const combo of combinations(pool, k)) best = pickBest(best, evaluate([seed, ...combo], open, budget, limits))

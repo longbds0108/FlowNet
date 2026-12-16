@@ -47,7 +47,7 @@ function Page() {
   const path = usePath().replace(/\/+$/, '') || '/'
   const detail = match('/settlements/:hash', path) ?? match('/plan/:hash', path)
   const route = ROUTES.find(([p]) => p === path)
-  const title = detail ? 'Settlement plan' : route?.[2] ?? 'Not found'
+  const title = detail ? 'Settlement plan' : (route?.[2] ?? 'Not found')
 
   useEffect(() => {
     document.title = `${title} · FlowNet Testnet`
@@ -55,15 +55,33 @@ function Page() {
   }, [title])
 
   // Pages that read the contract wait for the first snapshot (skeleton, retry or error).
-  if (detail) return <ChainGate><PlanDetail hash={detail.hash.toLowerCase()} /></ChainGate>
+  if (detail)
+    return (
+      <ChainGate>
+        <PlanDetail hash={detail.hash.toLowerCase()} />
+      </ChainGate>
+    )
   if (route) {
     const C = route[1]
-    return NEEDS_CHAIN.has(path) ? <ChainGate><C /></ChainGate> : <C />
+    return NEEDS_CHAIN.has(path) ? (
+      <ChainGate>
+        <C />
+      </ChainGate>
+    ) : (
+      <C />
+    )
   }
   return (
     <>
       <PageHead title="Page not found" />
-      <Empty title={`Nothing lives at ${path}.`} action={<Link to="/overview" className="btn btn--primary">Go to overview</Link>} />
+      <Empty
+        title={`Nothing lives at ${path}.`}
+        action={
+          <Link to="/overview" className="btn btn--primary">
+            Go to overview
+          </Link>
+        }
+      />
     </>
   )
 }

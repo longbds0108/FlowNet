@@ -56,7 +56,6 @@
   animation-play-state: paused !important;
 }
 
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -27,8 +27,8 @@ export function Hero() {
             <span className="hero__title-accent">With less liquidity.</span>
           </motion.h1>
           <motion.p className="lede hero__lede" {...enter(2)}>
-            FlowNet helps businesses clear outstanding invoices with less money moving between accounts, even when some participants
-            cannot fully fund their obligations.
+            FlowNet helps businesses clear outstanding invoices with less money moving between accounts, even when some participants cannot fully fund their
+            obligations.
           </motion.p>
           <motion.div className="hero__ctas" {...enter(3)}>
             <Button href={links.simulator} size="lg" icon="arrow">

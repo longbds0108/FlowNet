@@ -59,7 +59,11 @@ export function server(cfg: ChainConfig): rpc.Server {
 export async function preflight(cfg: ChainConfig, expectedProtocol?: number) {
   const s = server(cfg)
   const [health, net, latest] = await Promise.all([s.getHealth(), s.getNetwork(), s.getLatestLedger()])
-  const verdict = evaluatePreflight(cfg, { healthStatus: health.status, passphrase: net.passphrase, protocolVersion: Number(net.protocolVersion) }, expectedProtocol)
+  const verdict = evaluatePreflight(
+    cfg,
+    { healthStatus: health.status, passphrase: net.passphrase, protocolVersion: Number(net.protocolVersion) },
+    expectedProtocol,
+  )
   return {
     ...verdict,
     protocolVersion: Number(net.protocolVersion),
@@ -108,13 +112,7 @@ export function assertCanSend(problems: string[]): void {
 }
 
 /** Build one invocation, simulate, and assemble. Throws before any wallet opens on error. */
-export async function prepare(
-  cfg: ChainConfig,
-  source: string,
-  method: string,
-  args: xdr.ScVal[],
-  timeoutSeconds = 120,
-): Promise<Prepared> {
+export async function prepare(cfg: ChainConfig, source: string, method: string, args: xdr.ScVal[], timeoutSeconds = 120): Promise<Prepared> {
   const s = server(cfg)
   const account = await s.getAccount(source)
   const tx = new TransactionBuilder(account, { fee: '100', networkPassphrase: cfg.networkPassphrase })
@@ -160,10 +158,7 @@ export async function readRpc<T>(cfg: ChainConfig, op: (s: rpc.Server) => Promis
   let last: unknown
   for (const url of urls) {
     try {
-      return await withRetry(
-        () => withTimeout(op(new rpc.Server(url, { allowHttp: url.startsWith('http://') })), timeoutMs, `RPC ${url}`),
-        opts,
-      )
+      return await withRetry(() => withTimeout(op(new rpc.Server(url, { allowHttp: url.startsWith('http://') })), timeoutMs, `RPC ${url}`), opts)
     } catch (e) {
       if (isPermanent(e)) throw e
       last = e

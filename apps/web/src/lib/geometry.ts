@@ -40,8 +40,7 @@ export function cubicAngle([p0, p1, p2, p3]: Cubic, t: number): number {
   return (Math.atan2(dy, dx) * 180) / Math.PI
 }
 
-export const cubicPath = ([p0, p1, p2, p3]: Cubic) =>
-  `M${p0[0]} ${p0[1]} C${p1[0]} ${p1[1]}, ${p2[0]} ${p2[1]}, ${p3[0]} ${p3[1]}`
+export const cubicPath = ([p0, p1, p2, p3]: Cubic) => `M${p0[0]} ${p0[1]} C${p1[0]} ${p1[1]}, ${p2[0]} ${p2[1]}, ${p3[0]} ${p3[1]}`
 
 /** Percent position for HTML overlays placed on top of the SVG. */
 export const pct = ([x, y]: Pt) => ({ left: `${(x / VIEW_W) * 100}%`, top: `${(y / VIEW_H) * 100}%` })

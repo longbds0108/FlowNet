@@ -53,11 +53,7 @@ function hashVec(items: xdr.ScVal[]): Hex {
 export function normalizeReference(reference: string): string {
   const norm = reference.trim().toUpperCase()
   if (!REF_RE.test(norm)) {
-    throw new Error(
-      norm.length === 0
-        ? 'reference: must not be empty'
-        : `reference: "${norm}" must match [A-Z0-9._/-]{1,64}`,
-    )
+    throw new Error(norm.length === 0 ? 'reference: must not be empty' : `reference: "${norm}" must match [A-Z0-9._/-]{1,64}`)
   }
   return norm
 }
@@ -131,11 +127,7 @@ export interface PlanHashInput {
 }
 
 export function linesScVal(lines: PlanLine[]): xdr.ScVal {
-  return xdr.ScVal.scvVec(
-    lines.map((l) =>
-      xdr.ScVal.scvVec([bytesVal(fromHex(l.invoiceId, 32)), u64Val(l.expectedVersion), i128Val(l.applied)]),
-    ),
-  )
+  return xdr.ScVal.scvVec(lines.map((l) => xdr.ScVal.scvVec([bytesVal(fromHex(l.invoiceId, 32)), u64Val(l.expectedVersion), i128Val(l.applied)])))
 }
 
 export function planHash(p: PlanHashInput): Hex {
@@ -174,14 +166,7 @@ export function receiptDigest(r: ReceiptDigestInput): Hex {
     i128Val(r.totalApplied),
     i128Val(r.totalPaid),
     xdr.ScVal.scvVec(
-      r.outcome.map((o) =>
-        xdr.ScVal.scvVec([
-          bytesVal(fromHex(o.invoiceId, 32)),
-          i128Val(o.applied),
-          i128Val(o.remainingAfter),
-          u64Val(o.versionAfter),
-        ]),
-      ),
+      r.outcome.map((o) => xdr.ScVal.scvVec([bytesVal(fromHex(o.invoiceId, 32)), i128Val(o.applied), i128Val(o.remainingAfter), u64Val(o.versionAfter)])),
     ),
   ])
 }

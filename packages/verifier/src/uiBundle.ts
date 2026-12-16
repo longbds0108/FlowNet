@@ -107,7 +107,10 @@ export function buildUiBundle(input: UiBundleInput): UiBundle {
     const b = before.invoices.find((i) => i.id === l.invoiceId)
     const a = after.invoices.find((i) => i.id === l.invoiceId)
     if (!b || !a) throw new Error(`Invoice ${l.invoiceId.slice(0, 8)}… is missing from the before or after state.`)
-    if (!b.reference) throw new Error(`The reference for invoice ${l.invoiceId.slice(0, 8)}… is not known in this browser. Label the invoice on the Invoices page, then export again.`)
+    if (!b.reference)
+      throw new Error(
+        `The reference for invoice ${l.invoiceId.slice(0, 8)}… is not known in this browser. Label the invoice on the Invoices page, then export again.`,
+      )
     const rd = refDigest(b.reference)
     const recomputed = invoiceId({ networkId: netId, contract: input.contractId, creditor: b.creditor, debtor: b.debtor, refDigest: rd })
     if (recomputed !== l.invoiceId) throw new Error(`The reference "${b.reference}" does not produce invoice ${l.invoiceId.slice(0, 8)}…. The label is wrong.`)
@@ -136,7 +139,12 @@ export function buildUiBundle(input: UiBundleInput): UiBundle {
     settledAt: big(receipt.settledAt),
     totalApplied: G,
     totalPaid: L,
-    outcome: lineRows.map(({ line, a }) => ({ invoiceId: line.invoiceId, applied: big(line.applied), remainingAfter: big(a.remaining), versionAfter: big(a.version) })),
+    outcome: lineRows.map(({ line, a }) => ({
+      invoiceId: line.invoiceId,
+      applied: big(line.applied),
+      remainingAfter: big(a.remaining),
+      versionAfter: big(a.version),
+    })),
   })
   if (digest !== receipt.digest) throw new Error('Recomputed receipt digest does not match the chain receipt.')
   if (big(receipt.totalApplied) !== G || big(receipt.totalPaid) !== L) throw new Error('Receipt totals do not match the settled lines.')
@@ -265,7 +273,8 @@ export function entriesFromUiBundle(text: string): [string, Uint8Array][] {
     throw new Error('Not a JSON file.')
   }
   const j = parsed as { format?: unknown; files?: unknown }
-  if (j.format !== UI_BUNDLE_FORMAT || !j.files || typeof j.files !== 'object') throw new Error(`Not a FlowNet UI bundle (expected format ${UI_BUNDLE_FORMAT}).`)
+  if (j.format !== UI_BUNDLE_FORMAT || !j.files || typeof j.files !== 'object')
+    throw new Error(`Not a FlowNet UI bundle (expected format ${UI_BUNDLE_FORMAT}).`)
   const enc = new TextEncoder()
   return Object.entries(j.files as Record<string, unknown>).map(([name, body]) => {
     if (typeof body !== 'string') throw new Error(`File ${name} must be a string.`)

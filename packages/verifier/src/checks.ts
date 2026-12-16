@@ -76,7 +76,11 @@ export function checkBundle(b: Bundle): { checks: Check[]; facts: Json } {
   add('manifest.fields', absent.length ? 'FAIL' : 'PASS', absent.length ? `missing: ${absent.join(', ')}` : 'required fields present')
   if (m.network_passphrase) {
     const nid = networkId(m.network_passphrase)
-    add('manifest.network_id', nid === m.network_id ? 'PASS' : 'FAIL', nid === m.network_id ? `network_id = SHA-256("${m.network_passphrase}")` : `network_id ${m.network_id} != SHA-256(passphrase) ${nid}`)
+    add(
+      'manifest.network_id',
+      nid === m.network_id ? 'PASS' : 'FAIL',
+      nid === m.network_id ? `network_id = SHA-256("${m.network_passphrase}")` : `network_id ${m.network_id} != SHA-256(passphrase) ${nid}`,
+    )
   }
   add('data_class', m.data_class === 'synthetic' ? 'PASS' : 'FAIL', `data_class=${m.data_class}, share=${m.share}`)
 
@@ -93,7 +97,11 @@ export function checkBundle(b: Bundle): { checks: Check[]; facts: Json } {
       const id = invoiceId({ networkId: m.network_id, contract: m.contract_id, creditor: wallets[inv.creditor], debtor: wallets[inv.debtor], refDigest: rd })
       if (id !== inv.invoice_id) bad.push(`${inv.reference}: invoice_id`)
     }
-    add('invoices.ids', bad.length ? 'FAIL' : 'PASS', bad.length ? `recomputed differs: ${bad.join('; ')}` : `${invFile.invoices.length} invoice IDs recomputed from reference, wallets, network and contract`)
+    add(
+      'invoices.ids',
+      bad.length ? 'FAIL' : 'PASS',
+      bad.length ? `recomputed differs: ${bad.join('; ')}` : `${invFile.invoices.length} invoice IDs recomputed from reference, wallets, network and contract`,
+    )
   }
 
   // 3. plan hash
@@ -104,9 +112,23 @@ export function checkBundle(b: Bundle): { checks: Check[]; facts: Json } {
   }
   const lines = (plan.lines ?? []).map((l: Json) => ({ invoiceId: l.invoiceId, expectedVersion: big(l.expectedVersion), applied: big(l.applied) }))
   if (plan.proposer && plan.nonce && plan.expires_at) {
-    const h = planHash({ networkId: m.network_id, contract: m.contract_id, token: m.token, proposer: plan.proposer, nonce: plan.nonce, expiresAt: big(plan.expires_at), lines })
+    const h = planHash({
+      networkId: m.network_id,
+      contract: m.contract_id,
+      token: m.token,
+      proposer: plan.proposer,
+      nonce: plan.nonce,
+      expiresAt: big(plan.expires_at),
+      lines,
+    })
     const ok = h === plan.plan_hash && h === m.plan_hash
-    add('plan.hash', ok ? 'PASS' : 'FAIL', ok ? `plan hash ${h.slice(0, 16)}… recomputed from XDR of lines, expiry, nonce, proposer, token, contract, network` : `recomputed ${h} != plan.json ${plan.plan_hash} / manifest ${m.plan_hash}`)
+    add(
+      'plan.hash',
+      ok ? 'PASS' : 'FAIL',
+      ok
+        ? `plan hash ${h.slice(0, 16)}… recomputed from XDR of lines, expiry, nonce, proposer, token, contract, network`
+        : `recomputed ${h} != plan.json ${plan.plan_hash} / manifest ${m.plan_hash}`,
+    )
   } else add('plan.hash', 'UNCHECKED', 'plan content incomplete in bundle')
 
   const before = b.files.get('before.json')
@@ -141,7 +163,11 @@ export function checkBundle(b: Bundle): { checks: Check[]; facts: Json } {
   facts.G = G
   facts.L = L
   facts.nets = Object.fromEntries(net)
-  add('plan.lines', lineProblems.length ? 'FAIL' : 'PASS', lineProblems.length ? lineProblems.join('; ') : `${lines.length} lines within remaining and at the expected version`)
+  add(
+    'plan.lines',
+    lineProblems.length ? 'FAIL' : 'PASS',
+    lineProblems.length ? lineProblems.join('; ') : `${lines.length} lines within remaining and at the expected version`,
+  )
   add('plan.balance', sum === 0n ? 'PASS' : 'FAIL', `Σnet = ${sum}; G = ${G}, L = ${L}`)
 
   const settled = after.plan_status === 'Settled'
@@ -159,7 +185,11 @@ export function checkBundle(b: Bundle): { checks: Check[]; facts: Json } {
       if ((want === 0n) !== (a1.status === 'Paid')) resid.push(`${b0.reference}: status ${a1.status} with remaining ${want}`)
       if (big(a1.version) !== big(b0.version) + 1n) resid.push(`${b0.reference}: version not bumped once`)
     }
-    add('residuals', resid.length ? 'FAIL' : 'PASS', resid.length ? resid.join('; ') : 'after = before − applied for every line; Paid exactly when 0; version +1')
+    add(
+      'residuals',
+      resid.length ? 'FAIL' : 'PASS',
+      resid.length ? resid.join('; ') : 'after = before − applied for every line; Paid exactly when 0; version +1',
+    )
 
     if (!receipt) add('receipt', 'MISSING', 'plan Settled but receipt missing')
     else {
@@ -170,13 +200,26 @@ export function checkBundle(b: Bundle): { checks: Check[]; facts: Json } {
         settledAt: big(receipt.settledAt),
         totalApplied: G,
         totalPaid: L,
-        outcome: lines.map((l: { invoiceId: string; applied: bigint }) => ({ invoiceId: l.invoiceId, applied: l.applied, remainingAfter: big(byIdAfter.get(l.invoiceId)?.remaining ?? -1), versionAfter: big(byIdAfter.get(l.invoiceId)?.version ?? 0) })),
+        outcome: lines.map((l: { invoiceId: string; applied: bigint }) => ({
+          invoiceId: l.invoiceId,
+          applied: l.applied,
+          remainingAfter: big(byIdAfter.get(l.invoiceId)?.remaining ?? -1),
+          versionAfter: big(byIdAfter.get(l.invoiceId)?.version ?? 0),
+        })),
       })
-      add('receipt.digest', digest === receipt.digest ? 'PASS' : 'FAIL', digest === receipt.digest ? `receipt digest ${digest.slice(0, 16)}… recomputed` : `recomputed ${digest} != ${receipt.digest}`)
+      add(
+        'receipt.digest',
+        digest === receipt.digest ? 'PASS' : 'FAIL',
+        digest === receipt.digest ? `receipt digest ${digest.slice(0, 16)}… recomputed` : `recomputed ${digest} != ${receipt.digest}`,
+      )
     }
   } else {
     const changed = [...byIdBefore.keys()].filter((id) => byIdAfter.get(id)?.remaining !== byIdBefore.get(id)?.remaining)
-    add('no_settlement', changed.length ? 'FAIL' : 'PASS', changed.length ? `plan ${after.plan_status} but invoices changed` : `plan ${after.plan_status}: no invoice changed`)
+    add(
+      'no_settlement',
+      changed.length ? 'FAIL' : 'PASS',
+      changed.length ? `plan ${after.plan_status} but invoices changed` : `plan ${after.plan_status}: no invoice changed`,
+    )
   }
 
   // 5. token movements between the snapshots
@@ -195,7 +238,16 @@ export function checkBundle(b: Bundle): { checks: Check[]; facts: Json } {
   }
   const contractDelta = big(ta.contract ?? 0) - big(tb.contract ?? 0)
   if (settled && contractDelta !== -L) moves.push(`contract Δ ${contractDelta}, expected ${-L}`)
-  if (settled) add('token.movements', moves.length ? 'FAIL' : 'PASS', moves.length ? moves.join('; ') : L === 0n ? 'no wallet or contract balance moved (netting only)' : `receivers got exactly their credit; contract paid out ${L}`)
+  if (settled)
+    add(
+      'token.movements',
+      moves.length ? 'FAIL' : 'PASS',
+      moves.length
+        ? moves.join('; ')
+        : L === 0n
+          ? 'no wallet or contract balance moved (netting only)'
+          : `receivers got exactly their credit; contract paid out ${L}`,
+    )
   const liab = big(after.total_liability)
   const bal = big(ta.contract ?? 0)
   add('solvency', bal >= liab ? 'PASS' : 'FAIL', `contract balance ${bal} ≥ total liability ${liab}`)
@@ -266,5 +318,9 @@ function optimality(plan: Json, G: bigint, L: bigint): [string, Status, string] 
     }
   }
   const ok = G === bestG && L === bestL
-  return ['optimality', ok ? 'PASS' : 'FAIL', `${ok ? 'OPTIMAL' : 'NOT OPTIMAL'}: exhaustive search over ${size} grid points (step ${g}) under the declared budgets gives max G=${bestG}, min L=${bestL}; plan G=${G}, L=${L}`]
+  return [
+    'optimality',
+    ok ? 'PASS' : 'FAIL',
+    `${ok ? 'OPTIMAL' : 'NOT OPTIMAL'}: exhaustive search over ${size} grid points (step ${g}) under the declared budgets gives max G=${bestG}, min L=${bestL}; plan G=${G}, L=${L}`,
+  ]
 }

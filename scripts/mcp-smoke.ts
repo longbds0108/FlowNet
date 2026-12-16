@@ -37,7 +37,12 @@ const steps: Step[] = [
   { name: 'verify the canonical plan', tool: 'verify_plan', args: { plan_hash: CANONICAL_PLAN }, expect: 'ok' },
   { name: 'explain the canonical plan', tool: 'explain_plan', args: { plan_hash: CANONICAL_PLAN }, expect: 'ok' },
   { name: 'watch the canonical plan', tool: 'watch_plan', args: { plan_hash: CANONICAL_PLAN }, expect: 'ok' },
-  { name: 'verify the canonical tx hash', tool: 'verify_tx', args: { tx_hash: 'ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d' }, expect: 'ok' },
+  {
+    name: 'verify the canonical tx hash',
+    tool: 'verify_tx',
+    args: { tx_hash: 'ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d' },
+    expect: 'ok',
+  },
   { name: 'read invoices of demo wallet A', tool: 'get_invoices', args: { address: DEMO_A }, expect: 'ok' },
   {
     name: 'plan a small network (no chain call)',
@@ -111,7 +116,10 @@ async function main() {
     steps,
   }
   mkdirSync(fileURLToPath(new URL('../evidence/mcp/', import.meta.url)), { recursive: true })
-  const stamp = started.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
+  const stamp = started
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d+Z$/, 'Z')
   const out = fileURLToPath(new URL(`../evidence/mcp/smoke-${stamp}.json`, import.meta.url))
   writeFileSync(out, JSON.stringify(log, null, 2) + '\n')
   console.log(`${passed} of ${total} checks passed. Log: ${out}`)

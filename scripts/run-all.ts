@@ -52,7 +52,10 @@ try {
   published = 0
 }
 
-const utc = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
+const utc = new Date()
+  .toISOString()
+  .replace(/[-:]/g, '')
+  .replace(/\.\d+Z$/, 'Z')
 const dir = path.join(ROOT, 'evidence', 'scenarios')
 mkdirSync(dir, { recursive: true })
 const file = path.join(dir, `run-all-${utc}.json`)

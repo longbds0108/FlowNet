@@ -9,7 +9,10 @@ const root = new URL('../../../', import.meta.url).pathname
 
 test('bigint solver reproduces demo-results.jsonl exactly', () => {
   const cases = JSON.parse(readFileSync(root + 'demo.json', 'utf8'))
-  const results = readFileSync(root + 'demo-results.jsonl', 'utf8').trim().split('\n').map((l) => JSON.parse(l))
+  const results = readFileSync(root + 'demo-results.jsonl', 'utf8')
+    .trim()
+    .split('\n')
+    .map((l) => JSON.parse(l))
   for (const c of cases) {
     const want = results.find((r) => r.case === c.id)
     const rows: Row[] = c.invoices.map(([a, b, m]: [string, string, number]) => [a, b, BigInt(m)])
@@ -38,9 +41,14 @@ test('bigint solver matches the Python worker vector-for-vector on random graphs
     batch.push({ invoices: inv, funds: Object.fromEntries(W.map((w) => [w, String(BigInt(Math.floor(rnd() * 40)) * 2_500_001n)])) })
   }
   const py = `import json,sys\nsys.path.insert(0,${JSON.stringify(root)})\nfrom solver import solve\nfor c in json.load(sys.stdin):\n  r=solve([(a,b,int(m)) for a,b,m in c['invoices']],{k:int(v) for k,v in c['funds'].items()})\n  print(json.dumps([str(x) for x in r['applied']]))`
-  const out = execFileSync('python3', ['-c', py], { input: JSON.stringify(batch), encoding: 'utf8' }).trim().split('\n')
+  const out = execFileSync('python3', ['-c', py], { input: JSON.stringify(batch), encoding: 'utf8' })
+    .trim()
+    .split('\n')
   batch.forEach((c, i) => {
-    const got = solve(c.invoices.map(([a, b, m]) => [a, b, BigInt(m)] as Row), Object.fromEntries(Object.entries(c.funds).map(([k, v]) => [k, BigInt(v)])))
+    const got = solve(
+      c.invoices.map(([a, b, m]) => [a, b, BigInt(m)] as Row),
+      Object.fromEntries(Object.entries(c.funds).map(([k, v]) => [k, BigInt(v)])),
+    )
     assert.deepEqual(got.applied.map(String), JSON.parse(out[i]), `case ${i}`)
   })
 })

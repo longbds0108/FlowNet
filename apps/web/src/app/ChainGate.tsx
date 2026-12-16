@@ -39,7 +39,9 @@ export function ChainGate({ children }: { children: ReactNode }) {
         <WifiOff size={20} aria-hidden="true" />
         <div>
           <p className="chain-error__title">Testnet RPC did not answer</p>
-          <p className="muted">The app retried each request three times with backoff, then retries again every 15 seconds. Nothing is shown as zero while the data is unknown.</p>
+          <p className="muted">
+            The app retried each request three times with backoff, then retries again every 15 seconds. Nothing is shown as zero while the data is unknown.
+          </p>
           {c.error && <p className="mono muted break">{c.error}</p>}
         </div>
         <button className="btn btn--primary btn--sm" onClick={c.refresh} disabled={c.loading}>

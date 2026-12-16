@@ -46,7 +46,10 @@ export default function Benchmark() {
   const { index } = useEvidenceIndex()
   const [log, setLog] = useState<string | null>(null)
   useEffect(() => {
-    fetch('/data/tests.log').then((r) => (r.ok ? r.text() : null)).then(setLog).catch(() => setLog(null))
+    fetch('/data/tests.log')
+      .then((r) => (r.ok ? r.text() : null))
+      .then(setLog)
+      .catch(() => setLog(null))
   }, [])
   const cases = [...new Set(rows.map((r) => r.case))]
   const methods = [...new Set(rows.map((r) => r.method))]
@@ -54,11 +57,15 @@ export default function Benchmark() {
 
   return (
     <>
-      <PageHead title="Benchmark" lead="How much debt each method clears for the same 10 / 8 / 7 triangle as A's available cash grows. Two sources, kept apart: a local reference simulation and the real Testnet runs." />
+      <PageHead
+        title="Benchmark"
+        lead="How much debt each method clears for the same 10 / 8 / 7 triangle as A's available cash grows. Two sources, kept apart: a local reference simulation and the real Testnet runs."
+      />
 
       <Card title="Local reference simulation">
         <Notice tone="info">
-          Computed offline by the reference solver (solver.py / compare.py) on the starter fixture. Not on chain. Amounts are fixture units: A→B 10,000, B→C 8,000, C→A 7,000 (total 25,000). The case name is A's cash, e.g. A-1000.
+          Computed offline by the reference solver (solver.py / compare.py) on the starter fixture. Not on chain. Amounts are fixture units: A→B 10,000, B→C
+          8,000, C→A 7,000 (total 25,000). The case name is A's cash, e.g. A-1000.
         </Notice>
         {error && <Notice tone="error">comparison.csv could not be loaded: {error}</Notice>}
         {rows.length > 0 && (
@@ -68,7 +75,11 @@ export default function Benchmark() {
               <thead>
                 <tr>
                   <th>Case (A's cash)</th>
-                  {methods.map((m) => <th key={m} className="num" title={METHODS[m]}>{METHODS[m] ?? m}</th>)}
+                  {methods.map((m) => (
+                    <th key={m} className="num" title={METHODS[m]}>
+                      {METHODS[m] ?? m}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
@@ -81,7 +92,14 @@ export default function Benchmark() {
                         const r = rows.find((x) => x.case === c && x.method === m)
                         return (
                           <td key={m} className={`num ${r && r.cleared === best ? 'is-best' : ''}`}>
-                            {r ? <>{r.cleared.toLocaleString()}<span className="cell-sub"> cleared · {r.payment_volume_excluding_deposits.toLocaleString()} moved</span></> : '—'}
+                            {r ? (
+                              <>
+                                {r.cleared.toLocaleString()}
+                                <span className="cell-sub"> cleared · {r.payment_volume_excluding_deposits.toLocaleString()} moved</span>
+                              </>
+                            ) : (
+                              '—'
+                            )}
                           </td>
                         )
                       })}
@@ -96,22 +114,43 @@ export default function Benchmark() {
       </Card>
 
       <Card title="Testnet runs">
-        <Notice tone="info">Measured on Stellar Testnet with the deployed contract and demo wallets. Amounts are in the simulated asset with 7 decimals (1 fixture unit = 0.001).</Notice>
+        <Notice tone="info">
+          Measured on Stellar Testnet with the deployed contract and demo wallets. Amounts are in the simulated asset with 7 decimals (1 fixture unit = 0.001).
+        </Notice>
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Scenario</th><th className="num">Cleared (G)</th><th className="num">Net funding (L)</th><th className="num">Transactions</th><th className="num">Fees (XLM)</th><th>Verifier</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th className="num">Cleared (G)</th>
+                <th className="num">Net funding (L)</th>
+                <th className="num">Transactions</th>
+                <th className="num">Fees (XLM)</th>
+                <th>Verifier</th>
+              </tr>
+            </thead>
             <tbody>
               {runs.map((b) => (
                 <tr key={b.path}>
                   <td>{b.scenario}</td>
-                  <td className="num"><Amount units={BigInt(b.metrics.cleared_units_G)} code={false} /></td>
-                  <td className="num"><Amount units={BigInt(b.metrics.net_funding_units_L ?? '0')} code={false} /></td>
+                  <td className="num">
+                    <Amount units={BigInt(b.metrics.cleared_units_G)} code={false} />
+                  </td>
+                  <td className="num">
+                    <Amount units={BigInt(b.metrics.net_funding_units_L ?? '0')} code={false} />
+                  </td>
                   <td className="num">{b.metrics.transactions_submitted ?? b.tx_count}</td>
                   <td className="num mono">{b.metrics.fee_charged_stroops_total ? (Number(b.metrics.fee_charged_stroops_total) / 1e7).toFixed(4) : '—'}</td>
                   <td className="mono">{b.verification.label}</td>
                 </tr>
               ))}
-              {runs.length === 0 && <tr><td colSpan={6} className="muted">No published run.</td></tr>}
+              {runs.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="muted">
+                    No published run.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -119,8 +158,9 @@ export default function Benchmark() {
 
       <Card title="Planner benchmark (synthetic networks)">
         <p className="muted">
-          Seeded networks, {BENCH.seeds_per_size} per size, generated {BENCH.generated_utc} by scripts/benchmark-planner.ts on {BENCH.machine.cpu}. G / bound is the
-          planner's cleared value divided by the exact whole-network bound, so it can never exceed 1. Greedy and MILP-assisted run on the same networks; these are measurements from that run, not a claim about other machines.
+          Seeded networks, {BENCH.seeds_per_size} per size, generated {BENCH.generated_utc} by scripts/benchmark-planner.ts on {BENCH.machine.cpu}. G / bound is
+          the planner's cleared value divided by the exact whole-network bound, so it can never exceed 1. Greedy and MILP-assisted run on the same networks;
+          these are measurements from that run, not a claim about other machines.
         </p>
         <div className="table-wrap">
           <table className="table">

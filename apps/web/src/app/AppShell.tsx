@@ -52,7 +52,13 @@ function WalletPanel() {
       <div className="wallet-panel">
         <span className={`wallet-dot ${w.canSign ? 'is-ok' : 'is-warn'}`} aria-hidden="true" />
         <div className="wallet-panel__body">
-          <span className="wallet-panel__label">{w.status === 'watch' ? 'Watching (read-only)' : w.canSign ? `${w.walletName ?? 'Wallet'}${w.networkPassphrase ? ' · Testnet' : ''}` : 'Wrong network'}</span>
+          <span className="wallet-panel__label">
+            {w.status === 'watch'
+              ? 'Watching (read-only)'
+              : w.canSign
+                ? `${w.walletName ?? 'Wallet'}${w.networkPassphrase ? ' · Testnet' : ''}`
+                : 'Wrong network'}
+          </span>
           {w.address && <Short value={w.address} head={5} tail={4} />}
         </div>
         <button className="link-btn" onClick={w.disconnect}>
@@ -140,7 +146,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               const active = path === to || path.startsWith(`${to}/`)
               return (
                 <li key={to}>
-                  <Link to={to} className={`app-nav__link ${active ? 'is-active' : ''}`} aria-current={active ? 'page' : undefined} onClick={() => setOpen(false)}>
+                  <Link
+                    to={to}
+                    className={`app-nav__link ${active ? 'is-active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setOpen(false)}
+                  >
                     <Icon size={17} aria-hidden="true" />
                     {label}
                   </Link>
@@ -152,7 +163,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="app-side__foot">
           <WalletPanel />
           <a className="app-side__contract" href={explorerContract(DEPLOYMENT.flownet_contract_id)} target="_blank" rel="noreferrer">
-            Contract <span className="mono">{DEPLOYMENT.flownet_contract_id.slice(0, 6)}…{DEPLOYMENT.flownet_contract_id.slice(-4)}</span>
+            Contract{' '}
+            <span className="mono">
+              {DEPLOYMENT.flownet_contract_id.slice(0, 6)}…{DEPLOYMENT.flownet_contract_id.slice(-4)}
+            </span>
           </a>
         </div>
       </aside>

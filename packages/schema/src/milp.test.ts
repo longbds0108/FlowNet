@@ -37,7 +37,11 @@ function checkInvariants(seed: number, wallets: number, mode: 'greedy' | 'milp')
     assert.ok(p.members.length <= CONTRACT_LIMITS.maxMembers, `${where}: members`)
     assert.ok(p.lines.length <= CONTRACT_LIMITS.maxLines, `${where}: lines`)
     assert.ok(p.receivers <= CONTRACT_LIMITS.maxReceivers, `${where}: receivers`)
-    assert.equal(p.nets.reduce((s, n) => s + n, 0n), 0n, `${where}: nets sum to zero`)
+    assert.equal(
+      p.nets.reduce((s, n) => s + n, 0n),
+      0n,
+      `${where}: nets sum to zero`,
+    )
     const net = new Map<string, bigint>()
     let cleared = 0n
     const inThisPlan = new Set<string>()
@@ -83,7 +87,7 @@ test('property: the MILP-assisted planner never clears more than the whole-netwo
   }
 })
 
-test('MILP mode: the first plan clears at least as much as greedy\'s first plan (greedy candidates are always included)', () => {
+test("MILP mode: the first plan clears at least as much as greedy's first plan (greedy candidates are always included)", () => {
   for (const wallets of [10, 25]) {
     for (let seed = 1; seed <= 12; seed++) {
       const s = seed * 7919 + wallets

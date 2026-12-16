@@ -6,11 +6,28 @@ import { HttpError, backoffDelay, isPermanent, withRetry, withTimeout } from './
 const noSleep = async () => {}
 
 test('backoff grows and stays under its cap, with full jitter', () => {
-  assert.equal(backoffDelay(0, 400, 4000, () => 0.999), 399)
-  assert.equal(backoffDelay(1, 400, 4000, () => 0.999), 799)
-  assert.equal(backoffDelay(3, 400, 4000, () => 0.999), 3196)
-  assert.equal(backoffDelay(9, 400, 4000, () => 0.999), 3996, 'capped at maxMs')
-  assert.equal(backoffDelay(5, 400, 4000, () => 0), 0, 'jitter can be zero')
+  assert.equal(
+    backoffDelay(0, 400, 4000, () => 0.999),
+    399,
+  )
+  assert.equal(
+    backoffDelay(1, 400, 4000, () => 0.999),
+    799,
+  )
+  assert.equal(
+    backoffDelay(3, 400, 4000, () => 0.999),
+    3196,
+  )
+  assert.equal(
+    backoffDelay(9, 400, 4000, () => 0.999),
+    3996,
+    'capped at maxMs',
+  )
+  assert.equal(
+    backoffDelay(5, 400, 4000, () => 0),
+    0,
+    'jitter can be zero',
+  )
 })
 
 test('a transient failure is retried until it succeeds', async () => {

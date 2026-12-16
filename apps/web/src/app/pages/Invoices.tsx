@@ -85,7 +85,15 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
     tx.run({
       title: 'Create invoice',
       method: 'create_invoice',
-      args: [sc.address(w.address), sc.address(debtor.trim()), sc.bytes32(refDigest(normRef)), sc.bytes32(commitment), sc.i128(units), sc.u64(dueAt), sc.bool(partial)],
+      args: [
+        sc.address(w.address),
+        sc.address(debtor.trim()),
+        sc.bytes32(refDigest(normRef)),
+        sc.bytes32(commitment),
+        sc.i128(units),
+        sc.u64(dueAt),
+        sc.bool(partial),
+      ],
       summary: [
         ['Invoice ID', <span className="mono break">{id}</span>],
         ['Reference', normRef],
@@ -95,17 +103,28 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
         ['Partial settlement', partial ? 'allowed' : 'full amount only'],
         ['Document commitment', <span className="mono break">{commitment}</span>],
       ],
-      statement: 'The reference stays off-chain (only its SHA-256 is stored). The document and salt never leave this browser: share them with the debtor privately so both sides can check the same commitment.',
+      statement:
+        'The reference stays off-chain (only its SHA-256 is stored). The document and salt never leave this browser: share them with the debtor privately so both sides can check the same commitment.',
       onConfirmed: () => {
         setLabel(id, normRef)
-        download(`${normRef}-commitment.json`, JSON.stringify({ invoice_id: id, reference: normRef, salt: toHex(salt), commitment, document: file?.name ?? 'normalised CSV record' }, null, 2))
+        download(
+          `${normRef}-commitment.json`,
+          JSON.stringify({ invoice_id: id, reference: normRef, salt: toHex(salt), commitment, document: file?.name ?? 'normalised CSV record' }, null, 2),
+        )
         onClose()
       },
     })
   }
 
   return (
-    <Card title="Create invoice" actions={<button className="link-btn" onClick={onClose}>Close</button>}>
+    <Card
+      title="Create invoice"
+      actions={
+        <button className="link-btn" onClick={onClose}>
+          Close
+        </button>
+      }
+    >
       <form className="form-grid" onSubmit={submit} noValidate>
         <label className="field">
           <span>Debtor address</span>
@@ -114,13 +133,34 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
         </label>
         <label className="field">
           <span>Reference agreed with the debtor</span>
-          <input className="input mono" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="INV-001" aria-invalid={!!errors.reference} />
-          {errors.reference ? <span className="field-error">{errors.reference}</span> : <span className="field-hint">Trimmed and upper-cased. A–Z 0–9 . _ / - only.</span>}
+          <input
+            className="input mono"
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+            placeholder="INV-001"
+            aria-invalid={!!errors.reference}
+          />
+          {errors.reference ? (
+            <span className="field-error">{errors.reference}</span>
+          ) : (
+            <span className="field-hint">Trimmed and upper-cased. A–Z 0–9 . _ / - only.</span>
+          )}
         </label>
         <label className="field">
           <span>Amount ({DEPLOYMENT.asset.code})</span>
-          <input className="input mono" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="10.0000000" aria-invalid={!!errors.amount} />
-          {errors.amount ? <span className="field-error">{errors.amount}</span> : <span className="field-hint">Up to 7 decimals. No separators or exponents.</span>}
+          <input
+            className="input mono"
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="10.0000000"
+            aria-invalid={!!errors.amount}
+          />
+          {errors.amount ? (
+            <span className="field-error">{errors.amount}</span>
+          ) : (
+            <span className="field-hint">Up to 7 decimals. No separators or exponents.</span>
+          )}
         </label>
         <label className="field">
           <span>Due (UTC)</span>
@@ -136,10 +176,19 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
           <input type="checkbox" checked={partial} onChange={(e) => setPartial(e.target.checked)} /> Allow partial settlement
         </label>
         <div className="form-actions">
-          <button className={`btn btn--primary ${w.canSign ? '' : 'is-locked'}`} type={w.canSign ? 'submit' : 'button'} onClick={w.canSign ? undefined : () => void w.connect()} aria-describedby="create-hint">
+          <button
+            className={`btn btn--primary ${w.canSign ? '' : 'is-locked'}`}
+            type={w.canSign ? 'submit' : 'button'}
+            onClick={w.canSign ? undefined : () => void w.connect()}
+            aria-describedby="create-hint"
+          >
             Review and sign
           </button>
-          {!w.canSign && <span id="create-hint" className="field-hint">Connect a Testnet wallet to create invoices. The button opens Connect wallet.</span>}
+          {!w.canSign && (
+            <span id="create-hint" className="field-hint">
+              Connect a Testnet wallet to create invoices. The button opens Connect wallet.
+            </span>
+          )}
         </div>
       </form>
     </Card>
@@ -186,7 +235,15 @@ function ImportCsv({ onClose }: { onClose: () => void }) {
     tx.run({
       title: `Create ${r.reference} (${i + 1} of ${rows.length})`,
       method: 'create_invoice',
-      args: [sc.address(creditor), sc.address(debtor), sc.bytes32(refDigest(r.reference)), sc.bytes32(commitment), sc.i128(r.amount), sc.u64(r.dueAt), sc.bool(r.partialOk)],
+      args: [
+        sc.address(creditor),
+        sc.address(debtor),
+        sc.bytes32(refDigest(r.reference)),
+        sc.bytes32(commitment),
+        sc.i128(r.amount),
+        sc.u64(r.dueAt),
+        sc.bool(r.partialOk),
+      ],
       summary: [
         ['CSV line', String(r.line)],
         ['Debtor', <span className="mono break">{debtor}</span>],
@@ -201,35 +258,71 @@ function ImportCsv({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Card title="Import CSV" actions={<button className="link-btn" onClick={onClose}>Close</button>}>
-      <p className="muted">Header: <code>reference,debtor,creditor,amount,asset,due_at,partial_ok</code>. Preview checks every row and sends nothing. Up to 1,000 rows.</p>
+    <Card
+      title="Import CSV"
+      actions={
+        <button className="link-btn" onClick={onClose}>
+          Close
+        </button>
+      }
+    >
+      <p className="muted">
+        Header: <code>reference,debtor,creditor,amount,asset,due_at,partial_ok</code>. Preview checks every row and sends nothing. Up to 1,000 rows.
+      </p>
       <input className="input" type="file" accept=".csv,text/csv" onChange={(e) => e.target.files?.[0] && load(e.target.files[0])} aria-label="CSV file" />
       {preview && (
         <>
           <dl className="stats stats--inline">
-            <div className="stat"><dt className="stat__label">Accepted</dt><dd className="stat__value">{preview.accepted.length}</dd></div>
-            <div className="stat"><dt className="stat__label">Errors</dt><dd className="stat__value">{preview.errors.length}</dd></div>
-            <div className="stat"><dt className="stat__label">Duplicates in file</dt><dd className="stat__value">{preview.duplicates.length}</dd></div>
+            <div className="stat">
+              <dt className="stat__label">Accepted</dt>
+              <dd className="stat__value">{preview.accepted.length}</dd>
+            </div>
+            <div className="stat">
+              <dt className="stat__label">Errors</dt>
+              <dd className="stat__value">{preview.errors.length}</dd>
+            </div>
+            <div className="stat">
+              <dt className="stat__label">Duplicates in file</dt>
+              <dd className="stat__value">{preview.duplicates.length}</dd>
+            </div>
           </dl>
-          {preview.digest && <p className="muted">Digest of accepted rows: <span className="mono break">{preview.digest}</span></p>}
+          {preview.digest && (
+            <p className="muted">
+              Digest of accepted rows: <span className="mono break">{preview.digest}</span>
+            </p>
+          )}
           {preview.errors.length > 0 && (
             <>
               <div className="table-wrap">
                 <table className="table">
                   <caption className="sr-only">Rows with errors</caption>
-                  <thead><tr><th>Line</th><th>Field</th><th>Problem</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th>Line</th>
+                      <th>Field</th>
+                      <th>Problem</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     {preview.errors.map((e, k) => (
-                      <tr key={k}><td>{e.line}</td><td>{e.field}</td><td>{e.message}</td></tr>
+                      <tr key={k}>
+                        <td>{e.line}</td>
+                        <td>{e.field}</td>
+                        <td>{e.message}</td>
+                      </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <button className="btn btn--ghost btn--sm" onClick={() => download('flownet-import-errors.csv', errorCsv(preview), 'text/csv')}>Download error file</button>
+              <button className="btn btn--ghost btn--sm" onClick={() => download('flownet-import-errors.csv', errorCsv(preview), 'text/csv')}>
+                Download error file
+              </button>
             </>
           )}
           {preview.duplicates.map((d) => (
-            <p key={d.line} className="field-error">Line {d.line} repeats line {d.firstLine} ({d.key}); skipped.</p>
+            <p key={d.line} className="field-error">
+              Line {d.line} repeats line {d.firstLine} ({d.key}); skipped.
+            </p>
           ))}
           {aliases.length > 0 && (
             <>
@@ -238,7 +331,16 @@ function ImportCsv({ onClose }: { onClose: () => void }) {
                 {aliases.map((a) => (
                   <label className="field" key={a}>
                     <span>{a}</span>
-                    <input className="input mono" placeholder="G…" value={mapping[a] ?? ''} onChange={(e) => { setMapping({ ...mapping, [a]: e.target.value }); setReviewed(false) }} aria-invalid={!!mapping[a] && !StrKey.isValidEd25519PublicKey(mapped(a))} />
+                    <input
+                      className="input mono"
+                      placeholder="G…"
+                      value={mapping[a] ?? ''}
+                      onChange={(e) => {
+                        setMapping({ ...mapping, [a]: e.target.value })
+                        setReviewed(false)
+                      }}
+                      aria-invalid={!!mapping[a] && !StrKey.isValidEd25519PublicKey(mapped(a))}
+                    />
                   </label>
                 ))}
               </div>
@@ -246,15 +348,33 @@ function ImportCsv({ onClose }: { onClose: () => void }) {
                 <div className="table-wrap">
                   <table className="table">
                     <caption>Review after mapping</caption>
-                    <thead><tr><th>Line</th><th>Reference</th><th>Debtor</th><th>Creditor</th><th className="num">Amount</th><th>Due</th><th>Partial</th></tr></thead>
+                    <thead>
+                      <tr>
+                        <th>Line</th>
+                        <th>Reference</th>
+                        <th>Debtor</th>
+                        <th>Creditor</th>
+                        <th className="num">Amount</th>
+                        <th>Due</th>
+                        <th>Partial</th>
+                      </tr>
+                    </thead>
                     <tbody>
                       {preview.accepted.map((r) => (
                         <tr key={r.line}>
-                          <td>{r.line}</td><td className="mono">{r.reference}</td>
-                          <td><Short value={mapped(r.debtor)} copy={false} /></td>
-                          <td><Short value={mapped(r.creditor)} copy={false} /></td>
-                          <td className="num"><Amount units={r.amount} code={false} /></td>
-                          <td>{time(r.dueAt)}</td><td>{r.partialOk ? 'yes' : 'no'}</td>
+                          <td>{r.line}</td>
+                          <td className="mono">{r.reference}</td>
+                          <td>
+                            <Short value={mapped(r.debtor)} copy={false} />
+                          </td>
+                          <td>
+                            <Short value={mapped(r.creditor)} copy={false} />
+                          </td>
+                          <td className="num">
+                            <Amount units={r.amount} code={false} />
+                          </td>
+                          <td>{time(r.dueAt)}</td>
+                          <td>{r.partialOk ? 'yes' : 'no'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -265,7 +385,11 @@ function ImportCsv({ onClose }: { onClose: () => void }) {
                 <input type="checkbox" checked={reviewed} disabled={!mappingOk} onChange={(e) => setReviewed(e.target.checked)} /> I reviewed the mapped rows
               </label>
               <div className="form-actions">
-                <button className="btn btn--primary" disabled={!reviewed || !w.canSign || mine.length === 0 || (progress !== null && progress.current !== null)} onClick={() => runQueue(mine)}>
+                <button
+                  className="btn btn--primary"
+                  disabled={!reviewed || !w.canSign || mine.length === 0 || (progress !== null && progress.current !== null)}
+                  onClick={() => runQueue(mine)}
+                >
                   Create {mine.length} invoice(s) as creditor
                 </button>
                 <span className="field-hint">Only rows where your wallet is the creditor can be created by you. One transaction per invoice.</span>
@@ -299,30 +423,97 @@ function Inspect({ inv, onClose }: { inv: InvoiceView; onClose: () => void }) {
     }
   }
   return (
-    <Card title="Invoice details" actions={<button className="link-btn" onClick={onClose}>Close</button>}>
+    <Card
+      title="Invoice details"
+      actions={
+        <button className="link-btn" onClick={onClose}>
+          Close
+        </button>
+      }
+    >
       <dl className="kv">
-        <div><dt>Invoice ID</dt><dd><Full value={inv.id} /></dd></div>
-        <div><dt>Reference (this browser)</dt><dd>{referenceOf(inv.id) ?? <span className="muted">not known here (only its hash is on-chain)</span>}</dd></div>
-        <div><dt>Creditor</dt><dd><Full value={inv.creditor} /></dd></div>
-        <div><dt>Debtor</dt><dd><Full value={inv.debtor} /></dd></div>
-        <div><dt>Face</dt><dd><Amount units={inv.face} full /></dd></div>
-        <div><dt>Remaining</dt><dd><Amount units={inv.remaining} full /></dd></div>
-        <div><dt>Due</dt><dd>{time(inv.dueAt)}</dd></div>
-        <div><dt>Partial</dt><dd>{inv.partialOk ? 'allowed' : 'full amount only'}</dd></div>
-        <div><dt>Version</dt><dd>{inv.version.toString()}</dd></div>
-        <div><dt>Status</dt><dd><StatusBadge status={inv.status} /></dd></div>
-        <div><dt>Locked by plan</dt><dd>{inv.lockPlan ? <Short value={inv.lockPlan} /> : 'no'}</dd></div>
+        <div>
+          <dt>Invoice ID</dt>
+          <dd>
+            <Full value={inv.id} />
+          </dd>
+        </div>
+        <div>
+          <dt>Reference (this browser)</dt>
+          <dd>{referenceOf(inv.id) ?? <span className="muted">not known here (only its hash is on-chain)</span>}</dd>
+        </div>
+        <div>
+          <dt>Creditor</dt>
+          <dd>
+            <Full value={inv.creditor} />
+          </dd>
+        </div>
+        <div>
+          <dt>Debtor</dt>
+          <dd>
+            <Full value={inv.debtor} />
+          </dd>
+        </div>
+        <div>
+          <dt>Face</dt>
+          <dd>
+            <Amount units={inv.face} full />
+          </dd>
+        </div>
+        <div>
+          <dt>Remaining</dt>
+          <dd>
+            <Amount units={inv.remaining} full />
+          </dd>
+        </div>
+        <div>
+          <dt>Due</dt>
+          <dd>{time(inv.dueAt)}</dd>
+        </div>
+        <div>
+          <dt>Partial</dt>
+          <dd>{inv.partialOk ? 'allowed' : 'full amount only'}</dd>
+        </div>
+        <div>
+          <dt>Version</dt>
+          <dd>{inv.version.toString()}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <StatusBadge status={inv.status} />
+          </dd>
+        </div>
+        <div>
+          <dt>Locked by plan</dt>
+          <dd>{inv.lockPlan ? <Short value={inv.lockPlan} /> : 'no'}</dd>
+        </div>
       </dl>
       <h3 className="sub-title">Check a document against the commitment (T03)</h3>
-      <p className="muted">The commitment is not readable from the invoice view; paste the commitment both parties received at creation, the salt, and the file.</p>
+      <p className="muted">
+        The commitment is not readable from the invoice view; paste the commitment both parties received at creation, the salt, and the file.
+      </p>
       <div className="form-grid">
-        <label className="field"><span>Expected commitment</span><input className="input mono" value={expected} onChange={(e) => setExpected(e.target.value)} /></label>
-        <label className="field"><span>Salt (hex, 32 bytes)</span><input className="input mono" value={salt} onChange={(e) => setSalt(e.target.value)} /></label>
-        <label className="field"><span>Document</span><input className="input" type="file" onChange={(e) => e.target.files?.[0] && check(e.target.files[0])} /></label>
+        <label className="field">
+          <span>Expected commitment</span>
+          <input className="input mono" value={expected} onChange={(e) => setExpected(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Salt (hex, 32 bytes)</span>
+          <input className="input mono" value={salt} onChange={(e) => setSalt(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Document</span>
+          <input className="input" type="file" onChange={(e) => e.target.files?.[0] && check(e.target.files[0])} />
+        </label>
       </div>
       {result && (
         <Notice tone={result === expected.trim().toLowerCase() ? 'ok' : 'error'}>
-          {result.startsWith('error') ? result : result === expected.trim().toLowerCase() ? 'Match: same file and salt. Approval may proceed.' : `Different commitment ${result.slice(0, 16)}…: the document changed. Do not approve.`}
+          {result.startsWith('error')
+            ? result
+            : result === expected.trim().toLowerCase()
+              ? 'Match: same file and salt. Approval may proceed.'
+              : `Different commitment ${result.slice(0, 16)}…: the document changed. Do not approve.`}
         </Notice>
       )}
     </Card>
@@ -356,7 +547,10 @@ export default function Invoices() {
         title: `Dispute ${label}`,
         method: 'dispute',
         args: [sc.bytes32(inv.id), sc.address(w.address!), sc.bytes32(toHex(sha256(reason)))],
-        summary: [['Invoice', <span className="mono break">{inv.id}</span>], ['Remaining', <Amount units={inv.remaining} full />]],
+        summary: [
+          ['Invoice', <span className="mono break">{inv.id}</span>],
+          ['Remaining', <Amount units={inv.remaining} full />],
+        ],
         statement: 'Disputed invoices stop being planned. Nothing is erased: resolution happens outside FlowNet.',
       })
     }
@@ -371,11 +565,20 @@ export default function Invoices() {
         ['Due', time(inv.dueAt)],
         ['Partial', inv.partialOk ? 'allowed' : 'full amount only'],
       ],
-      statement: kind === 'accept' ? 'You confirm all terms of this invoice as the debtor. It can then be used in settlement plans that you approve one by one.' : undefined,
+      statement:
+        kind === 'accept'
+          ? 'You confirm all terms of this invoice as the debtor. It can then be used in settlement plans that you approve one by one.'
+          : undefined,
     })
   }
 
-  const tabs: [Tab, string][] = [['payables', 'Payables'], ['receivables', 'Receivables'], ['pending', 'Pending'], ['disputed', 'Disputed'], ['all', 'All']]
+  const tabs: [Tab, string][] = [
+    ['payables', 'Payables'],
+    ['receivables', 'Receivables'],
+    ['pending', 'Pending'],
+    ['disputed', 'Disputed'],
+    ['all', 'All'],
+  ]
 
   return (
     <>
@@ -384,8 +587,16 @@ export default function Invoices() {
         lead="Bilateral obligations held by the contract. The creditor issues, only the debtor can confirm."
         actions={
           <>
-            <button className="btn btn--ghost" onClick={() => setPanel('import')}>Import CSV</button>
-            <button className={`btn btn--primary ${w.canSign ? '' : 'is-locked'}`} onClick={() => (w.canSign ? setPanel('create') : void w.connect())} title={w.canSign ? undefined : 'Connect a Testnet wallet to create an invoice'}>Create invoice</button>
+            <button className="btn btn--ghost" onClick={() => setPanel('import')}>
+              Import CSV
+            </button>
+            <button
+              className={`btn btn--primary ${w.canSign ? '' : 'is-locked'}`}
+              onClick={() => (w.canSign ? setPanel('create') : void w.connect())}
+              title={w.canSign ? undefined : 'Connect a Testnet wallet to create an invoice'}
+            >
+              Create invoice
+            </button>
           </>
         }
       />
@@ -395,7 +606,14 @@ export default function Invoices() {
 
       <div className="tabs" role="tablist" aria-label="Invoice lists">
         {tabs.map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'is-active' : ''}`} onClick={() => setTab(k)} disabled={!w.address && k !== 'all' && k !== 'pending' && k !== 'disputed'}>
+          <button
+            key={k}
+            role="tab"
+            aria-selected={tab === k}
+            className={`tab ${tab === k ? 'is-active' : ''}`}
+            onClick={() => setTab(k)}
+            disabled={!w.address && k !== 'all' && k !== 'pending' && k !== 'disputed'}
+          >
             {l}
           </button>
         ))}
@@ -403,7 +621,18 @@ export default function Invoices() {
 
       <Card>
         {rows.length === 0 ? (
-          <Empty title="Nothing here yet." action={w.canSign ? <button className="btn btn--ghost btn--sm" onClick={() => setPanel('create')}>Create an invoice</button> : !w.address ? <ViewDemoA /> : undefined}>
+          <Empty
+            title="Nothing here yet."
+            action={
+              w.canSign ? (
+                <button className="btn btn--ghost btn--sm" onClick={() => setPanel('create')}>
+                  Create an invoice
+                </button>
+              ) : !w.address ? (
+                <ViewDemoA />
+              ) : undefined
+            }
+          >
             {w.address ? 'No invoice in this list for this wallet.' : 'Connect a wallet to see payables and receivables.'}
           </Empty>
         ) : (
@@ -411,7 +640,18 @@ export default function Invoices() {
             <table className="table table--cards table--sticky-first">
               <caption className="sr-only">Invoices</caption>
               <thead>
-                <tr><th>Invoice</th><th>Debtor → Creditor</th><th className="num">Face</th><th className="num">Remaining</th><th>Due</th><th className="num">Ver.</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Debtor → Creditor</th>
+                  <th className="num">Face</th>
+                  <th className="num">Remaining</th>
+                  <th>Due</th>
+                  <th className="num">Ver.</th>
+                  <th>Status</th>
+                  <th>
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
               </thead>
               <tbody>
                 {rows.map((i) => {
@@ -421,24 +661,50 @@ export default function Invoices() {
                   return (
                     <tr key={i.id}>
                       <td data-label="Invoice">
-                        <button className="link-btn mono" onClick={() => setInspect(i)}>{referenceOf(i.id) ?? `${i.id.slice(0, 8)}…`}</button>
+                        <button className="link-btn mono" onClick={() => setInspect(i)}>
+                          {referenceOf(i.id) ?? `${i.id.slice(0, 8)}…`}
+                        </button>
                       </td>
-                      <td data-label="Parties"><Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} /></td>
-                      <td data-label="Face" className="num"><Amount units={i.face} /></td>
-                      <td data-label="Remaining" className="num"><Amount units={i.remaining} /></td>
-                      <td data-label="Due"><DateTime sec={i.dueAt} />{!overdue && <span className="tag">not due</span>}</td>
-                      <td data-label="Version" className="num">{i.version.toString()}</td>
-                      <td data-label="Status"><StatusBadge status={i.status} />{i.lockPlan && <span className="tag">locked</span>}</td>
+                      <td data-label="Parties">
+                        <Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} />
+                      </td>
+                      <td data-label="Face" className="num">
+                        <Amount units={i.face} />
+                      </td>
+                      <td data-label="Remaining" className="num">
+                        <Amount units={i.remaining} />
+                      </td>
+                      <td data-label="Due">
+                        <DateTime sec={i.dueAt} />
+                        {!overdue && <span className="tag">not due</span>}
+                      </td>
+                      <td data-label="Version" className="num">
+                        {i.version.toString()}
+                      </td>
+                      <td data-label="Status">
+                        <StatusBadge status={i.status} />
+                        {i.lockPlan && <span className="tag">locked</span>}
+                      </td>
                       <td className="row-actions">
                         {w.canSign && i.status === 'Pending' && isDebtor && (
                           <>
-                            <button className="btn btn--primary btn--sm" onClick={() => act(i, 'accept')}>Accept</button>
-                            <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'reject')}>Reject</button>
+                            <button className="btn btn--primary btn--sm" onClick={() => act(i, 'accept')}>
+                              Accept
+                            </button>
+                            <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'reject')}>
+                              Reject
+                            </button>
                           </>
                         )}
-                        {w.canSign && i.status === 'Pending' && isCreditor && <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'void')}>Void</button>}
+                        {w.canSign && i.status === 'Pending' && isCreditor && (
+                          <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'void')}>
+                            Void
+                          </button>
+                        )}
                         {w.canSign && (i.status === 'Open' || i.status === 'Partial') && !i.lockPlan && (isDebtor || isCreditor) && (
-                          <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'dispute')}>Dispute</button>
+                          <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'dispute')}>
+                            Dispute
+                          </button>
                         )}
                       </td>
                     </tr>

@@ -43,9 +43,19 @@ export async function checkOnline(b: Bundle, rpcUrl: string): Promise<OnlineResu
   if (missing.length) {
     const range: number[] | null = m.ledger_range
     archived = !!range && range[0] < health.oldestLedger
-    add('rpc.transactions', archived ? 'UNCHECKED' : 'FAIL', archived ? `ARCHIVE_ONLY: ${missing.length} tx older than the RPC window (oldest ledger ${health.oldestLedger})` : `not found on this network: ${missing.join(', ')}`)
+    add(
+      'rpc.transactions',
+      archived ? 'UNCHECKED' : 'FAIL',
+      archived
+        ? `ARCHIVE_ONLY: ${missing.length} tx older than the RPC window (oldest ledger ${health.oldestLedger})`
+        : `not found on this network: ${missing.join(', ')}`,
+    )
   } else {
-    add('rpc.transactions', failed.length ? 'FAIL' : 'PASS', failed.length ? `not SUCCESS: ${failed.join(', ')}` : `${hashes.length} transactions found with status SUCCESS`)
+    add(
+      'rpc.transactions',
+      failed.length ? 'FAIL' : 'PASS',
+      failed.length ? `not SUCCESS: ${failed.join(', ')}` : `${hashes.length} transactions found with status SUCCESS`,
+    )
   }
 
   const reader: string | undefined = plan?.proposer
@@ -93,7 +103,15 @@ export async function checkOnline(b: Bundle, rpcUrl: string): Promise<OnlineResu
       const total = [...credits.values()].reduce((s, v) => s + v, 0n)
       const totalPaid = BigInt(after.receipt.totalPaid)
       const lines = [...credits].map(([to, v]) => `${to.slice(0, 6)}… +${v}`).join(', ')
-      add('rpc.payouts', total === totalPaid ? 'PASS' : 'FAIL', totalPaid === 0n ? (transfers.length ? `expected no transfer, saw ${transfers.length}` : 'zero-funding plan: no SAC transfer in the settle transaction') : `SAC transfers in settle tx: ${lines} (total ${total} = receipt ${totalPaid})`)
+      add(
+        'rpc.payouts',
+        total === totalPaid ? 'PASS' : 'FAIL',
+        totalPaid === 0n
+          ? transfers.length
+            ? `expected no transfer, saw ${transfers.length}`
+            : 'zero-funding plan: no SAC transfer in the settle transaction'
+          : `SAC transfers in settle tx: ${lines} (total ${total} = receipt ${totalPaid})`,
+      )
     }
   }
   return { checks, archived }

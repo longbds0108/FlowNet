@@ -54,7 +54,16 @@ for (const p of PACKAGES) {
 
 writeFileSync(
   path.join(ROOT, 'docs/coverage.json'),
-  JSON.stringify({ generated_utc: new Date().toISOString(), measure: 'node --test --experimental-test-coverage, line / branch / function %', target_line_percent: TARGET, packages: results }, null, 2) + '\n',
+  JSON.stringify(
+    {
+      generated_utc: new Date().toISOString(),
+      measure: 'node --test --experimental-test-coverage, line / branch / function %',
+      target_line_percent: TARGET,
+      packages: results,
+    },
+    null,
+    2,
+  ) + '\n',
 )
 // README badge, between markers, generated from the numbers above (never typed by hand).
 const readmePath = path.join(ROOT, 'README.md')
@@ -67,4 +76,7 @@ const end = '<!-- coverage:end -->'
 const re = new RegExp(`${begin}[\\s\\S]*?${end}`)
 if (re.test(readme)) writeFileSync(readmePath, readme.replace(re, `${begin}${badge}${end}`))
 
-for (const r of results) console.log(`${r.name.padEnd(9)} line ${r.line.toFixed(2).padStart(6)}%  branch ${r.branch.toFixed(2).padStart(6)}%  functions ${r.functions.toFixed(2).padStart(6)}%  ${r.meets_target ? 'meets 85%' : 'BELOW 85%'}`)
+for (const r of results)
+  console.log(
+    `${r.name.padEnd(9)} line ${r.line.toFixed(2).padStart(6)}%  branch ${r.branch.toFixed(2).padStart(6)}%  functions ${r.functions.toFixed(2).padStart(6)}%  ${r.meets_target ? 'meets 85%' : 'BELOW 85%'}`,
+  )

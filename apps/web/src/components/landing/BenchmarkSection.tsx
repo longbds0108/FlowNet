@@ -19,8 +19,7 @@ export function BenchmarkSection() {
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return
     e.preventDefault()
-    const next =
-      e.key === 'Home' ? 0 : e.key === 'End' ? metrics.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + metrics.length) % metrics.length
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? metrics.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + metrics.length) % metrics.length
     setMetric(metrics[next].id)
     document.getElementById(`${tabsId}-tab-${next}`)?.focus()
   }
@@ -110,9 +109,7 @@ export function BenchmarkSection() {
 
           <div className="report__table-wrap">
             <table className="report-table">
-              <caption>
-                All metrics with {fmt(current.liquidity)} FUSD from Company A. Rows copied from comparison.csv.
-              </caption>
+              <caption>All metrics with {fmt(current.liquidity)} FUSD from Company A. Rows copied from comparison.csv.</caption>
               <thead>
                 <tr>
                   <th scope="col">Method</th>
@@ -151,8 +148,8 @@ export function BenchmarkSection() {
             <ul className="report__footnotes">
               <li>Payment volume excludes vault deposits. For sequential methods it sums transfers between parties; for FlowNet it is the vault payout.</li>
               <li>
-                With 1,000 FUSD, sequential payment that reuses received cash also clears 23,000. FlowNet’s difference here is how much money moves,
-                not how much debt clears.
+                With 1,000 FUSD, sequential payment that reuses received cash also clears 23,000. FlowNet’s difference here is how much money moves, not how
+                much debt clears.
               </li>
               <li>Fees, signing time and transaction counts have not been measured. No cost or speed claim is made.</li>
             </ul>

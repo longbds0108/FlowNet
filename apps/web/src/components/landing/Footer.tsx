@@ -21,11 +21,7 @@ export function Footer() {
                     const file = l.href.startsWith('/data/')
                     return (
                       <li key={l.label}>
-                        <a
-                          href={l.href}
-                          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                          {...(file ? { download: '' } : {})}
-                        >
+                        <a href={l.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} {...(file ? { download: '' } : {})}>
                           {l.label}
                           {external && <span className="sr-only"> (opens in a new tab)</span>}
                         </a>

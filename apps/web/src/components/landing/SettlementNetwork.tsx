@@ -34,17 +34,7 @@ export function SettlementNetwork({ result }: { result: ScenarioResult }) {
             const active = d !== 0
             const w = active ? 1.4 + (Math.abs(d) / 3000) * 3.2 : 1
             const [x1, y1, x2, y2] = d > 0 ? [x, y, enginePos[0], enginePos[1]] : [enginePos[0], enginePos[1], x, y]
-            return (
-              <line
-                key={id}
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                className={`sim-leg${active ? ' is-active' : ''}`}
-                style={{ strokeWidth: w }}
-              />
-            )
+            return <line key={id} x1={x1} y1={y1} x2={x2} y2={y2} className={`sim-leg${active ? ' is-active' : ''}`} style={{ strokeWidth: w }} />
           })}
 
           {exampleInvoices.map((inv, i) => {
@@ -81,8 +71,7 @@ export function SettlementNetwork({ result }: { result: ScenarioResult }) {
                 <span className="sim-node__name">{c.name}</span>
               </div>
               <div className="sim-node__net">
-                <span className="sim-node__verb">{n.verb}</span>{' '}
-                <AnimatedNumber value={n.amount} className="sim-node__amount" />
+                <span className="sim-node__verb">{n.verb}</span> <AnimatedNumber value={n.amount} className="sim-node__amount" />
               </div>
             </div>
           )

@@ -16,8 +16,7 @@ const inv = (status: InvoiceView['status']): InvoiceView => ({
   lockPlan: null,
 })
 
-const plan = (status: PlanView['status'], hash = 'ab'.repeat(32)) =>
-  ({ hash, status, members: [], lines: [], nets: [] }) as unknown as PlanView
+const plan = (status: PlanView['status'], hash = 'ab'.repeat(32)) => ({ hash, status, members: [], lines: [], nets: [] }) as unknown as PlanView
 
 const done = (steps: ReturnType<typeof demoSteps>) => Object.fromEntries(steps.map((s) => [s.id, s.done]))
 

@@ -43,11 +43,15 @@ function Row({ p }: { p: PlanView }) {
           <StatusBadge status={p.status} />
           {partial && <span className="tag tag--warn">Partial approvals</span>}
           <Short value={p.hash} copy={false} />
-          <span className="muted">{p.lines.length} lines · {p.members.length} wallets</span>
+          <span className="muted">
+            {p.lines.length} lines · {p.members.length} wallets
+          </span>
         </div>
         <Approvals plan={p} />
         <p className="plan-row__reason">{reason(p)}</p>
-        <p className="muted">Deadline {time(p.expiresAt)} ({relative(p.expiresAt)})</p>
+        <p className="muted">
+          Deadline {time(p.expiresAt)} ({relative(p.expiresAt)})
+        </p>
       </Link>
     </li>
   )
@@ -65,22 +69,61 @@ export default function Settlements() {
     <>
       <PageHead
         title="Settlements"
-        lead={w.address ? 'Plans that include this wallet. Each group settles atomically and independently.' : 'All plans on this contract. Each group settles atomically and independently.'}
+        lead={
+          w.address
+            ? 'Plans that include this wallet. Each group settles atomically and independently.'
+            : 'All plans on this contract. Each group settles atomically and independently.'
+        }
         actions={
           <>
-            <button className="btn btn--ghost" onClick={() => download('flownet-plans.json', toJson(plans))} disabled={plans.length === 0}>Export</button>
-            <Link to="/simulator" className="btn btn--primary">Create plan</Link>
+            <button className="btn btn--ghost" onClick={() => download('flownet-plans.json', toJson(plans))} disabled={plans.length === 0}>
+              Export
+            </button>
+            <Link to="/simulator" className="btn btn--primary">
+              Create plan
+            </Link>
           </>
         }
       />
       <Card title={`Open (${open.length})`}>
-        {open.length ? <ul className="plan-list">{open.map((p) => <Row key={p.hash} p={p} />)}</ul> : <Empty title="No open plan." action={<Link to="/simulator" className="btn btn--ghost btn--sm">Compute one</Link>} />}
+        {open.length ? (
+          <ul className="plan-list">
+            {open.map((p) => (
+              <Row key={p.hash} p={p} />
+            ))}
+          </ul>
+        ) : (
+          <Empty
+            title="No open plan."
+            action={
+              <Link to="/simulator" className="btn btn--ghost btn--sm">
+                Compute one
+              </Link>
+            }
+          />
+        )}
       </Card>
       <Card title={`Settled (${settled.length})`}>
-        {settled.length ? <ul className="plan-list">{settled.map((p) => <Row key={p.hash} p={p} />)}</ul> : <Empty title="No settled plan yet." />}
+        {settled.length ? (
+          <ul className="plan-list">
+            {settled.map((p) => (
+              <Row key={p.hash} p={p} />
+            ))}
+          </ul>
+        ) : (
+          <Empty title="No settled plan yet." />
+        )}
       </Card>
       <Card title={`Cancelled or expired (${closed.length})`}>
-        {closed.length ? <ul className="plan-list">{closed.map((p) => <Row key={p.hash} p={p} />)}</ul> : <Empty title="None." />}
+        {closed.length ? (
+          <ul className="plan-list">
+            {closed.map((p) => (
+              <Row key={p.hash} p={p} />
+            ))}
+          </ul>
+        ) : (
+          <Empty title="None." />
+        )}
       </Card>
     </>
   )

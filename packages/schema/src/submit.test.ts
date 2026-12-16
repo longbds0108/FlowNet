@@ -54,12 +54,9 @@ function fake(send: () => Promise<unknown>, lookups: unknown[]) {
 
 test('T20: a lost answer after the send is resolved by lookup, with one send only', async () => {
   const order: string[] = []
-  const { client, log } = fake(
-    async () => {
-      throw new Error('socket hang up (injected after the request left)')
-    },
-    [NOT_FOUND, SUCCESS],
-  )
+  const { client, log } = fake(async () => {
+    throw new Error('socket hang up (injected after the request left)')
+  }, [NOT_FOUND, SUCCESS])
   const res = await submit(cfg, prepared(), signer, (h) => order.push(`stored:${h.length}`), { client, sleep: noSleep })
   assert.equal(res.status, 'SUCCESS')
   assert.deepEqual(order, ['stored:64'], 'the hash was stored before the send')

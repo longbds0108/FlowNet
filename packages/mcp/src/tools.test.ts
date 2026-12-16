@@ -17,7 +17,10 @@ const CSV = [
 ].join('\n')
 
 test('a secret key is refused with the explicit message, and a public key passes', () => {
-  assert.throws(() => publicKey(FAKE_SECRET), (e: unknown) => e instanceof ToolError && e.message === REFUSE_SECRET)
+  assert.throws(
+    () => publicKey(FAKE_SECRET),
+    (e: unknown) => e instanceof ToolError && e.message === REFUSE_SECRET,
+  )
   assert.equal(publicKey(DEMO_A), DEMO_A)
   assert.throws(() => publicKey('not-a-key'), ToolError)
 })
@@ -51,7 +54,10 @@ test('verify_bundle refuses paths outside the repository and folders without a m
 })
 
 test('build_unsigned_tx refuses a secret key, an unknown action and a missing argument before any network call', async () => {
-  await assert.rejects(buildUnsignedTx('approve', { source: FAKE_SECRET, plan_hash: 'ab'.repeat(32) }), (e: unknown) => e instanceof ToolError && e.message === REFUSE_SECRET)
+  await assert.rejects(
+    buildUnsignedTx('approve', { source: FAKE_SECRET, plan_hash: 'ab'.repeat(32) }),
+    (e: unknown) => e instanceof ToolError && e.message === REFUSE_SECRET,
+  )
   await assert.rejects(buildUnsignedTx('transfer_everything', { source: DEMO_A }), /Unknown action/)
   await assert.rejects(buildUnsignedTx('approve', { source: DEMO_A }), /plan_hash is required/)
   await assert.rejects(buildUnsignedTx('deposit', { source: DEMO_A, amount: 'lots' }), /Amount|amount|decimal|positive|invalid/i)

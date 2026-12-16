@@ -48,7 +48,17 @@ function positions(wallets: string[]) {
   )
 }
 
-function Graph({ title, invoices, amounts, pos }: { title: string; invoices: PlannerInvoice[]; amounts: Record<string, bigint>; pos: Map<string, { x: number; y: number }> }) {
+function Graph({
+  title,
+  invoices,
+  amounts,
+  pos,
+}: {
+  title: string
+  invoices: PlannerInvoice[]
+  amounts: Record<string, bigint>
+  pos: Map<string, { x: number; y: number }>
+}) {
   return (
     <figure className="planner-graph">
       <figcaption className="muted">{title}</figcaption>
@@ -64,7 +74,17 @@ function Graph({ title, invoices, amounts, pos }: { title: string; invoices: Pla
           const b = pos.get(i.creditor)!
           if (left === 0n) return null
           return (
-            <line key={i.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="currentColor" strokeWidth={Math.max(1, Number(left / UNIT))} strokeOpacity={0.45} markerEnd={`url(#arrow-${title.replace(/\W/g, '')})`}>
+            <line
+              key={i.id}
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              stroke="currentColor"
+              strokeWidth={Math.max(1, Number(left / UNIT))}
+              strokeOpacity={0.45}
+              markerEnd={`url(#arrow-${title.replace(/\W/g, '')})`}
+            >
               <title>{`${i.id}: ${short(i.debtor)} → ${short(i.creditor)} ${formatAmount(left)}`}</title>
             </line>
           )
@@ -72,7 +92,9 @@ function Graph({ title, invoices, amounts, pos }: { title: string; invoices: Pla
         {[...pos].map(([w, p]) => (
           <g key={w}>
             <circle cx={p.x} cy={p.y} r={15} fill="var(--surface, #fff)" stroke="currentColor" />
-            <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize="9" fill="currentColor">{short(w).slice(0, 6)}</text>
+            <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize="9" fill="currentColor">
+              {short(w).slice(0, 6)}
+            </text>
           </g>
         ))}
       </svg>
@@ -166,7 +188,15 @@ export default function Planner() {
     const nonce = randomNonce()
     const expiresAt = nowSec() + 1800n
     const lines = plan.lines.map((l) => ({ invoiceId: l.invoiceId, expectedVersion: l.expectedVersion, applied: l.applied }))
-    const hash = planHash({ networkId: DEPLOYMENT.network_id, contract: DEPLOYMENT.flownet_contract_id, token: DEPLOYMENT.expected_sac_id, proposer: w.address, nonce, expiresAt, lines })
+    const hash = planHash({
+      networkId: DEPLOYMENT.network_id,
+      contract: DEPLOYMENT.flownet_contract_id,
+      token: DEPLOYMENT.expected_sac_id,
+      proposer: w.address,
+      nonce,
+      expiresAt,
+      lines,
+    })
     tx.run({
       title: `Propose plan ${plan.order} of ${result!.plans.length}`,
       method: 'propose',
@@ -178,7 +208,8 @@ export default function Planner() {
         ['Clears', <Amount units={plan.cleared} full />],
         ['Cash out of the vault', <Amount units={plan.funding} full />],
       ],
-      statement: 'Proposing locks no money and no invoice. Every participant must approve this exact hash before it can settle. Later plans in this list are proposed only after this one settles.',
+      statement:
+        'Proposing locks no money and no invoice. Every participant must approve this exact hash before it can settle. Later plans in this list are proposed only after this one settles.',
       onConfirmed: () => navigate(`/settlements/${hash}`),
     })
   }
@@ -193,29 +224,65 @@ export default function Planner() {
       <Card title="Network">
         <div className="seg" role="radiogroup" aria-label="Invoice source">
           {SOURCES.map((s) => (
-            <button key={s.id} role="radio" aria-checked={source === s.id} className={`seg__btn ${source === s.id ? 'is-active' : ''}`} onClick={() => setSource(s.id)}>
+            <button
+              key={s.id}
+              role="radio"
+              aria-checked={source === s.id}
+              className={`seg__btn ${source === s.id ? 'is-active' : ''}`}
+              onClick={() => setSource(s.id)}
+            >
               {s.label}
             </button>
           ))}
         </div>
 
-        {source === 'sample' && <Notice tone="info">Synthetic sample: {SAMPLE_WALLETS.length} invented wallets (W01–W08) and {sampleInvoices.length} invoices. Not real companies, not on Testnet, not a benchmark.</Notice>}
+        {source === 'sample' && (
+          <Notice tone="info">
+            Synthetic sample: {SAMPLE_WALLETS.length} invented wallets (W01–W08) and {sampleInvoices.length} invoices. Not real companies, not on Testnet, not a
+            benchmark.
+          </Notice>
+        )}
         {source === 'csv' && (
           <>
-            <input className="input" type="file" accept=".csv,text/csv" aria-label="Planner CSV file" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
-            <p className="muted">Same format as /invoices: reference,debtor,creditor,amount,asset,due_at,partial_ok. {csvName && <>Loaded {csvName}: {csvRows?.length ?? 0} accepted row(s), {csvErrors} row(s) with errors skipped.</>}</p>
+            <input
+              className="input"
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="Planner CSV file"
+              onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
+            />
+            <p className="muted">
+              Same format as /invoices: reference,debtor,creditor,amount,asset,due_at,partial_ok.{' '}
+              {csvName && (
+                <>
+                  Loaded {csvName}: {csvRows?.length ?? 0} accepted row(s), {csvErrors} row(s) with errors skipped.
+                </>
+              )}
+            </p>
             <p className="field-hint">Uploaded invoices are planned in this browser only. They are not on chain, so they cannot be proposed here.</p>
           </>
         )}
         {source === 'live' && (
-          <p className="muted">Open and partially settled invoices on this contract that no plan currently holds. Plans can be proposed from this list, one at a time.</p>
+          <p className="muted">
+            Open and partially settled invoices on this contract that no plan currently holds. Plans can be proposed from this list, one at a time.
+          </p>
         )}
 
         <div className="seg" role="radiogroup" aria-label="Plan search">
-          <button role="radio" aria-checked={search === 'greedy'} className={`seg__btn ${search === 'greedy' ? 'is-active' : ''}`} onClick={() => setSearch('greedy')}>
+          <button
+            role="radio"
+            aria-checked={search === 'greedy'}
+            className={`seg__btn ${search === 'greedy' ? 'is-active' : ''}`}
+            onClick={() => setSearch('greedy')}
+          >
             Greedy
           </button>
-          <button role="radio" aria-checked={search === 'milp'} className={`seg__btn ${search === 'milp' ? 'is-active' : ''}`} onClick={() => setSearch('milp')}>
+          <button
+            role="radio"
+            aria-checked={search === 'milp'}
+            className={`seg__btn ${search === 'milp' ? 'is-active' : ''}`}
+            onClick={() => setSearch('milp')}
+          >
             MILP-assisted
           </button>
         </div>
@@ -227,7 +294,14 @@ export default function Planner() {
 
         <div className="field-row">
           <label htmlFor="liquidity">Liquidity available to each wallet (FUSD)</label>
-          <input id="liquidity" className="input input--sm mono" inputMode="decimal" value={liquidityText} onChange={(e) => setLiquidityText(e.target.value)} aria-invalid={liquidity === null} />
+          <input
+            id="liquidity"
+            className="input input--sm mono"
+            inputMode="decimal"
+            value={liquidityText}
+            onChange={(e) => setLiquidityText(e.target.value)}
+            aria-invalid={liquidity === null}
+          />
           {liquidity === null && <span className="field-hint">Enter a number such as 0 or 2.5.</span>}
         </div>
         {wallets.length > 0 && (
@@ -259,82 +333,117 @@ export default function Planner() {
         <Empty title={source === 'live' ? 'No open invoice on this contract.' : 'No invoices loaded.'}>
           {source === 'live' ? 'Create and accept invoices on the Invoices page first.' : 'Upload a CSV or switch to the sample.'}
         </Empty>
-      ) : result && (
-        <>
-          <Card title="Result">
-            <dl className="stats">
-              <Stat label="Plans, in order">{result.plans.length}</Stat>
-              <Stat label="Cleared (G)"><Amount units={result.cleared} /></Stat>
-              <Stat label="Vault cash needed (L)"><Amount units={result.funding} /></Stat>
-              <Stat label="Still outstanding"><Amount units={totalFace - result.cleared} /></Stat>
-            </dl>
-            <p className="muted">
-              {totalFace === 0n ? '' : <>{((Number(result.cleared) / Number(totalFace)) * 100).toFixed(0)}% of {formatAmount(totalFace)} FUSD cleared. </>}
-              Greedy and exact per group: each plan is the best group the planner can find, not a proof of the best network-wide result.
-            </p>
-            {result.plans.length === 0 && <Notice tone="warn">No group can clear anything with this liquidity. Raise the liquidity or change the network.</Notice>}
-          </Card>
+      ) : (
+        result && (
+          <>
+            <Card title="Result">
+              <dl className="stats">
+                <Stat label="Plans, in order">{result.plans.length}</Stat>
+                <Stat label="Cleared (G)">
+                  <Amount units={result.cleared} />
+                </Stat>
+                <Stat label="Vault cash needed (L)">
+                  <Amount units={result.funding} />
+                </Stat>
+                <Stat label="Still outstanding">
+                  <Amount units={totalFace - result.cleared} />
+                </Stat>
+              </dl>
+              <p className="muted">
+                {totalFace === 0n ? (
+                  ''
+                ) : (
+                  <>
+                    {((Number(result.cleared) / Number(totalFace)) * 100).toFixed(0)}% of {formatAmount(totalFace)} FUSD cleared.{' '}
+                  </>
+                )}
+                Greedy and exact per group: each plan is the best group the planner can find, not a proof of the best network-wide result.
+              </p>
+              {result.plans.length === 0 && (
+                <Notice tone="warn">No group can clear anything with this liquidity. Raise the liquidity or change the network.</Notice>
+              )}
+            </Card>
 
-          <Card title="Before and after">
-            <div className="planner-graphs">
-              <Graph title="Before" invoices={invoices} amounts={before} pos={pos} />
-              <Graph title="After all plans" invoices={invoices} amounts={result.leftover} pos={pos} />
-            </div>
-            <p className="muted">Arrows point from debtor to creditor. Line width is the outstanding amount in the drawing.</p>
-          </Card>
-
-          <Card title="Plans in execution order">
-            {result.plans.length === 0 ? null : (
-              <div className="table-wrap">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Wallets</th>
-                      <th className="num">Lines</th>
-                      <th className="num">Cleared</th>
-                      <th className="num">Vault cash</th>
-                      <th>Funded by</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.plans.map((p) => {
-                      const ready = liveMode && readyFor(p.lines)
-                      const mine = !!w.address && p.members.includes(w.address)
-                      const reason = !liveMode
-                        ? 'Only live Testnet invoices can be proposed.'
-                        : !w.canSign
-                          ? 'Connect a Testnet wallet to propose.'
-                          : !mine
-                            ? 'Your wallet is not in this plan.'
-                            : !ready
-                              ? 'Not ready: earlier plans on these invoices must settle first.'
-                              : null
-                      return (
-                        <tr key={p.order}>
-                          <td className="num">{p.order}</td>
-                          <td className="mono">{p.members.map(short).join(', ')}</td>
-                          <td className="num">{p.lines.length}</td>
-                          <td className="num"><Amount units={p.cleared} /></td>
-                          <td className="num"><Amount units={p.funding} /></td>
-                          <td className="mono">{Object.entries(p.fundingBy).filter(([, v]) => v > 0n).map(([m, v]) => `${short(m)} ${formatAmount(v)}`).join(', ') || 'nothing (netting only)'}</td>
-                          <td>
-                            <button className="btn btn--primary btn--sm" disabled={!!reason || !canSign} title={reason ?? undefined} onClick={() => propose(p)}>
-                              Propose
-                            </button>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+            <Card title="Before and after">
+              <div className="planner-graphs">
+                <Graph title="Before" invoices={invoices} amounts={before} pos={pos} />
+                <Graph title="After all plans" invoices={invoices} amounts={result.leftover} pos={pos} />
               </div>
-            )}
-            <p className="muted">Limits per plan: {LIMITS.maxMembers} wallets, {LIMITS.maxLines} lines, 3 receivers. Every plan is checked by the same contract validation when you propose it.</p>
-            {!liveMode && result.plans.length > 0 && <p className="field-hint">Only live Testnet invoices can be proposed. Sample and CSV plans are for planning only.</p>}
-          </Card>
-        </>
+              <p className="muted">Arrows point from debtor to creditor. Line width is the outstanding amount in the drawing.</p>
+            </Card>
+
+            <Card title="Plans in execution order">
+              {result.plans.length === 0 ? null : (
+                <div className="table-wrap">
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Wallets</th>
+                        <th className="num">Lines</th>
+                        <th className="num">Cleared</th>
+                        <th className="num">Vault cash</th>
+                        <th>Funded by</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.plans.map((p) => {
+                        const ready = liveMode && readyFor(p.lines)
+                        const mine = !!w.address && p.members.includes(w.address)
+                        const reason = !liveMode
+                          ? 'Only live Testnet invoices can be proposed.'
+                          : !w.canSign
+                            ? 'Connect a Testnet wallet to propose.'
+                            : !mine
+                              ? 'Your wallet is not in this plan.'
+                              : !ready
+                                ? 'Not ready: earlier plans on these invoices must settle first.'
+                                : null
+                        return (
+                          <tr key={p.order}>
+                            <td className="num">{p.order}</td>
+                            <td className="mono">{p.members.map(short).join(', ')}</td>
+                            <td className="num">{p.lines.length}</td>
+                            <td className="num">
+                              <Amount units={p.cleared} />
+                            </td>
+                            <td className="num">
+                              <Amount units={p.funding} />
+                            </td>
+                            <td className="mono">
+                              {Object.entries(p.fundingBy)
+                                .filter(([, v]) => v > 0n)
+                                .map(([m, v]) => `${short(m)} ${formatAmount(v)}`)
+                                .join(', ') || 'nothing (netting only)'}
+                            </td>
+                            <td>
+                              <button
+                                className="btn btn--primary btn--sm"
+                                disabled={!!reason || !canSign}
+                                title={reason ?? undefined}
+                                onClick={() => propose(p)}
+                              >
+                                Propose
+                              </button>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <p className="muted">
+                Limits per plan: {LIMITS.maxMembers} wallets, {LIMITS.maxLines} lines, 3 receivers. Every plan is checked by the same contract validation when
+                you propose it.
+              </p>
+              {!liveMode && result.plans.length > 0 && (
+                <p className="field-hint">Only live Testnet invoices can be proposed. Sample and CSV plans are for planning only.</p>
+              )}
+            </Card>
+          </>
+        )
       )}
     </>
   )

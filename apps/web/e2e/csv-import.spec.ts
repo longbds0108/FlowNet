@@ -12,7 +12,12 @@ test('CSV preview accepts valid rows and rejects a self-debt row with its line n
   await page.goto('/invoices')
   await page.getByRole('button', { name: 'Import CSV' }).click()
 
-  const csv = [HEADER, `INV-1,${A},${B},10,FUSD,2027-01-31T00:00:00Z,true`, `INV-2,${B},${C},8,FUSD,2027-01-31T00:00:00Z,true`, `INV-3,${C},${C},7,FUSD,2027-01-31T00:00:00Z,true`].join('\n')
+  const csv = [
+    HEADER,
+    `INV-1,${A},${B},10,FUSD,2027-01-31T00:00:00Z,true`,
+    `INV-2,${B},${C},8,FUSD,2027-01-31T00:00:00Z,true`,
+    `INV-3,${C},${C},7,FUSD,2027-01-31T00:00:00Z,true`,
+  ].join('\n')
   await page.locator('input[type=file][aria-label="CSV file"]').setInputFiles({ name: 'invoices.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
 
   const accepted = page.locator('.stat', { hasText: 'Accepted' })

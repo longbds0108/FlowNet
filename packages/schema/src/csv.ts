@@ -49,7 +49,10 @@ export function previewCsv(text: string, opts: { asset: string; maxRows?: number
     errors.push({ line: 1, field: 'header', message: `header must be exactly: ${CSV_HEADER.join(',')}`, raw: header })
     return { accepted, duplicates, errors, digest: '', normalized: '' }
   }
-  const body = lines.slice(1).map((raw, i) => ({ raw, line: i + 2 })).filter((r) => r.raw.trim() !== '')
+  const body = lines
+    .slice(1)
+    .map((raw, i) => ({ raw, line: i + 2 }))
+    .filter((r) => r.raw.trim() !== '')
   const max = opts.maxRows ?? MAX_ROWS
   if (body.length > max) {
     errors.push({ line: body[max].line, field: 'rows', message: `at most ${max} rows per file`, raw: '' })
@@ -98,7 +101,17 @@ export function previewCsv(text: string, opts: { asset: string; maxRows?: number
     accepted.push({ line, reference, debtor, creditor, amount, asset, dueAt, partialOk: partialRaw === 'true' })
   }
   const normalized = accepted
-    .map((r) => [r.reference, r.debtor, r.creditor, formatAmount(r.amount), r.asset, new Date(Number(r.dueAt) * 1000).toISOString().replace('.000', ''), String(r.partialOk)].join(','))
+    .map((r) =>
+      [
+        r.reference,
+        r.debtor,
+        r.creditor,
+        formatAmount(r.amount),
+        r.asset,
+        new Date(Number(r.dueAt) * 1000).toISOString().replace('.000', ''),
+        String(r.partialOk),
+      ].join(','),
+    )
     .join('\n')
   return { accepted, duplicates, errors, digest: accepted.length ? toHex(sha256(normalized)) : '', normalized }
 }

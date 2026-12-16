@@ -22,8 +22,20 @@ function edit(dir: string, file: string, mutate: (j: any) => void, resealSums = 
   mutate(j)
   writeFileSync(p, JSON.stringify(j, null, 2) + '\n')
   if (resealSums) {
-    const files = readdirSync(dir).filter((f) => f !== 'SHA256SUMS' && f !== 'verification.json').sort()
-    writeFileSync(path.join(dir, 'SHA256SUMS'), files.map((f) => `${createHash('sha256').update(readFileSync(path.join(dir, f))).digest('hex')}  ${f}`).join('\n') + '\n')
+    const files = readdirSync(dir)
+      .filter((f) => f !== 'SHA256SUMS' && f !== 'verification.json')
+      .sort()
+    writeFileSync(
+      path.join(dir, 'SHA256SUMS'),
+      files
+        .map(
+          (f) =>
+            `${createHash('sha256')
+              .update(readFileSync(path.join(dir, f)))
+              .digest('hex')}  ${f}`,
+        )
+        .join('\n') + '\n',
+    )
   }
 }
 
@@ -78,7 +90,10 @@ test('T24: inflated payout in receipt -> receipt totals', async () => {
   const dir = copy('canonical')
   edit(dir, 'after.json', (j) => (j.receipt.totalPaid = '20000000'))
   const v = await verify(dir, { offline: true })
-  assert.deepEqual(failed(v).filter((f) => f.startsWith('receipt')), ['receipt.totals'])
+  assert.deepEqual(
+    failed(v).filter((f) => f.startsWith('receipt')),
+    ['receipt.totals'],
+  )
 })
 
 test('T24: tampered residual -> residuals', async () => {

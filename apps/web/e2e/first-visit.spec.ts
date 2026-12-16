@@ -30,7 +30,10 @@ test('copying a hash confirms with a toast', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await mockTestnet(page)
   await page.goto('/settlements/ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27')
-  await page.getByRole('button', { name: /Copy: ef66b6/ }).first().click()
+  await page
+    .getByRole('button', { name: /Copy: ef66b6/ })
+    .first()
+    .click()
   await expect(page.getByText('Copied', { exact: true })).toBeVisible()
 })
 

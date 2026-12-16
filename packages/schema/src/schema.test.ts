@@ -128,10 +128,25 @@ test('canonical line checks', () => {
   const a = '00'.repeat(32)
   const b = '01'.repeat(32)
   assert.match(checkCanonicalLines([]) ?? '', /EmptyPlan/)
-  assert.match(checkCanonicalLines([{ invoiceId: b, expectedVersion: 1n, applied: 1n }, { invoiceId: a, expectedVersion: 1n, applied: 1n }]) ?? '', /InvalidOrder/)
-  assert.match(checkCanonicalLines([{ invoiceId: a, expectedVersion: 1n, applied: 1n }, { invoiceId: a, expectedVersion: 1n, applied: 1n }]) ?? '', /DuplicateLine/)
+  assert.match(
+    checkCanonicalLines([
+      { invoiceId: b, expectedVersion: 1n, applied: 1n },
+      { invoiceId: a, expectedVersion: 1n, applied: 1n },
+    ]) ?? '',
+    /InvalidOrder/,
+  )
+  assert.match(
+    checkCanonicalLines([
+      { invoiceId: a, expectedVersion: 1n, applied: 1n },
+      { invoiceId: a, expectedVersion: 1n, applied: 1n },
+    ]) ?? '',
+    /DuplicateLine/,
+  )
   assert.match(checkCanonicalLines([{ invoiceId: a, expectedVersion: 1n, applied: 0n }]) ?? '', /InvalidAmount/)
-  assert.deepEqual(sortLines([{ invoiceId: b }, { invoiceId: a }]).map((x) => x.invoiceId), [a, b])
+  assert.deepEqual(
+    sortLines([{ invoiceId: b }, { invoiceId: a }]).map((x) => x.invoiceId),
+    [a, b],
+  )
 })
 
 test('nets for the 10/8/7 case with 1 FUSD', () => {

@@ -78,7 +78,9 @@ for (const size of SIZES) {
       milp_ms: t2 - t1,
       bound_ms: t3 - t2,
     })
-    console.log(`n=${size} seed=${seed}: greedy G=${plan.cleared} (${plan.plans.length} plans) milp G=${milp.cleared} (${milp.plans.length}) bound=${bound?.cleared ?? 'unknown'}`)
+    console.log(
+      `n=${size} seed=${seed}: greedy G=${plan.cleared} (${plan.plans.length} plans) milp G=${milp.cleared} (${milp.plans.length}) bound=${bound?.cleared ?? 'unknown'}`,
+    )
   }
 }
 
@@ -95,15 +97,57 @@ const summary = SIZES.map((size) => {
     networks_with_ratio_1: ratios.filter((x) => x >= 0.9999).length,
     networks_without_bound: rs.filter((r) => r.bound_cleared === null).length,
     milp_ratio_mean: round(mean(rs.map((r) => r.milp_ratio)), 3),
-    milp_ratio_min: round(pct(rs.map((r) => r.milp_ratio).filter((x): x is number => x !== null), 0), 3),
+    milp_ratio_min: round(
+      pct(
+        rs.map((r) => r.milp_ratio).filter((x): x is number => x !== null),
+        0,
+      ),
+      3,
+    ),
     milp_better_than_greedy: rs.filter((r) => r.milp_ratio !== null && r.ratio !== null && r.milp_ratio > r.ratio + 1e-12).length,
     milp_worse_than_greedy: rs.filter((r) => r.milp_ratio !== null && r.ratio !== null && r.milp_ratio < r.ratio - 1e-12).length,
-    plan_ms_p50: round(pct(rs.map((r) => r.plan_ms), 50), 1),
-    plan_ms_p95: round(pct(rs.map((r) => r.plan_ms), 95), 1),
-    milp_ms_p50: round(pct(rs.map((r) => r.milp_ms), 50), 1),
-    milp_ms_p95: round(pct(rs.map((r) => r.milp_ms), 95), 1),
-    bound_ms_p50: round(pct(rs.map((r) => r.bound_ms), 50), 1),
-    bound_ms_p95: round(pct(rs.map((r) => r.bound_ms), 95), 1),
+    plan_ms_p50: round(
+      pct(
+        rs.map((r) => r.plan_ms),
+        50,
+      ),
+      1,
+    ),
+    plan_ms_p95: round(
+      pct(
+        rs.map((r) => r.plan_ms),
+        95,
+      ),
+      1,
+    ),
+    milp_ms_p50: round(
+      pct(
+        rs.map((r) => r.milp_ms),
+        50,
+      ),
+      1,
+    ),
+    milp_ms_p95: round(
+      pct(
+        rs.map((r) => r.milp_ms),
+        95,
+      ),
+      1,
+    ),
+    bound_ms_p50: round(
+      pct(
+        rs.map((r) => r.bound_ms),
+        50,
+      ),
+      1,
+    ),
+    bound_ms_p95: round(
+      pct(
+        rs.map((r) => r.bound_ms),
+        95,
+      ),
+      1,
+    ),
   }
 })
 
@@ -126,7 +170,7 @@ const md = [
   '',
   `Machine: ${machine.cpu}, ${machine.cores} cores, ${machine.platform}, Node ${machine.node}.`,
   '',
-  '**What the numbers mean.** The bound is the exact solver run once on the whole network with no contract limits. Any set of plans is a feasible solution of that problem, so G / bound can never be above 1. A value below 1 is the cost of the contract limits (4 wallets, 6 lines per plan) and of the choice of plans. The bound is not the cost of an optimal split, which this benchmark does not compute. The MILP column uses search: \'milp\' (MILP-proposed member sets for the best-connected seeds, each solved exactly); it is compared to the greedy column on the same networks. \'MILP better / worse\' counts networks where its total G is higher or lower. Lower happens because plans are chosen one at a time: a larger first plan can leave less for later plans, so the first plan is never worse but the total can be.',
+  "**What the numbers mean.** The bound is the exact solver run once on the whole network with no contract limits. Any set of plans is a feasible solution of that problem, so G / bound can never be above 1. A value below 1 is the cost of the contract limits (4 wallets, 6 lines per plan) and of the choice of plans. The bound is not the cost of an optimal split, which this benchmark does not compute. The MILP column uses search: 'milp' (MILP-proposed member sets for the best-connected seeds, each solved exactly); it is compared to the greedy column on the same networks. 'MILP better / worse' counts networks where its total G is higher or lower. Lower happens because plans are chosen one at a time: a larger first plan can leave less for later plans, so the first plan is never worse but the total can be.",
   '',
   ...table,
   '',
