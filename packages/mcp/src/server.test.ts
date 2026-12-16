@@ -5,7 +5,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 
 import { createServer } from './server.ts'
 
-const EXPECTED = ['build_unsigned_tx', 'get_invoices', 'suggest_plans', 'verify_bundle', 'verify_plan', 'verify_tx']
+const EXPECTED = ['build_unsigned_tx', 'explain_plan', 'get_invoices', 'plan_network', 'verify_bundle', 'verify_plan', 'verify_tx', 'watch_plan']
 
 async function connect() {
   const [a, b] = InMemoryTransport.createLinkedPair()
@@ -15,7 +15,7 @@ async function connect() {
   return { client, close: () => client.close() }
 }
 
-test('the server advertises the six tools from the plan', async () => {
+test('the server advertises the eight tools from the plan', async () => {
   const { client, close } = await connect()
   try {
     const { tools } = await client.listTools()

@@ -34,10 +34,10 @@ export function createServer(): McpServer {
   )
 
   server.registerTool(
-    'suggest_plans',
+    'plan_network',
     {
       description:
-        'Cut an invoice network into ordered plans that each fit one contract call (4 wallets, 6 lines, 3 receivers). Give csv (same format as the web app) or network (a list). Planning only; nothing is sent.',
+        'Cut an invoice network into ordered plans that each fit one contract call (4 wallets, 6 lines, 3 receivers). Give csv (same format as the web app) or network (a list). Planning only; nothing is sent. Propose each plan from the live app, where every wallet reviews and approves it.',
       inputSchema: {
         csv: z.string().optional().describe('CSV text: reference,debtor,creditor,amount,asset,due_at,partial_ok'),
         network: z
@@ -73,6 +73,26 @@ export function createServer(): McpServer {
       inputSchema: { plan_hash: z.string().describe('64 hex characters') },
     },
     ({ plan_hash }) => run(() => t.verifyPlan(plan_hash)),
+  )
+
+  server.registerTool(
+    'explain_plan',
+    {
+      description:
+        'Explain a settlement plan on Testnet in plain sentences: who pays, who receives, which invoices shrink, who has approved and who is still waiting. Includes a review link for the live app. Read-only; nothing is signed.',
+      inputSchema: { plan_hash: z.string().describe('64 hex characters') },
+    },
+    ({ plan_hash }) => run(() => t.explainPlan(plan_hash)),
+  )
+
+  server.registerTool(
+    'watch_plan',
+    {
+      description:
+        'Snapshot of a Testnet settlement plan: status, approvals so far, who is still waiting, the deadline and the next step. Call it again later to follow the plan. Read-only.',
+      inputSchema: { plan_hash: z.string().describe('64 hex characters') },
+    },
+    ({ plan_hash }) => run(() => t.watchPlan(plan_hash)),
   )
 
   server.registerTool(

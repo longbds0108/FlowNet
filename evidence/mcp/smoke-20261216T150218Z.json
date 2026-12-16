@@ -1,0 +1,146 @@
+{
+  "what": "FlowNet MCP smoke test over stdio with the official MCP client. Reads from Testnet only; nothing is signed or submitted.",
+  "started": "2026-12-16T15:02:18.734Z",
+  "finished": "2026-12-16T15:02:37.214Z",
+  "node": "v24.18.0",
+  "server": "packages/mcp/src/server.ts",
+  "tools_advertised": [
+    "build_unsigned_tx",
+    "explain_plan",
+    "get_invoices",
+    "plan_network",
+    "verify_bundle",
+    "verify_plan",
+    "verify_tx",
+    "watch_plan"
+  ],
+  "tools_ok": true,
+  "passed": 10,
+  "total": 10,
+  "steps": [
+    {
+      "name": "verify the canonical plan",
+      "tool": "verify_plan",
+      "args": {
+        "plan_hash": "ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27"
+      },
+      "expect": "ok",
+      "isError": false,
+      "result": "{\n  \"plan_hash\": \"ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27\",\n  \"found\": true,\n  \"status\": \"Settled\",\n  \"wallets\": 3,\n  \"lines\": 3,\n  \"hash_recomputes\": true,\n  \"note\": \"The stored plan recomputes to this hash.\"\n}",
+      "ms": 816,
+      "ok": true
+    },
+    {
+      "name": "explain the canonical plan",
+      "tool": "explain_plan",
+      "args": {
+        "plan_hash": "ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27"
+      },
+      "expect": "ok",
+      "isError": false,
+      "result": "{\n  \"plan_hash\": \"ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27\",\n  \"hash_recomputes\": true,\n  \"status\": \"Settled\",\n  \"wallets\": [\n    \"GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF\",\n    \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n    \"GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K\"\n  ],\n  \"lines\": 3,\n  \"total_cleared\": \"23.0000000 FUSD\",\n  \"explanation\": [\n    \"GBPT4…KGAF receives 1.0000000 FUSD from the vault.\",\n    \"GC4CE…WYQW moves no money.\",\n    \"GD5HV…AT6K pays 1.0000000 FUSD from its vault balance.\",\n    \"Invoice 04b49308d0… is reduced by 7.0000000 FUSD (it must still be at version 2).\",\n    \"Invoice e14233b452… is reduced by 8.0000000 FUSD (it must still be at version 2).\",\n    \"Invoice fc38096257… is reduced by 8.0000000 FUSD (it must still be at version 2).\"\n  ],\n  \"approved_by\": [\n    \"GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF\",\n    \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n    \"GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K\"\n  ],\n  \"waiting_for\": [],\n  \"expires_at\": \"2026-12-15T16:14:24.000Z\",\n  \"review_url\": \"https://flownet-alpha.vercel.app/plan/ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27?review=1\",\n  \"note\": \"Read from Testnet. Nothing here signs or moves money: each wallet approves from its own account.\"\n}",
+      "ms": 645,
+      "ok": true
+    },
+    {
+      "name": "watch the canonical plan",
+      "tool": "watch_plan",
+      "args": {
+        "plan_hash": "ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27"
+      },
+      "expect": "ok",
+      "isError": false,
+      "result": "{\n  \"plan_hash\": \"ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27\",\n  \"status\": \"Settled\",\n  \"approvals\": \"3 of 3\",\n  \"waiting_for\": [],\n  \"expires_at\": \"2026-12-15T16:14:24.000Z\",\n  \"expired\": false,\n  \"next_step\": \"Settled. Nothing left to do.\",\n  \"review_url\": \"https://flownet-alpha.vercel.app/plan/ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27?review=1\",\n  \"checked_at\": \"2026-12-16T15:02:21.000Z\"\n}",
+      "ms": 647,
+      "ok": true
+    },
+    {
+      "name": "verify the canonical tx hash",
+      "tool": "verify_tx",
+      "args": {
+        "tx_hash": "ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d"
+      },
+      "expect": "ok",
+      "isError": false,
+      "result": "{\n  \"tx_hash\": \"ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d\",\n  \"status\": \"SUCCESS\",\n  \"ledger\": 6265178,\n  \"created_at\": \"2026-12-15T15:45:43.000Z\",\n  \"bundle\": \"/evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z/\",\n  \"explorer\": \"https://stellar.expert/explorer/testnet/tx/ae3901920ecfd580601db297e1f18182fdc415872746075b15a19f0095dd586d\"\n}",
+      "ms": 384,
+      "ok": true
+    },
+    {
+      "name": "read invoices of demo wallet A",
+      "tool": "get_invoices",
+      "args": {
+        "address": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K"
+      },
+      "expect": "ok",
+      "isError": false,
+      "result": "{\n  \"address\": \"GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K\",\n  \"network\": \"Stellar Testnet\",\n  \"count\": 14,\n  \"invoices\": [\n    {\n      \"id\": \"fc38096257055ddad102a112f903b53042b0e085829e5ff19728ff504be0cf89\",\n      \"role\": \"debtor\",\n      \"counterparty\": \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n      \"remaining\": \"2.0000000\",\n      \"status\": \"Partial\",\n      \"version\": \"3\"\n    },\n    {\n      \"id\": \"04b49308d0612e553ba18f8792723b429611eff3648ca7dccf135c2ca0b27b62\",\n      \"role\": \"creditor\",\n      \"counterparty\": \"GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF\",\n      \"remaining\": \"0.0000000\",\n      \"status\": \"Paid\",\n      \"version\": \"3\"\n    },\n    {\n      \"id\": \"30cb75b123e44d50213a0e3acd730276036d6affc2eadf8fc64104eeb338373f\",\n      \"role\": \"debtor\",\n      \"counterparty\": \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n      \"remaining\": \"3.0000000\",\n      \"status\": \"Partial\",\n      \"version\": \"3\"\n    },\n    {\n      \"id\": \"0aa1ebf7a7e3e8c9a0b46beccd458b5449f66ee3de378d2037ca6a1c3cc8d2e6\",\n      \"role\": \"creditor\",\n      \"counterparty\": \"GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF\",\n      \"remaining\": \"0.0000000\",\n      \"status\": \"Paid\",\n      \"version\": \"3\"\n    },\n    {\n      \"id\": \"a8e5e326a135aee4a56e891c0b842b8fdcfa51346475a2bdb2ed1630ce9ec89c\",\n      \"role\": \"debtor\",\n      \"counterparty\": \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n      \"remaining\": \"0.0000000\",\n      \"status\": \"Paid\",\n      \"version\": \"3\"\n    },\n    {\n      \"id\": \"b0565f727724ccce381da3c752fb6b72a6e782988ea27ecd7f93a286b8519297\",\n      \"role\": \"creditor\",\n      \"counterparty\": \"GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF\",\n      \"remaining\": \"0.0000000\",\n      \"status\": \"Paid\",\n      \"version\": \"3\"\n    },\n    {\n      \"id\": \"cf7aca087afc7222de75a1863230d0906af02d41fd05de2b0aa102d90742937f\",\n      \"role\": \"debtor\",\n      \"counterparty\": \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n      \"remaining\": \"2.0000000\",\n      \"status\": \"Partial\",\n      \"version\": \"3\"\n    },\n    {\n      \"id\": \"9a3d148d8065a11e559826462e1355790140b979192631e45103be30c6be94f1\",\n      \"role\": \"creditor\",\n      \"counterparty\": \"GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF\",\n      \"remaining\": \"0.0000000\",\n      \"status\": \"Paid\",\n      \"version\": \"3\"\n    },\n    {\n      \"id\": \"d2b6e6864ee72cc2d358a44145742f3d769a2c3e963ff21e21278f2aaf5c3d16\",\n      \"role\": \"debtor\",\n      \"counterparty\": \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n      \"remaining\": \"10.0000000\",\n      \"status\": \"Open\",\n      \"version\": \"2\"\n    },\n    {\n      \"id\": \"9c271e847a240853f7485bd77473ce08f43a1214879105d7fedfc4f3a2f15f92\",\n      \"role\": \"creditor\",\n      \"counterparty\": \"GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF\",\n      \"remaining\": \"7.0000000\",\n      \"status\": \"Open\",\n      \"version\": \"2\"\n    },\n    {\n      \"id\": \"edc080efacbf0e12646fc5741597efa9a377aa26d5195ecf45e2313531cc7ae9\",\n      \"role\": \"debtor\",\n      \"counterparty\": \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n      \"remaining\": \"10.0000000\",\n      \"status\": \"Open\",\n      \"version\": \"2\"\n    },\n    {\n      \"id\": \"53785dfae70f92d8aabc33d150bb5444fd2a2572d92d7e5f4ac8124e0d7a3a63\",\n      \"role\": \"creditor\",\n      \"counterparty\": \"GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF\",\n      \"remaining\": \"7.0000000\",\n      \"status\": \"Open\",\n      \"version\": \"2\"\n    },\n    {\n      \"id\": \"42b434ce86c34eb6236899b565029d81e8d413fd65ff06478a4aab8c561e8b60\",\n      \"role\": \"debtor\",\n      \"counterparty\": \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n      \"remaining\": \"10.0000000\",\n      \"status\": \"Open\",\n      \"version\": \"2\"\n    },\n    {\n      \"id\": \"27c0c9c1d7afb23504b7194f05807593845426b31bb8a55fe831b22aef0abeb4\",\n      \"role\": \"creditor\",\n      \"counterparty\": \"GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF\",\n      \"remaining\": \"7.0000000\",\n      \"status\": \"Open\",\n      \"version\": \"2\"\n    }\n  ]\n}",
+      "ms": 14938,
+      "ok": true
+    },
+    {
+      "name": "plan a small network (no chain call)",
+      "tool": "plan_network",
+      "args": {
+        "network": [
+          {
+            "debtor": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+            "creditor": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+            "amount": "10"
+          },
+          {
+            "debtor": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+            "creditor": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+            "amount": "4"
+          }
+        ]
+      },
+      "expect": "ok",
+      "isError": false,
+      "result": "{\n  \"note\": \"Planning only. Each plan is balanced and within the contract limits. Nothing was sent. The greedy plan is not proven globally optimal.\",\n  \"invoices\": 2,\n  \"total_face\": \"14.0000000\",\n  \"cleared\": \"8.0000000\",\n  \"vault_cash\": \"0.0000000\",\n  \"plans\": [\n    {\n      \"order\": 1,\n      \"wallets\": [\n        \"GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW\",\n        \"GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K\"\n      ],\n      \"nets\": [\n        \"0.0000000\",\n        \"0.0000000\"\n      ],\n      \"lines\": [\n        {\n          \"invoice_id\": \"N-001\",\n          \"expected_version\": \"0\",\n          \"applied\": \"4.0000000\"\n        },\n        {\n          \"invoice_id\": \"N-002\",\n          \"expected_version\": \"0\",\n          \"applied\": \"4.0000000\"\n        }\n      ],\n      \"cleared\": \"8.0000000\",\n      \"vault_cash\": \"0.0000000\"\n    }\n  ]\n}",
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "name": "check the committed canonical bundle offline",
+      "tool": "verify_bundle",
+      "args": {
+        "path": "evidence/2026-12-15-p30-L6265094/canonical-20261215T154322Z"
+      },
+      "expect": "ok",
+      "isError": false,
+      "result": "{\n  \"label\": \"VERIFIED_LOCAL\",\n  \"exit\": 0,\n  \"flags\": [],\n  \"plan_status\": \"Settled\",\n  \"checks\": [\n    {\n      \"id\": \"checksums\",\n      \"status\": \"PASS\",\n      \"detail\": \"9 files match SHA256SUMS\"\n    },\n    {\n      \"id\": \"manifest.fields\",\n      \"status\": \"PASS\",\n      \"detail\": \"required fields present\"\n    },\n    {\n      \"id\": \"manifest.network_id\",\n      \"status\": \"PASS\",\n      \"detail\": \"network_id = SHA-256(\\\"Test SDF Network ; September 2015\\\")\"\n    },\n    {\n      \"id\": \"data_class\",\n      \"status\": \"PASS\",\n      \"detail\": \"data_class=synthetic, share=public\"\n    },\n    {\n      \"id\": \"invoices.ids\",\n      \"status\": \"PASS\",\n      \"detail\": \"3 invoice IDs recomputed from reference, wallets, network and contract\"\n    },\n    {\n      \"id\": \"plan.hash\",\n      \"status\": \"PASS\",\n      \"detail\": \"plan hash ef66b6f99b772f35… recomputed from XDR of lines, expiry, nonce, proposer, token, contract, network\"\n    },\n    {\n      \"id\": \"plan.lines\",\n      \"status\": \"PASS\",\n      \"detail\": \"3 lines within remaining and at the expected version\"\n    },\n    {\n      \"id\": \"plan.balance\",\n      \"status\": \"PASS\",\n      \"detail\": \"Σnet = 0; G = 230000000, L = 10000000\"\n    },\n    {\n      \"id\": \"residuals\",\n      \"status\": \"PASS\",\n      \"detail\": \"after = before − applied for every line; Paid exactly when 0; version +1\"\n    },\n    {\n      \"id\": \"receipt.totals\",\n      \"status\": \"PASS\",\n      \"detail\": \"receipt G=230000000 L=10000000; recomputed G=230000000 L=10000000\"\n    },\n    {\n      \"id\": \"receipt.digest\",\n      \"status\": \"PASS\",\n      \"detail\": \"receipt digest 3a8969ca0ae66cc3… recomputed\"\n    },\n    {\n      \"id\": \"token.movements\",\n      \"status\": \"PASS\",\n      \"detail\": \"receivers got exactly their credit; contract paid out 10000000\"\n    },\n    {\n      \"id\": \"solvency\",\n      \"status\": \"PASS\",\n      \"detail\": \"contract balance 0 ≥ total liability 0\"\n    },\n    {\n      \"id\": \"funding\",\n      \"status\": \"PASS\",\n      \"detail\": \"every net debit was covered by available vault funds before approval\"\n    },\n    {\n      \"id\": \"optimality\",\n      \"status\": \"PASS\",\n      \"detail\": \"OPTIMAL: exhaustive search over 792 grid points (step 10000000) under the declared budgets gives max G=230000000, min L=10000000; plan G=230000000, L=10000000\"\n    }\n  ]\n}",
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "name": "build an unsigned deposit for demo wallet A (simulation only)",
+      "tool": "build_unsigned_tx",
+      "args": {
+        "action": "deposit",
+        "source": "GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K",
+        "amount": "0.0000001"
+      },
+      "expect": "ok",
+      "note": "Simulation on Testnet. Succeeds only if the account has a trustline and funds; the refusal text is recorded otherwise.",
+      "isError": false,
+      "result": "{\n  \"action\": \"deposit\",\n  \"method\": \"deposit\",\n  \"network_passphrase\": \"Test SDF Network ; September 2015\",\n  \"source\": \"GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K\",\n  \"fee_stroops\": \"15828\",\n  \"envelope_xdr\": \"AAAAAgAAAAD6esWUceqlqKDl9bVGgUc1WgubC3AZ3D+YqcGSDx2uMAAAPdQAX5jvAAAAJwAAAAEAAAAAAAAAAAAAAABrIqiEAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABQ/hK4flBUs+Zpg+zV0cVHJk1Um/AXBbzixyeg+WRnUsAAAAHZGVwb3NpdAAAAAACAAAAEgAAAAAAAAAA+nrFlHHqpaig5fW1RoFHNVoLmwtwGdw/mKnBkg8drjAAAAAKAAAAAAAAAAAAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAFD+Erh+UFSz5mmD7NXRxUcmTVSb8BcFvOLHJ6D5ZGdSwAAAAdkZXBvc2l0AAAAAAIAAAASAAAAAAAAAAD6esWUceqlqKDl9bVGgUc1WgubC3AZ3D+YqcGSDx2uMAAAAAoAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAAAAAABUhMmiIYb+d6osoNgcKDKbJSM1JV58+5dqcXFq+8DDtoAAAAIdHJhbnNmZXIAAAADAAAAEgAAAAAAAAAA+nrFlHHqpaig5fW1RoFHNVoLmwtwGdw/mKnBkg8drjAAAAASAAAAAUP4SuH5QVLPmaYPs1dHFRyZNVJvwFwW84scnoPlkZ1LAAAACgAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAADAAAABgAAAAFD+Erh+UFSz5mmD7NXRxUcmTVSb8BcFvOLHJ6D5ZGdSwAAABQAAAABAAAABgAAAAFSEyaIhhv53qiyg2BwoMpslIzUlXnz7l2pxcWr7wMO2gAAABQAAAABAAAAB0uX51nRZdEgtORi0631p3dUcnGVuzvq81Uxu6t80RIPAAAABAAAAAEAAAAA+nrFlHHqpaig5fW1RoFHNVoLmwtwGdw/mKnBkg8drjAAAAABRlVTRAAAAAC4Sjp4zo6pCffO7nTEgx5J58baLZubr7fbzgaMQvzZbAAAAAYAAAABQ/hK4flBUs+Zpg+zV0cVHJk1Um/AXBbzixyeg+WRnUsAAAAQAAAAAQAAAAEAAAAPAAAADlRvdGFsTGlhYmlsaXR5AAAAAAABAAAABgAAAAFD+Erh+UFSz5mmD7NXRxUcmTVSb8BcFvOLHJ6D5ZGdSwAAABAAAAABAAAAAgAAAA8AAAAFVmF1bHQAAAAAAAASAAAAAAAAAAD6esWUceqlqKDl9bVGgUc1WgubC3AZ3D+YqcGSDx2uMAAAAAEAAAAGAAAAAVITJoiGG/neqLKDYHCgymyUjNSVefPuXanFxavvAw7aAAAAEAAAAAEAAAACAAAADwAAAAdCYWxhbmNlAAAAABIAAAABQ/hK4flBUs+Zpg+zV0cVHJk1Um/AXBbzixyeg+WRnUsAAAABABGkhwAAAHQAAAKcAAAAAAAAPXAAAAAA\",\n  \"tx_hash_to_sign\": \"6ab8053122307535508f3064d3dd0f10ae32d8a05f2274cb0e8f487d1baa2ff7\",\n  \"unsigned\": true,\n  \"review_url\": null,\n  \"note\": \"Unsigned. The envelope must be signed by the source account in its own wallet, then submitted. This server does not sign or submit.\"\n}",
+      "ms": 621,
+      "ok": true
+    },
+    {
+      "name": "refuse a secret key",
+      "tool": "build_unsigned_tx",
+      "args": {
+        "action": "approve",
+        "source": "SAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "plan_hash": "ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27"
+      },
+      "expect": "refused",
+      "isError": true,
+      "result": "Refused: this looks like a secret key. The FlowNet MCP server never accepts secret keys or seed phrases. Pass only a public G… address.",
+      "ms": 1,
+      "ok": true
+    }
+  ]
+}

@@ -42,6 +42,8 @@ interface Deployment {
   reader_account: string
   start_ledger: number
   asset: { code: string; issuer: string }
+  /** Public live app, used to build review links. Empty or missing means no link. */
+  live_url?: string
 }
 
 export const DEPLOYMENT = JSON.parse(readFileSync(path.join(ROOT, 'config/testnet.json'), 'utf8')) as Deployment
@@ -164,9 +166,16 @@ export function suggestPlans(input: { csv?: string; network?: NetworkInvoiceInpu
   }
 }
 
-/** A plan's stored fields and whether its hash recomputes from them. Read only. */
-export async function verifyPlan(planHashInput: string) {
-  const hash = hash32(planHashInput, 'plan_hash')
+/** Live app link for a plan. The live app opens the plan and shows a review banner for ?review=1. */
+export function reviewUrl(hash: string): string | null {
+  const base = (DEPLOYMENT.live_url ?? '').replace(/\/+$/, '')
+  return base ? `${base}/plan/${hash}?review=1` : null
+}
+
+const short = (a: string) => `${a.slice(0, 5)}…${a.slice(-4)}`
+
+/** Reads a plan from the contract. Throws ToolError when there is none or RPC fails. Read only. */
+async function loadPlan(hash: string) {
   try {
     const native = await read(CHAIN, DEPLOYMENT.reader_account, 'get_plan', [sc.bytes32(hash)]).then(scValToNative)
     const p = planFromNative(hash, native as Record<string, unknown>)
@@ -179,6 +188,19 @@ export async function verifyPlan(planHashInput: string) {
       expiresAt: p.expiresAt,
       lines: p.lines,
     })
+    return { plan: p, recomputed }
+  } catch (e) {
+    const info = e instanceof Error ? contractErrorFrom(e.message) : null
+    if (info?.code === 156) throw new ToolError('No plan with this hash on this contract.')
+    throw new ToolError(`RPC could not answer: ${e instanceof Error ? e.message.split('\n')[0] : String(e)}`)
+  }
+}
+
+/** A plan's stored fields and whether its hash recomputes from them. Read only. */
+export async function verifyPlan(planHashInput: string) {
+  const hash = hash32(planHashInput, 'plan_hash')
+  try {
+    const { plan: p, recomputed } = await loadPlan(hash)
     return {
       plan_hash: hash,
       found: true,
@@ -189,9 +211,74 @@ export async function verifyPlan(planHashInput: string) {
       note: recomputed === hash ? 'The stored plan recomputes to this hash.' : 'DATA_MISMATCH: the stored plan does not recompute to this hash. Do not trust it.',
     }
   } catch (e) {
-    const info = e instanceof Error ? contractErrorFrom(e.message) : null
-    if (info?.code === 156) return { plan_hash: hash, found: false, note: 'No plan with this hash on this contract.' }
-    throw new ToolError(`RPC could not answer: ${e instanceof Error ? e.message.split('\n')[0] : String(e)}`)
+    if (e instanceof ToolError && e.message.startsWith('No plan')) return { plan_hash: hash, found: false, note: e.message }
+    throw e
+  }
+}
+
+/**
+ * What a plan does, in plain sentences, with what each wallet still has to do.
+ * The numbers come from the contract. Read only.
+ */
+export async function explainPlan(planHashInput: string) {
+  const hash = hash32(planHashInput, 'plan_hash')
+  const { plan: p, recomputed } = await loadPlan(hash)
+  const money = (n: bigint) => `${formatAmount(n)} ${DEPLOYMENT.asset.code}`
+  const explanation: string[] = []
+  p.members.forEach((m, i) => {
+    const n = p.nets[i]
+    if (n > 0n) explanation.push(`${short(m)} pays ${money(n)} from its vault balance.`)
+    else if (n < 0n) explanation.push(`${short(m)} receives ${money(-n)} from the vault.`)
+    else explanation.push(`${short(m)} moves no money.`)
+  })
+  for (const l of p.lines) {
+    explanation.push(`Invoice ${l.invoiceId.slice(0, 10)}… is reduced by ${money(l.applied)} (it must still be at version ${l.expectedVersion.toString()}).`)
+  }
+  const approved = p.members.filter((_, i) => (p.approvals & (1 << i)) !== 0)
+  const waiting = p.members.filter((_, i) => (p.approvals & (1 << i)) === 0)
+  return {
+    plan_hash: hash,
+    hash_recomputes: recomputed === hash,
+    status: p.status,
+    wallets: p.members,
+    lines: p.lines.length,
+    total_cleared: money(p.lines.reduce((s, l) => s + l.applied, 0n)),
+    explanation,
+    approved_by: approved,
+    waiting_for: waiting,
+    expires_at: new Date(Number(p.expiresAt) * 1000).toISOString(),
+    review_url: reviewUrl(hash),
+    note: 'Read from Testnet. Nothing here signs or moves money: each wallet approves from its own account.',
+  }
+}
+
+/**
+ * Where a plan stands right now and what it is waiting for. This is a snapshot:
+ * call it again later to follow the plan. Read only.
+ */
+export async function watchPlan(planHashInput: string) {
+  const hash = hash32(planHashInput, 'plan_hash')
+  const { plan: p } = await loadPlan(hash)
+  const now = Math.floor(Date.now() / 1000)
+  const open = p.status === 'Proposed' || p.status === 'Approving' || p.status === 'Ready'
+  const expired = open && now >= Number(p.expiresAt)
+  const waiting = p.members.filter((_, i) => (p.approvals & (1 << i)) === 0)
+  let next: string
+  if (p.status === 'Settled') next = 'Settled. Nothing left to do.'
+  else if (p.status === 'Cancelled') next = 'Cancelled. Locked funds were returned.'
+  else if (p.status === 'Expired' || expired) next = 'Past its deadline. Anyone can call expire to release the reservations.'
+  else if (p.status === 'Ready') next = 'All wallets approved. Anyone can call settle now.'
+  else next = `Waiting for approvals from ${waiting.map(short).join(', ')}.`
+  return {
+    plan_hash: hash,
+    status: p.status,
+    approvals: `${p.members.length - waiting.length} of ${p.members.length}`,
+    waiting_for: waiting,
+    expires_at: new Date(Number(p.expiresAt) * 1000).toISOString(),
+    expired,
+    next_step: next,
+    review_url: reviewUrl(hash),
+    checked_at: new Date(now * 1000).toISOString(),
   }
 }
 
@@ -286,6 +373,7 @@ export async function buildUnsignedTx(action: string, params: ActionParams) {
     envelope_xdr: prepared.tx.toXDR(),
     tx_hash_to_sign: prepared.hash,
     unsigned: true,
+    review_url: a.plan_hash ? reviewUrl(a.plan_hash) : null,
     note: 'Unsigned. The envelope must be signed by the source account in its own wallet, then submitted. This server does not sign or submit.',
   }
 }

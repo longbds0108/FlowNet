@@ -31,6 +31,7 @@
     "mcp": "node packages/mcp/src/server.ts",
     "status:render": "node scripts/render-status.ts",
     "status:check": "node scripts/render-status.ts --check",
-    "og:render": "node scripts/render-og.ts"
+    "og:render": "node scripts/render-og.ts",
+    "mcp:smoke": "node scripts/mcp-smoke.ts"
   }
 }

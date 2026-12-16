@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { ACTIONS, buildUnsignedTx, publicKey, REFUSE_SECRET, suggestPlans, ToolError, verifyBundle } from './tools.ts'
+import { ACTIONS, buildUnsignedTx, publicKey, REFUSE_SECRET, reviewUrl, suggestPlans, ToolError, verifyBundle } from './tools.ts'
 
 const DEMO_A = 'GD5HVRMUOHVKLKFA4X23KRUBI42VUC43BNYBTXB7TCU4DEQPDWXDAT6K'
 // A secret-key shaped string (S + 55 base32 chars). It is not a real key.
@@ -22,7 +22,7 @@ test('a secret key is refused with the explicit message, and a public key passes
   assert.throws(() => publicKey('not-a-key'), ToolError)
 })
 
-test('suggest_plans from CSV: no liquidity clears the ring by netting (21); 1 FUSD clears all 23 of the spec ring', () => {
+test('plan_network from CSV: no liquidity clears the ring by netting (21); 1 FUSD clears all 23 of the spec ring', () => {
   const zero = suggestPlans({ csv: CSV })
   assert.equal(zero.cleared, '21.0000000')
   for (const p of zero.plans) {
@@ -34,7 +34,7 @@ test('suggest_plans from CSV: no liquidity clears the ring by netting (21); 1 FU
   assert.ok(Number(one.cleared) >= 21)
 })
 
-test('suggest_plans rejects an empty input clearly', () => {
+test('plan_network rejects an empty input clearly', () => {
   assert.throws(() => suggestPlans({}), ToolError)
   assert.throws(() => suggestPlans({ csv: 'reference,debtor\n' }), ToolError)
 })
@@ -71,4 +71,10 @@ test('static guard: the MCP package never signs and never loads key material', (
     assert.doesNotMatch(src, /keystore|process\.env\.[A-Z_]*SECRET/i, `${file}: key material`)
     assert.doesNotMatch(src, /\.submit\(|sendTransaction\(/, `${file}: submission`)
   }
+})
+
+test('a review link points at the live app plan page with ?review=1 and the hash is the only path part', () => {
+  const hash = 'ab'.repeat(32)
+  const url = reviewUrl(hash)
+  assert.equal(url, `https://flownet-alpha.vercel.app/plan/${hash}?review=1`)
 })
