@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "test": "node --test src/schema.test.ts src/solver.test.ts"
+    "test": "node --test src/schema.test.ts src/solver.test.ts src/errors.test.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0",
