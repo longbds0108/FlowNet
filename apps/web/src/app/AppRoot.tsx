@@ -23,6 +23,7 @@ const Verify = lazy(() => import('./pages/Verify'))
 const Judge = lazy(() => import('./pages/Judge'))
 const Planner = lazy(() => import('./pages/Planner'))
 const Pilot = lazy(() => import('./pages/Pilot'))
+const GroupInvite = lazy(() => import('./pages/GroupInvite'))
 
 const ROUTES: [string, ComponentType, string][] = [
   ['/overview', Overview, 'Overview'],
@@ -37,9 +38,10 @@ const ROUTES: [string, ComponentType, string][] = [
   ['/evidence', Evidence, 'Evidence'],
   ['/verify', Verify, 'Verify'],
   ['/judge', Judge, 'For judges'],
+  ['/group', GroupInvite, 'Group invite'],
 ]
 
-const NEEDS_CHAIN = new Set(['/overview', '/invoices', '/network', '/vault', '/settlements'])
+const NEEDS_CHAIN = new Set(['/overview', '/invoices', '/network', '/vault', '/settlements', '/group'])
 
 function Page() {
   const path = usePath().replace(/\/+$/, '') || '/'

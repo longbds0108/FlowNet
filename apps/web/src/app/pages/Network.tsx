@@ -5,6 +5,34 @@ import { referenceOf, useInvoices, usePlans } from '../data'
 import { Link, navigate, useSearch } from '../router'
 import { useWallet } from '../state'
 import { alias, Amount, Card, Empty, Notice, PageHead, StatusBadge } from '../ui'
+import { buildInvite, INVITE_MAX_INVOICES } from '../invite'
+
+/** Copies a link with the open invoices of this view: the group travels in the URL fragment only. */
+function CopyGroupInvite({ invoices }: { invoices: InvoiceView[] }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'error'>('idle')
+  const [message, setMessage] = useState('')
+  return (
+    <button
+      className="btn btn--ghost"
+      disabled={invoices.length === 0}
+      title={invoices.length === 0 ? 'No open invoice to share' : undefined}
+      onClick={() => {
+        try {
+          const wallets = [...new Set(invoices.flatMap((i) => [i.debtor, i.creditor]))]
+          const url = buildInvite(window.location.origin, import.meta.env.BASE_URL, { wallets, invoices: invoices.slice(0, INVITE_MAX_INVOICES).map((i) => i.id) })
+          void navigator.clipboard.writeText(url).then(() => setState('copied'), () => setState('error'))
+          if (invoices.length > INVITE_MAX_INVOICES) setMessage(`Only the first ${INVITE_MAX_INVOICES} invoices fit in one link.`)
+        } catch (e) {
+          setState('error')
+          setMessage(e instanceof Error ? e.message : String(e))
+        }
+      }}
+    >
+      {state === 'copied' ? 'Group link copied' : 'Copy group invite'}
+      {state === 'error' && <span className="sr-only"> {message}</span>}
+    </button>
+  )
+}
 
 interface Edge {
   key: string
@@ -118,7 +146,11 @@ export default function NetworkPage() {
 
   return (
     <>
-      <PageHead title="Network" lead="Who owes whom. Arrows point from debtor to creditor; line width follows the amount still owed." />
+      <PageHead
+        title="Network"
+        lead="Who owes whom. Arrows point from debtor to creditor; line width follows the amount still owed."
+        actions={<CopyGroupInvite invoices={all.filter((i) => i.status === 'Open' || i.status === 'Partial')} />}
+      />
       <Card
         title={plan ? 'Plan view' : 'All open invoices'}
         actions={
