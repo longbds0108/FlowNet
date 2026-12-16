@@ -33,3 +33,18 @@ test('copying a hash confirms with a toast', async ({ page, context }) => {
   await page.getByRole('button', { name: /Copy: ef66b6/ }).first().click()
   await expect(page.getByText('Copied', { exact: true })).toBeVisible()
 })
+
+test('the landing stylesheet loads on "/" only; the app does not download it', async ({ page }) => {
+  await mockTestnet(page)
+  const cssOn = async (path: string) => {
+    const urls: string[] = []
+    const onReq = (r: { url: () => string; resourceType: () => string }) => r.resourceType() === 'stylesheet' && urls.push(r.url())
+    page.on('request', onReq)
+    await page.goto(path)
+    await page.waitForLoadState('networkidle')
+    page.off('request', onReq)
+    return urls.filter((u) => /\/landing-[\w-]+\.css$/.test(u))
+  }
+  expect(await cssOn('/overview')).toEqual([])
+  expect((await cssOn('/')).length).toBe(1)
+})
