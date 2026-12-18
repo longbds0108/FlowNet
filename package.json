@@ -7,6 +7,7 @@
     "packages/schema",
     "packages/verifier",
     "packages/mcp",
+    "packages/server",
     "scripts"
   ],
   "engines": {
@@ -15,7 +16,7 @@
   "scripts": {
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
-    "test": "npm test -w packages/schema && npm test -w packages/verifier && npm test -w packages/mcp && npm test -w apps/web",
+    "test": "npm test -w packages/schema && npm test -w packages/verifier && npm test -w packages/mcp && npm test -w packages/server && npm test -w apps/web",
     "test:contract": "cargo test",
     "build:contract": "stellar contract build",
     "verify": "node packages/verifier/src/cli.ts",
@@ -40,6 +41,7 @@
     "mcp:smoke": "node scripts/mcp-smoke.ts"
   },
   "devDependencies": {
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "rolldown": "1.5.0"
   }
 }

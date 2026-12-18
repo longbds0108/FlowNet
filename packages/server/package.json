@@ -1,0 +1,18 @@
+{
+  "name": "@flownet/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Testnet helper functions for the live app: faucet, demo counterparty and snapshot. Keys come from environment variables only.",
+  "exports": {
+    ".": "./src/routes.ts",
+    "./core": "./src/core.ts"
+  },
+  "scripts": {
+    "test": "node --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@flownet/schema": "0.1.0",
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}
