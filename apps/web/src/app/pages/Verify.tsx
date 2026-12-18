@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { bundleFrom, entriesFromUiBundle, isUiBundleText, verifyBundle, type Verdict } from '@flownet/verifier'
+import type { ArchiveManifest } from '@flownet/schema'
 
 import { checkPlan, checkTx, type Row } from '../checks'
 import { DEPLOYMENT, explorerTx } from '../config'
@@ -198,8 +199,18 @@ function ByTx() {
 
 // ------------------------------------------------------------------ bundle
 
+/** The committed event archive, raw: the verifier checks its SHA-256 itself. */
+async function fetchArchive(): Promise<{ text: string; manifest: ArchiveManifest } | undefined> {
+  const m = await fetch(withBase('/archive/manifest.json'))
+  if (!m.ok || !(m.headers.get('content-type') ?? '').includes('json')) return undefined
+  const manifest = (await m.json()) as ArchiveManifest
+  const text = await (await fetch(withBase('/archive/events.jsonl'))).text()
+  return { text, manifest }
+}
+
 function ByBundle({ initial }: { initial: string | null }) {
   const [offline, setOffline] = useState(false)
+  const [useArchive, setUseArchive] = useState(true)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ v: Verdict; name: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -208,7 +219,8 @@ function ByBundle({ initial }: { initial: string | null }) {
     setBusy(true)
     setError(null)
     try {
-      const v = await verifyBundle(bundleFrom(name, entries), { offline, rpcUrl: DEPLOYMENT.rpc_url })
+      const archive = useArchive && !offline ? await fetchArchive() : undefined
+      const v = await verifyBundle(bundleFrom(name, entries), { offline, rpcUrl: DEPLOYMENT.rpc_url, archive })
       setResult({ v, name })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -279,6 +291,10 @@ function ByBundle({ initial }: { initial: string | null }) {
           <label className="check">
             <input type="checkbox" checked={offline} onChange={(e) => setOffline(e.target.checked)} /> Offline (bundle only, no RPC; best result is
             VERIFIED_LOCAL)
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={useArchive} disabled={offline} onChange={(e) => setUseArchive(e.target.checked)} /> Cross-check with the event
+            archive (for transactions older than the RPC window; can give ARCHIVE_VERIFIED)
           </label>
         </div>
         {busy && (

@@ -1,6 +1,6 @@
 /** RPC checks: the bundle's claims against what the network itself returns. */
 import { rpc } from '@stellar/stellar-sdk'
-import { decode, networkId, planFromNative, read, receiptFromNative, sc, toHex, type ChainConfig } from '@flownet/schema'
+import { decode, networkId, planFromNative, read, receiptFromNative, sc, toHex, type ArchiveEvent, type ChainConfig } from '@flownet/schema'
 
 import type { Bundle, Check, Status } from './checks.ts'
 
@@ -9,9 +9,12 @@ type Json = Record<string, any> // eslint-disable-line @typescript-eslint/no-exp
 export interface OnlineResult {
   checks: Check[]
   archived: boolean
+  /** Every transaction RPC no longer holds was found in the event archive. */
+  archiveCovered: boolean
 }
 
-export async function checkOnline(b: Bundle, rpcUrl: string): Promise<OnlineResult> {
+/** archive: events from a checked event archive (parseArchive), for history older than the RPC window. */
+export async function checkOnline(b: Bundle, rpcUrl: string, archive?: readonly ArchiveEvent[]): Promise<OnlineResult> {
   const checks: Check[] = []
   const add = (id: string, status: Status, detail: string) => checks.push({ id, status, detail, source: 'rpc' })
   const m = b.files.get('manifest.json') as Json
@@ -20,6 +23,7 @@ export async function checkOnline(b: Bundle, rpcUrl: string): Promise<OnlineResu
   const txFile = b.files.get('tx.json') as Json | undefined
   const server = new rpc.Server(rpcUrl)
   let archived = false
+  let archiveCovered = false
 
   const net = await server.getNetwork()
   // network_id = SHA-256(passphrase) is the identifier every hash commits to (spec §5.2)
@@ -50,6 +54,18 @@ export async function checkOnline(b: Bundle, rpcUrl: string): Promise<OnlineResu
         ? `ARCHIVE_ONLY: ${missing.length} tx older than the RPC window (oldest ledger ${health.oldestLedger})`
         : `not found on this network: ${missing.join(', ')}`,
     )
+    if (archived && archive) {
+      const inArchive = new Set(archive.map((e) => e.tx_hash))
+      const absent = missing.filter((h) => !inArchive.has(h))
+      archiveCovered = absent.length === 0
+      add(
+        'archive.transactions',
+        archiveCovered ? 'PASS' : 'MISSING',
+        archiveCovered
+          ? `${missing.length} tx no longer on RPC, each found in the event archive`
+          : `${absent.length} tx neither on RPC nor in the event archive: ${absent.map((h) => h.slice(0, 12) + '…').join(', ')}`,
+      )
+    }
   } else {
     add(
       'rpc.transactions',
@@ -61,7 +77,7 @@ export async function checkOnline(b: Bundle, rpcUrl: string): Promise<OnlineResu
   const reader: string | undefined = plan?.proposer
   if (!reader) {
     add('rpc.state', 'UNCHECKED', 'no account to simulate reads with')
-    return { checks, archived }
+    return { checks, archived, archiveCovered }
   }
   const cfg: ChainConfig = { rpcUrl, networkPassphrase: m.network_passphrase, contractId: m.contract_id }
 
@@ -88,7 +104,19 @@ export async function checkOnline(b: Bundle, rpcUrl: string): Promise<OnlineResu
 
     // SAC transfers emitted in the settle transaction
     const settle = (txFile?.transactions ?? []).find((t: Json) => String(t.label).startsWith('settle'))
-    if (settle && m.token) {
+    if (settle && archive) {
+      const ev = archive.find((e) => e.type === 'settled' && e.key === m.plan_hash)
+      add(
+        'archive.settled',
+        !ev ? 'MISSING' : ev.tx_hash === settle.hash ? 'PASS' : 'FAIL',
+        !ev
+          ? 'no settled event for this plan in the event archive'
+          : `archived settled event at ledger ${ev.ledger}, tx ${ev.tx_hash.slice(0, 12)}… ${ev.tx_hash === settle.hash ? 'matches' : 'differs from'} the bundle`,
+      )
+    }
+    if (settle && m.token && settle.ledger < health.oldestLedger) {
+      add('rpc.payouts', 'UNCHECKED', `settle ledger ${settle.ledger} is older than the RPC window; token transfer events are not in the FlowNet archive`)
+    } else if (settle && m.token) {
       const ev = await server.getEvents({ startLedger: settle.ledger, filters: [{ type: 'contract', contractIds: [m.token] }], limit: 100 })
       const transfers = ev.events
         .filter((e) => e.txHash === settle.hash)
@@ -114,5 +142,5 @@ export async function checkOnline(b: Bundle, rpcUrl: string): Promise<OnlineResu
       )
     }
   }
-  return { checks, archived }
+  return { checks, archived, archiveCovered }
 }

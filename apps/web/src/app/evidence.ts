@@ -74,6 +74,7 @@ export async function fetchBundleFiles(entry: BundleEntry): Promise<[string, Uin
 
 export const VERDICT_TONE: Record<string, 'ok' | 'warn' | 'error' | 'info'> = {
   VERIFIED_ONCHAIN: 'ok',
+  ARCHIVE_VERIFIED: 'ok',
   VERIFIED_LOCAL: 'info',
   PARTIAL: 'warn',
   ARCHIVE_ONLY: 'warn',
