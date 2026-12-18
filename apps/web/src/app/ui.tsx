@@ -104,9 +104,10 @@ export function Card({ title, actions, children, className }: { title?: ReactNod
   )
 }
 
-export function Stat({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
+/** One metric. `hero` marks the single key number on a page (contrast tile). */
+export function Stat({ label, children, hint, hero = false }: { label: string; children: ReactNode; hint?: ReactNode; hero?: boolean }) {
   return (
-    <div className="stat">
+    <div className={hero ? 'stat stat--hero' : 'stat'}>
       <dt className="stat__label">{label}</dt>
       <dd className="stat__value">{children}</dd>
       {hint && <dd className="stat__hint">{hint}</dd>}

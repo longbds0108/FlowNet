@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test'
 import { mockTestnet } from './support/rpc-mock'
 
-test('no wallet: demo wallet A can be viewed read-only from the sidebar', async ({ page }) => {
+test('no wallet: demo wallet A can be viewed read-only from the page', async ({ page }) => {
   await mockTestnet(page)
   await page.goto('/overview')
   await expect(page.locator('dl.stats').first()).toBeVisible()

@@ -139,7 +139,7 @@ export default function VaultPage() {
       {!w.address ? (
         <Card>
           <Empty title="No wallet selected." action={<ViewDemoA />}>
-            Connect a wallet or view an address from the sidebar. Deposits need a connected wallet.
+            Connect a wallet or view an address from the wallet menu at the top right. Deposits need a connected wallet.
           </Empty>
         </Card>
       ) : (
