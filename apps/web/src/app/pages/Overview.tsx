@@ -60,7 +60,7 @@ export default function Overview() {
         <Notice tone="warn">{unknown.length} invoice(s) could not be read (archived or unreadable) and are shown as Unknown, not zero.</Notice>
       )}
 
-      <div className="ds-bento">
+      <div className="ds-bento" data-state={ready ? 'ready' : 'loading'}>
         <Card title="Whole contract (all groups you can see)" className="span-8">
           <dl className="stats stats--bento">
             <Stat label="Outstanding" hero hint={ready ? 'Still owed on open and partly paid invoices' : undefined}>

@@ -6,7 +6,7 @@
  * local cache keeps the last good copy with its timestamp so the UI can stay
  * readable (write-locked) when RPC is down (spec §8.2).
  */
-import type { rpc } from '@stellar/stellar-sdk'
+import type { rpc, xdr } from '@stellar/stellar-sdk'
 import {
   ArchiveError,
   decode,
@@ -16,7 +16,12 @@ import {
   parseArchive,
   plainValue,
   readAllEvents,
+  dataKey,
+  keyId,
+  persistentKey,
+  readEntries,
   type ArchiveManifest,
+  type EntriesResult,
   invoiceFromNative,
   planFromNative,
   read,
@@ -58,6 +63,8 @@ export interface Snapshot {
   archive: ArchiveStatus
   /** Archive and contract storage disagree (DATA_MISMATCH). Empty when they agree. */
   mismatches: string[]
+  /** Total owed to depositors and the unowed surplus, read with the rest of the state. */
+  liability: { liability: bigint; surplus: bigint } | null
   syncedAt: string
 }
 
@@ -128,21 +135,28 @@ const isLoaded = (a: LoadedArchive | ArchiveStatus): a is LoadedArchive => 'mani
  * Re-reading any page never duplicates: events are keyed by their RPC id.
  */
 export async function syncEvents(): Promise<{ events: EventRow[]; latest: number; oldest: number; gap: boolean; archive: ArchiveStatus }> {
-  const [health, loaded] = await Promise.all([readRpc(CHAIN, (s) => s.getHealth()), loadArchive()])
+  const loaded = await loadArchive()
   const archive = isLoaded(loaded) ? loaded : null
   const cache = loadCache()
-  const gap = historyGap(DEPLOYMENT.start_ledger, health.oldestLedger, archive?.manifest ?? null)
-  const from = Math.max(archive ? archive.manifest.to_ledger : DEPLOYMENT.start_ledger, health.oldestLedger)
+  const start = archive ? archive.manifest.to_ledger : DEPLOYMENT.start_ledger
   const filters: rpc.Api.EventFilter[] = [{ type: 'contract', contractIds: [CHAIN.contractId] }]
   const page = (req: { startLedger: number } | { cursor: string }) => readRpc(CHAIN, (s) => s.getEvents({ filters, limit: 200, ...req }))
+  // getEvents itself reports the RPC window, so no getHealth on the usual path.
   let read: Awaited<ReturnType<typeof readAllEvents<rpc.Api.EventResponse>>>
   try {
-    read = await readAllEvents(page, cache.cursor ? { cursor: cache.cursor } : from, 40)
-  } catch (e) {
-    // cursor outside the window: restart from where the archive ends
-    if (!cache.cursor) throw e
-    read = await readAllEvents(page, from, 40)
+    read = await readAllEvents(page, cache.cursor ? { cursor: cache.cursor } : start, 40)
+  } catch {
+    // The cursor or the archive end is outside the RPC window: ask where it is.
+    const health = await readRpc(CHAIN, (s) => s.getHealth())
+    const from = Math.max(start, health.oldestLedger)
+    read =
+      from > health.latestLedger
+        ? { events: [], latestLedger: health.latestLedger, oldestLedger: health.oldestLedger, cursor: '' }
+        : await readAllEvents(page, from, 40)
+    read.oldestLedger ??= health.oldestLedger
   }
+  const oldest = read.oldestLedger ?? DEPLOYMENT.start_ledger
+  const gap = historyGap(DEPLOYMENT.start_ledger, oldest, archive?.manifest ?? null)
   const live = read.events.map((ev): EventRow => {
     const topic = ev.topic.map((t) => decode(t))
     return {
@@ -167,7 +181,7 @@ export async function syncEvents(): Promise<{ events: EventRow[]; latest: number
         generatedAt: archive.manifest.generated_at,
       }
     : (loaded as ArchiveStatus)
-  return { events, latest: read.latestLedger, oldest: health.oldestLedger, gap, archive: status }
+  return { events, latest: read.latestLedger, oldest, gap, archive: status }
 }
 
 /**
@@ -210,7 +224,108 @@ async function view(method: string, args: Parameters<typeof read>[3], cfg = CHAI
   return decode(await read(cfg, READER, method, args))
 }
 
-export async function getInvoice(id: string): Promise<InvoiceView | 'unknown' | null> {
+// ---------------------------------------------------------------- storage reads
+//
+// Current state comes from contract storage with getLedgerEntries: up to 200
+// keys per request, the same structs the view functions return. If that call
+// fails, each read falls back to the view function by simulation.
+
+const inflight = new Map<string, Promise<unknown>>()
+/** One request for identical reads that overlap in time. */
+function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const hit = inflight.get(key) as Promise<T> | undefined
+  if (hit) return hit
+  const p = fn().finally(() => inflight.delete(key))
+  inflight.set(key, p)
+  return p
+}
+
+const C = DEPLOYMENT.flownet_contract_id
+const K = {
+  invoice: (id: string) => persistentKey(C, dataKey.invoice(id)),
+  plan: (h: string) => persistentKey(C, dataKey.plan(h)),
+  receipt: (h: string) => persistentKey(C, dataKey.receipt(h)),
+  vault: (a: string) => persistentKey(C, dataKey.vault(a)),
+  liability: () => persistentKey(C, dataKey.totalLiability()),
+  contractBalance: () => persistentKey(DEPLOYMENT.expected_sac_id, dataKey.sacBalance(C)),
+}
+
+async function entries(keys: xdr.LedgerKey[]): Promise<EntriesResult> {
+  const ids = keys.map(keyId)
+  return once(`entries:${ids.sort().join(',')}`, () => readRpc(CHAIN, () => readEntries(CHAIN, keys)))
+}
+
+type Native = Record<string, unknown>
+const nativeOf = (r: EntriesResult, k: xdr.LedgerKey): Native | null | 'unknown' => {
+  const e = r.entries.get(keyId(k))
+  if (!e) return null
+  if (e.archived) return 'unknown' // past its TTL: never assume the stored value is current
+  return decode(e.val) as Native
+}
+
+function invoiceFrom(r: EntriesResult, id: string): InvoiceView | 'unknown' | null {
+  const n = nativeOf(r, K.invoice(id))
+  return n === null || n === 'unknown' ? n : invoiceFromNative(id, n)
+}
+function planFrom(r: EntriesResult, h: string): PlanView | 'unknown' | null {
+  const n = nativeOf(r, K.plan(h))
+  return n === null || n === 'unknown' ? n : planFromNative(h, n)
+}
+function receiptFrom(r: EntriesResult, h: string): ReceiptView | null {
+  const n = nativeOf(r, K.receipt(h))
+  return n === null || n === 'unknown' ? null : receiptFromNative(n)
+}
+/** Missing TotalLiability or SAC balance means zero, as in the contract (storage.rs, SAC). */
+function liabilityFrom(r: EntriesResult): { liability: bigint; surplus: bigint } | null {
+  const l = nativeOf(r, K.liability())
+  const b = nativeOf(r, K.contractBalance())
+  if (l === 'unknown' || b === 'unknown') return null
+  const liability = l === null ? 0n : BigInt(l as unknown as bigint)
+  const balance = b === null ? 0n : BigInt((b as { amount: bigint }).amount)
+  return { liability, surplus: balance - liability }
+}
+
+export interface StateRead {
+  invoices: Map<string, InvoiceView | 'unknown' | null>
+  plans: Map<string, PlanView | 'unknown' | null>
+  receipts: Map<string, ReceiptView>
+  liability: { liability: bigint; surplus: bigint } | null
+}
+
+/** Every invoice, plan and receipt plus the contract totals, in one batched read (fallback: one simulation each). */
+export async function readState(invoiceIds: string[], planHashes: string[]): Promise<StateRead> {
+  try {
+    const r = await entries([...invoiceIds.map(K.invoice), ...planHashes.map(K.plan), ...planHashes.map(K.receipt), K.liability(), K.contractBalance()])
+    const receipts = new Map<string, ReceiptView>()
+    for (const h of planHashes) {
+      const rc = receiptFrom(r, h)
+      if (rc) receipts.set(h, rc)
+    }
+    return {
+      invoices: new Map(invoiceIds.map((id) => [id, invoiceFrom(r, id)])),
+      plans: new Map(planHashes.map((h) => [h, planFrom(r, h)])),
+      receipts,
+      liability: liabilityFrom(r),
+    }
+  } catch {
+    const [invs, plans] = await Promise.all([pool(invoiceIds, 6, simInvoice), pool(planHashes, 6, simPlan)])
+    const settled = planHashes.filter((_, i) => {
+      const p = plans[i]
+      return p && p !== 'unknown' && p.status === 'Settled'
+    })
+    const rs = await pool(settled, 6, simReceipt)
+    const receipts = new Map<string, ReceiptView>()
+    settled.forEach((h, i) => rs[i] && receipts.set(h, rs[i]!))
+    return {
+      invoices: new Map(invoiceIds.map((id, i) => [id, invs[i]])),
+      plans: new Map(planHashes.map((h, i) => [h, plans[i]])),
+      receipts,
+      liability: await simLiability().catch(() => null),
+    }
+  }
+}
+
+async function simInvoice(id: string): Promise<InvoiceView | 'unknown' | null> {
   try {
     const n = await view('get_invoice', [sc.bytes32(id)])
     return n == null ? null : invoiceFromNative(id, n as Record<string, unknown>)
@@ -220,7 +335,7 @@ export async function getInvoice(id: string): Promise<InvoiceView | 'unknown' | 
   }
 }
 
-export async function getPlan(hash: string): Promise<PlanView | 'unknown' | null> {
+async function simPlan(hash: string): Promise<PlanView | 'unknown' | null> {
   try {
     const n = await view('get_plan', [sc.bytes32(hash)])
     return n == null ? null : planFromNative(hash, n as Record<string, unknown>)
@@ -230,18 +345,58 @@ export async function getPlan(hash: string): Promise<PlanView | 'unknown' | null
   }
 }
 
-export async function getReceipt(hash: string): Promise<ReceiptView | null> {
+async function simReceipt(hash: string): Promise<ReceiptView | null> {
   const n = await view('get_receipt', [sc.bytes32(hash)])
   return n == null ? null : receiptFromNative(n as Record<string, unknown>)
 }
 
+async function simLiability(): Promise<{ liability: bigint; surplus: bigint }> {
+  const [l, s] = await Promise.all([view('get_liability', []), view('get_surplus', [])])
+  return { liability: BigInt(l as bigint), surplus: BigInt(s as bigint) }
+}
+
+export async function getInvoice(id: string): Promise<InvoiceView | 'unknown' | null> {
+  try {
+    return invoiceFrom(await entries([K.invoice(id)]), id)
+  } catch {
+    return simInvoice(id)
+  }
+}
+
+export async function getPlan(hash: string): Promise<PlanView | 'unknown' | null> {
+  try {
+    return planFrom(await entries([K.plan(hash)]), hash)
+  } catch {
+    return simPlan(hash)
+  }
+}
+
+export async function getReceipt(hash: string): Promise<ReceiptView | null> {
+  try {
+    return receiptFrom(await entries([K.receipt(hash)]), hash)
+  } catch {
+    return simReceipt(hash)
+  }
+}
+
 export async function getVault(owner: string): Promise<VaultView> {
-  return vaultFromNative((await view('get_vault', [sc.address(owner)])) as Record<string, unknown>)
+  try {
+    const n = nativeOf(await entries([K.vault(owner)]), K.vault(owner))
+    if (n === 'unknown') throw new Error('vault entry is archived')
+    return n === null ? { available: 0n, locked: 0n } : vaultFromNative(n) // no entry = empty vault, as in storage.rs
+  } catch {
+    return vaultFromNative((await view('get_vault', [sc.address(owner)])) as Record<string, unknown>)
+  }
 }
 
 export async function getLiability(): Promise<{ liability: bigint; surplus: bigint }> {
-  const [l, s] = await Promise.all([view('get_liability', []), view('get_surplus', [])])
-  return { liability: BigInt(l as bigint), surplus: BigInt(s as bigint) }
+  try {
+    const r = liabilityFrom(await entries([K.liability(), K.contractBalance()]))
+    if (r) return r
+  } catch {
+    /* fall back below */
+  }
+  return simLiability()
 }
 
 export async function tokenBalance(owner: string): Promise<bigint | null> {
@@ -252,33 +407,38 @@ export async function tokenBalance(owner: string): Promise<bigint | null> {
   }
 }
 
+const idsOf = (events: readonly EventRow[]) => ({
+  invoices: [...new Set(events.filter((e) => e.type === 'inv_created').map((e) => e.key))],
+  plans: [...new Set(events.filter((e) => e.type === 'proposed').map((e) => e.key))],
+})
+
 export async function snapshot(): Promise<Snapshot> {
-  const { events, latest, oldest, gap, archive } = await syncEvents()
-  const invoiceIds = [...new Set(events.filter((e) => e.type === 'inv_created').map((e) => e.key))]
-  const planHashes = [...new Set(events.filter((e) => e.type === 'proposed').map((e) => e.key))]
-  const [invs, plans] = await Promise.all([pool(invoiceIds, 6, getInvoice), pool(planHashes, 6, getPlan)])
-  const invoices = new Map<string, InvoiceView | 'unknown'>()
-  const readInvoices = new Map<string, InvoiceView | 'unknown' | null>()
-  invoiceIds.forEach((id, i) => {
-    const v = invs[i]
-    readInvoices.set(id, v)
-    if (v) invoices.set(id, v)
-  })
-  const planMap = new Map<string, PlanView | 'unknown'>()
-  const readPlans = new Map<string, PlanView | 'unknown' | null>()
-  planHashes.forEach((h, i) => {
-    const v = plans[i]
-    readPlans.set(h, v)
-    if (v) planMap.set(h, v)
-  })
-  const settled = [...planMap.values()].filter((p): p is PlanView => p !== 'unknown' && p.status === 'Settled')
-  const receipts = new Map<string, ReceiptView>()
-  const rs = await pool(settled, 6, (p) => getReceipt(p.hash))
-  settled.forEach((p, i) => {
-    const r = rs[i]
-    if (r) receipts.set(p.hash, r)
-  })
+  // Storage reads for everything already known (archive and local cache) start
+  // at once, side by side with getEvents; only ids that appear in new events
+  // need a second read.
   const loaded = await loadArchive()
+  const known = idsOf(mergeEvents(isLoaded(loaded) ? loaded.events : [], loadCache().events))
+  const first = readState(known.invoices, known.plans)
+  const [{ events, latest, oldest, gap, archive }, firstState] = await Promise.all([syncEvents(), first])
+  const all = idsOf(events)
+  const knownInv = new Set(known.invoices)
+  const knownPlans = new Set(known.plans)
+  const newInv = all.invoices.filter((id) => !knownInv.has(id))
+  const newPlans = all.plans.filter((h) => !knownPlans.has(h))
+  const extra = newInv.length || newPlans.length ? await readState(newInv, newPlans) : null
+  const state: StateRead = {
+    invoices: new Map([...firstState.invoices, ...(extra?.invoices ?? [])]),
+    plans: new Map([...firstState.plans, ...(extra?.plans ?? [])]),
+    receipts: new Map([...firstState.receipts, ...(extra?.receipts ?? [])]),
+    liability: extra?.liability ?? firstState.liability,
+  }
+  const invoices = new Map<string, InvoiceView | 'unknown'>()
+  state.invoices.forEach((v, id) => v && invoices.set(id, v))
+  const planMap = new Map<string, PlanView | 'unknown'>()
+  state.plans.forEach((v, h) => v && planMap.set(h, v))
+  const receipts = state.receipts
+  const readInvoices = state.invoices
+  const readPlans = state.plans
   const mismatches = isLoaded(loaded) ? archiveMismatches(loaded.events, readInvoices, readPlans) : []
   return {
     invoices,
@@ -290,6 +450,7 @@ export async function snapshot(): Promise<Snapshot> {
     historyGap: gap,
     archive,
     mismatches,
+    liability: state.liability,
     syncedAt: new Date().toISOString(),
   }
 }

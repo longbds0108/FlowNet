@@ -3,27 +3,55 @@ import './app.css'
 
 import { lazy, Suspense, useEffect, type ComponentType } from 'react'
 
+import { stripBase } from '../lib/base'
 import { AppShell } from './AppShell'
+import { loadArchive } from './chain'
 import { Link, match, usePath } from './router'
 import { ChainProvider, WalletProvider } from './state'
 import { TxProvider } from './tx'
 import { ChainGate } from './ChainGate'
 import { Empty, PageHead } from './ui'
 
-const Overview = lazy(() => import('./pages/Overview'))
-const Invoices = lazy(() => import('./pages/Invoices'))
-const NetworkPage = lazy(() => import('./pages/Network'))
-const Simulator = lazy(() => import('./pages/Simulator'))
-const VaultPage = lazy(() => import('./pages/Vault'))
-const Settlements = lazy(() => import('./pages/Settlements'))
-const PlanDetail = lazy(() => import('./pages/PlanDetail'))
-const Benchmark = lazy(() => import('./pages/Benchmark'))
-const Evidence = lazy(() => import('./pages/Evidence'))
-const Verify = lazy(() => import('./pages/Verify'))
-const Judge = lazy(() => import('./pages/Judge'))
-const Planner = lazy(() => import('./pages/Planner'))
-const Pilot = lazy(() => import('./pages/Pilot'))
-const GroupInvite = lazy(() => import('./pages/GroupInvite'))
+const PAGES = {
+  overview: () => import('./pages/Overview'),
+  invoices: () => import('./pages/Invoices'),
+  network: () => import('./pages/Network'),
+  simulator: () => import('./pages/Simulator'),
+  vault: () => import('./pages/Vault'),
+  settlements: () => import('./pages/Settlements'),
+  plan: () => import('./pages/PlanDetail'),
+  benchmark: () => import('./pages/Benchmark'),
+  evidence: () => import('./pages/Evidence'),
+  verify: () => import('./pages/Verify'),
+  judge: () => import('./pages/Judge'),
+  planner: () => import('./pages/Planner'),
+  pilot: () => import('./pages/Pilot'),
+  group: () => import('./pages/GroupInvite'),
+}
+
+// Start the first sync and the current page's code at once, instead of one
+// after the other: the page chunk would otherwise wait behind ChainGate.
+void loadArchive()
+{
+  const first = stripBase(window.location.pathname).split('/')[1] as keyof typeof PAGES | 'settlements'
+  const key = first === 'settlements' && stripBase(window.location.pathname).split('/')[2] ? 'plan' : first
+  void PAGES[key as keyof typeof PAGES]?.()
+}
+
+const Overview = lazy(PAGES.overview)
+const Invoices = lazy(PAGES.invoices)
+const NetworkPage = lazy(PAGES.network)
+const Simulator = lazy(PAGES.simulator)
+const VaultPage = lazy(PAGES.vault)
+const Settlements = lazy(PAGES.settlements)
+const PlanDetail = lazy(PAGES.plan)
+const Benchmark = lazy(PAGES.benchmark)
+const Evidence = lazy(PAGES.evidence)
+const Verify = lazy(PAGES.verify)
+const Judge = lazy(PAGES.judge)
+const Planner = lazy(PAGES.planner)
+const Pilot = lazy(PAGES.pilot)
+const GroupInvite = lazy(PAGES.group)
 
 const ROUTES: [string, ComponentType, string][] = [
   ['/overview', Overview, 'Overview'],
