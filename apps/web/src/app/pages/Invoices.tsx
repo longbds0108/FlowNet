@@ -30,6 +30,7 @@ import { setLabel, useWallet } from '../state'
 import { useTx } from '../tx'
 import { NoWalletPrimary, ViewDemoA, WriteButton } from '../WalletActions'
 import { alias, Amount, Card, DateTime, Empty, Full, Notice, PageHead, Short, StatusBadge, time } from '../ui'
+import { useScroller } from '../useScroller'
 
 type Tab = 'payables' | 'receivables' | 'pending' | 'disputed' | 'all'
 
@@ -576,6 +577,7 @@ export default function Invoices() {
   const tx = useTx()
   const { all } = useInvoices()
   const [tab, setTab] = useState<Tab>(w.address ? 'payables' : 'all')
+  const tabBar = useScroller<HTMLDivElement>(tab)
   const [panel, setPanel] = useState<'create' | 'import' | null>(null)
   const [inspect, setInspect] = useState<InvoiceView | null>(null)
 
@@ -681,7 +683,7 @@ export default function Invoices() {
       {panel === 'import' && <ImportCsv onClose={() => setPanel(null)} />}
       {inspect && <Inspect inv={inspect} onClose={() => setInspect(null)} />}
 
-      <div className="tabs" role="tablist" aria-label="Invoice lists">
+      <div className="tabs" role="tablist" aria-label="Invoice lists" ref={tabBar}>
         {tabs.map(([k, l]) => (
           <button
             key={k}

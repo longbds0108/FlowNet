@@ -23,6 +23,7 @@ import { useWallet } from '../state'
 import { useTx } from '../tx'
 import { alias, Amount, Card, Empty, Notice, PageHead, Short, StatusBadge, time } from '../ui'
 import { WriteButton } from '../WalletActions'
+import { useScroller } from '../useScroller'
 
 /** Spec §2 fixture, labelled as a simulation: never touches the network. */
 const FIXTURE: InvoiceView[] = [
@@ -104,6 +105,7 @@ export default function Simulator() {
   const { all } = useInvoices()
   const [source, setSource] = useState<'testnet' | 'fixture'>('testnet')
   const [groupIdx, setGroupIdx] = useState(0)
+  const groupBar = useScroller<HTMLDivElement>(groupIdx)
   const [liveBudgets, setLiveBudgets] = useState<Record<string, bigint>>({})
   const [liveAvailable, setAvailable] = useState<Record<string, bigint>>({})
   const [fixtureBudgets, setFixtureBudgets] = useState<Record<string, bigint>>(FIXTURE_BUDGETS)
@@ -245,7 +247,7 @@ export default function Simulator() {
       )}
 
       {live && groups.length > 1 && (
-        <div className="tabs" role="tablist" aria-label="Independent groups">
+        <div className="tabs" role="tablist" aria-label="Independent groups" ref={groupBar}>
           {groups.map((g, k) => (
             <button key={k} role="tab" aria-selected={groupIdx === k} className={`tab ${groupIdx === k ? 'is-active' : ''}`} onClick={() => setGroupIdx(k)}>
               Group {k + 1} · {g.length} inv.

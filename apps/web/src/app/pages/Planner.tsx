@@ -27,6 +27,7 @@ import { useWallet, useChain } from '../state'
 import { useTx } from '../tx'
 import { alias, Amount, Card, Empty, Notice, PageHead, Stat } from '../ui'
 import { WriteButton } from '../WalletActions'
+import { useScroller } from '../useScroller'
 
 type Source = 'sample' | 'csv' | 'live'
 
@@ -245,6 +246,7 @@ export default function Planner() {
   const tx = useTx()
   const { all } = useInvoices()
   const [source, setSource] = useState<Source>('sample')
+  const sourceBar = useScroller<HTMLDivElement>(source)
   const [liquidityText, setLiquidityText] = useState('0')
   /** Per-wallet liquidity as typed. An empty entry means the default above. */
   const [overrides, setOverrides] = useState<Record<string, string>>({})
@@ -349,7 +351,7 @@ export default function Planner() {
       />
 
       <Card title="Network">
-        <div className="seg" role="radiogroup" aria-label="Invoice source">
+        <div className="seg" role="radiogroup" aria-label="Invoice source" ref={sourceBar}>
           {SOURCES.map((s) => (
             <button
               key={s.id}

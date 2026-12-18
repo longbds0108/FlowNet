@@ -2890,7 +2890,6 @@ textarea.input {
   height: 22px;
 }
 
-
 .skeleton__bar {
   display: block;
   width: 100%;
@@ -3516,11 +3515,31 @@ textarea.input {
 @media (max-width: 767px) {
   /* Tabs stay on one line and scroll sideways instead of wrapping into a second row. */
   .tabs,
+  /* Tab bars scroll sideways: snap to a tab, never drag the page, fade an edge that hides more tabs. */
+  .tabs,
   .segmented,
   .seg {
+    position: relative;
     flex-wrap: nowrap;
     overflow-x: auto;
-    scrollbar-width: thin;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    --fade-start: 0px;
+    --fade-end: 0px;
+    mask-image: linear-gradient(to right, transparent 0, currentcolor var(--fade-start), currentcolor calc(100% - var(--fade-end)), transparent 100%);
+  }
+
+  :is(.tabs, .segmented, .seg)::-webkit-scrollbar {
+    display: none;
+  }
+
+  :is(.tabs, .segmented, .seg)[data-more-start] {
+    --fade-start: 28px;
+  }
+
+  :is(.tabs, .segmented, .seg)[data-more-end] {
+    --fade-end: 28px;
   }
 
   .tab,
@@ -3528,6 +3547,7 @@ textarea.input {
   .seg__btn {
     flex-shrink: 0;
     white-space: nowrap;
+    scroll-snap-align: center;
   }
 }
 
