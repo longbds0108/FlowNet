@@ -148,7 +148,9 @@ export default function Judge() {
           <div>
             <dt>Plan hash</dt>
             <dd className="mono">{plan}</dd>
-            <VerifyNow label="plan hash" run={async () => (await checkPlan(plan)).rows} />
+            <dd>
+              <VerifyNow label="plan hash" run={async () => (await checkPlan(plan)).rows} />
+            </dd>
           </div>
           <div>
             <dt>Settle transaction</dt>
@@ -157,7 +159,9 @@ export default function Judge() {
                 <span className="mono">{settle}</span>
               </a>
             </dd>
-            <VerifyNow label="settle transaction" run={() => checkTx(settle, chain.data?.events ?? [])} />
+            <dd>
+              <VerifyNow label="settle transaction" run={() => checkTx(settle, chain.data?.events ?? [])} />
+            </dd>
           </div>
           <div>
             <dt>Evidence bundle</dt>
