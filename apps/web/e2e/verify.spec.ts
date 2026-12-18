@@ -18,12 +18,15 @@ test.describe('Verify by plan hash (canonical settlement ef66…1c27)', () => {
     await expect(page.locator('tr', { hasText: 'FAIL' })).toHaveCount(0)
   })
 
-  test('a plan hash the contract does not know is reported as missing, not as a pass', async ({ page }) => {
+  test('a plan hash the contract does not know is reported as not found, never as a pass', async ({ page }) => {
     await mockTestnet(page)
     await page.goto('/verify')
     await page.locator('#v-plan').fill('00'.repeat(32))
     await page.getByRole('button', { name: 'Check' }).first().click()
-    await expect(row(page, 'plan.exists')).toContainText('MISSING')
+    // Contract storage has no entry for this key (getLedgerEntries returns none),
+    // as get_plan returns None on Testnet.
+    await expect(row(page, 'plan.exists')).toContainText('FAIL')
+    await expect(row(page, 'plan.exists')).toContainText('No plan with this hash')
     await expect(page.locator('tr', { hasText: 'PASS' })).toHaveCount(0)
   })
 })

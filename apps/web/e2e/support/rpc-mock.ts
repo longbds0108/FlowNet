@@ -113,6 +113,24 @@ function loadEvidence() {
 
 const { plans: PLANS, txs: TXS, invoices: INVOICES, receipts: RECEIPTS } = loadEvidence()
 
+/**
+ * Invoices and plans named in the committed event archive. Their state on
+ * Testnet is real but not in the evidence bundles, so the mock cannot answer
+ * it: storage reads serve them as entries past their TTL, which the app treats
+ * as unreadable ('unknown'), never as present or absent.
+ */
+const ARCHIVED_KEYS: Set<string> = (() => {
+  const file = join(ROOT, 'apps/web/public/archive/events.jsonl')
+  if (!existsSync(file)) return new Set()
+  const lines = readFileSync(file, 'utf8').trim().split('\n')
+  return new Set(
+    lines
+      .map((l) => JSON.parse(l) as { type: string; key: string })
+      .filter((e) => ['inv_created', 'proposed', 'settled'].includes(e.type))
+      .map((e) => `${e.type === 'inv_created' ? 'Invoice' : 'Plan'}:${e.key}`),
+  )
+})()
+
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',
@@ -228,6 +246,47 @@ function contractView(fn: string, args: xdr.ScVal[]): Reply {
   return { err: 0 }
 }
 
+/**
+ * Contract storage as getLedgerEntries returns it, built from the same
+ * evidence as the view answers above. Keys are the contract's DataKey enum.
+ * Anything the evidence does not hold is absent (the contract reads an absent
+ * vault, liability or balance as zero), except keys named in the archive (see
+ * ARCHIVED_KEYS).
+ */
+function contractDataEntry(keyB64: string): { xdr: string; archived: boolean } | null {
+  const key = xdr.LedgerKey.fromXDR(keyB64, 'base64')
+  const cd = field<unknown>(key, 'contractData')
+  if (!cd) return null
+  const contract = Address.fromScAddress(field<xdr.ScAddress>(cd, 'contract')).toString()
+  const k = field<xdr.ScVal>(cd, 'key')
+  if (contract !== DEPLOYMENT.flownet_contract_id) return null
+  const [name, arg] = scValToNative(k) as [string, unknown]
+  let val: xdr.ScVal | null = null
+  const hex = arg instanceof Uint8Array ? Buffer.from(arg).toString('hex') : ''
+  if (name === 'Invoice') {
+    const inv = INVOICES.get(hex)
+    val = inv ? invoiceScVal(inv) : null
+  } else if (name === 'Plan') {
+    const p = PLANS.get(hex)
+    val = p && Array.isArray(p.nets) && p.nets.length === p.members.length ? planScVal(p) : null
+  } else if (name === 'Receipt') {
+    const r = RECEIPTS.get(hex)
+    val = r ? receiptScVal(r) : null
+  }
+  const archived = !val && ARCHIVED_KEYS.has(`${name}:${hex}`)
+  if (!val && !archived) return null
+  const entry = xdr.LedgerEntryData.contractData(
+    new xdr.ContractDataEntry({
+      ext: xdr.ExtensionPoint.v0(),
+      contract: field<xdr.ScAddress>(cd, 'contract'),
+      key: k,
+      durability: field(cd, 'durability'),
+      val: val ?? xdr.ScVal.scvVoid(),
+    }),
+  ).toXDR('base64')
+  return { xdr: entry, archived }
+}
+
 function accountEntry(address: string): string {
   const acct = new xdr.AccountEntry({
     accountId: Keypair.fromPublicKey(address).xdrAccountId(),
@@ -293,11 +352,17 @@ function answer(method: string, params: Record<string, unknown>): unknown {
       return { events: [], latestLedger: LATEST_LEDGER, latestLedgerCloseTime: '0', oldestLedger: oldest, oldestLedgerCloseTime: '0', cursor: '' }
     case 'getLedgerEntries': {
       const entries = (params.keys as string[]).flatMap((k) => {
-        // LedgerKey.account = [type 0][PublicKey ed25519 type 0][32-byte key]
         const raw = Buffer.from(k, 'base64')
-        if (raw.length !== 40 || raw.readUInt32BE(0) !== 0) return []
-        const address = StrKey.encodeEd25519PublicKey(raw.subarray(8))
-        return [{ key: k, xdr: accountEntry(address), lastModifiedLedgerSeq: LATEST_LEDGER - 10 }]
+        // LedgerKey.account = [type 0][PublicKey ed25519 type 0][32-byte key]
+        if (raw.length === 40 && raw.readUInt32BE(0) === 0) {
+          const address = StrKey.encodeEd25519PublicKey(raw.subarray(8))
+          return [{ key: k, xdr: accountEntry(address), lastModifiedLedgerSeq: LATEST_LEDGER - 10 }]
+        }
+        const data = contractDataEntry(k)
+        if (!data) return []
+        return [
+          { key: k, xdr: data.xdr, lastModifiedLedgerSeq: LATEST_LEDGER - 10, liveUntilLedgerSeq: data.archived ? LATEST_LEDGER - 1 : LATEST_LEDGER + 100_000 },
+        ]
       })
       return { entries, latestLedger: LATEST_LEDGER }
     }
@@ -362,6 +427,10 @@ export interface MockOptions {
   oldestLedger?: number
   /** getTransaction answers NOT_FOUND for every hash, as after the retention window. */
   forgetTransactions?: boolean
+  /** Delay every RPC answer by this many milliseconds (performance tests). */
+  latencyMs?: number
+  /** Called once per RPC request with its JSON-RPC method (performance tests). */
+  onRequest?: (method: string) => void
 }
 
 /** Route every Testnet RPC and Horizon call on the page to the offline answers above. */
@@ -381,6 +450,8 @@ export async function mockTestnet(page: Page, opts: MockOptions = {}): Promise<{
       return route.fulfill({ status: 503, headers: CORS, contentType: 'text/plain', body: 'service unavailable (injected)' })
     }
     const body = route.request().postDataJSON() as { id: number | string; method: string; params: Record<string, unknown> }
+    opts.onRequest?.(body.method)
+    if (opts.latencyMs) await new Promise((r) => setTimeout(r, opts.latencyMs))
     let result: unknown
     try {
       result = answer(body.method, body.params)
