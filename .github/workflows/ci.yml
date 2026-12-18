@@ -30,6 +30,8 @@ jobs:
       - run: npm run typecheck:tools
       - run: npm test
       - run: npm run build
+      - name: Vercel output (static app + /api functions)
+        run: node scripts/build-vercel.ts
       - run: npm run test:python
       - run: npm run parity:solver
       - run: npm run coverage

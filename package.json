@@ -38,7 +38,8 @@
     "status:render": "node scripts/render-status.ts",
     "status:check": "node scripts/render-status.ts --check",
     "og:render": "node scripts/render-og.ts",
-    "mcp:smoke": "node scripts/mcp-smoke.ts"
+    "mcp:smoke": "node scripts/mcp-smoke.ts",
+    "build:vercel": "npm run build -w apps/web && node scripts/build-vercel.ts"
   },
   "devDependencies": {
     "prettier": "3.10.3",
