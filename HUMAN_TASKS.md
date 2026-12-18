@@ -18,6 +18,25 @@ Status of each item is also tracked in [docs/status.json](docs/status.json).
 
 Evidence: `TODO (human)` — Actions run link: ______
 
+## 1b. Vercel environment variables for the Testnet helpers
+
+The functions in `packages/server` (see [docs/serverless.md](docs/serverless.md))
+need keys that only a person may place. Set them in Vercel → Project `flownet` →
+Settings → Environment Variables, for Production and Preview. Names are in
+[`.env.example`](.env.example). Testnet keys only; never paste them into chat,
+an issue, a commit or a log.
+
+- `FLOWNET_ISSUER_SECRET`: the FUSD test issuer (`stellar keys secret fn-issuer`).
+- `FLOWNET_DEMO_B_SECRET`, `FLOWNET_DEMO_C_SECRET`: demo wallets B and C
+  (`fn-b`, `fn-c`), used by the demo counterparty.
+- Optional but recommended: add the Upstash Redis (or Vercel KV) integration so
+  `UPSTASH_REDIS_REST_URL`/`_TOKEN` or `KV_REST_API_URL`/`_TOKEN` exist. Without
+  it, rate limits are per instance only.
+- Redeploy, then open `https://flownet-alpha.vercel.app/api/health` and check
+  that `issuer_key` is `true` and `rate_store` is `upstash`.
+
+Evidence: `TODO (human)` — `/api/health` output (contains no keys): ______
+
 ## 2. Three full Testnet runs with demo wallets A–E
 
 - Make sure the Stellar CLI keystore holds the demo keys `fn-*` on this machine.
