@@ -1,0 +1,140 @@
+{
+  "kind": "one-wallet round (scripted, through packages/server handlers)",
+  "note": "The user is a fresh Testnet keypair standing in for a judge wallet. Not a browser run.",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "contract": "CBB7QSXB7FAVFT4ZUYH3GV2HCUOJSNKSN7AFYFXTRMOJ5A7FSGOUXQUZ",
+  "git": "bc59bb7c46bd1dbc23439bb9b2b2518c39192cd1+dirty",
+  "run_at_utc": "2026-12-18T07:58:22.506Z",
+  "user": "GDK2RXF2OPNBOZCSRNZFBDJ577J4Q2XSHWU56GB5HC7D4OIXGLND4AYK",
+  "counterparties": {
+    "B": "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+    "C": "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF"
+  },
+  "round": 1,
+  "invoices": {
+    "UB": "74e925cb63aafe60e8feda1619a14b202df5cf4b7a5832815e9fc1aee19784d9",
+    "BC": "e834c82f220a40d5f21a6e4859649aaee3f528eddfafde03b9fe1c6fa626e4c7",
+    "CU": "fbfc2f66507e9344239da21201a934fe935420fbd05e9cb3788cb21fc189510f"
+  },
+  "plan": {
+    "hash": "4e8438b481cdcfde72dae069e3591a3cfb55eea331aeb93dbe438dac8658131e",
+    "status": "Settled",
+    "lines": [
+      {
+        "invoiceId": "74e925cb63aafe60e8feda1619a14b202df5cf4b7a5832815e9fc1aee19784d9",
+        "expectedVersion": "2",
+        "applied": "100000000"
+      },
+      {
+        "invoiceId": "e834c82f220a40d5f21a6e4859649aaee3f528eddfafde03b9fe1c6fa626e4c7",
+        "expectedVersion": "2",
+        "applied": "80000000"
+      },
+      {
+        "invoiceId": "fbfc2f66507e9344239da21201a934fe935420fbd05e9cb3788cb21fc189510f",
+        "expectedVersion": "2",
+        "applied": "70000000"
+      }
+    ],
+    "members": [
+      "GBPT4MIYYWBOUGIJUFPN4OJZQ64RQNAYSO4ESUJHRI3R47HFNA3WKGAF",
+      "GC4CETSOOATLQ4GB5T2IAGQTH3CWW3U2EEEDPNWCZOFOIAYWLEYUWYQW",
+      "GDK2RXF2OPNBOZCSRNZFBDJ577J4Q2XSHWU56GB5HC7D4OIXGLND4AYK"
+    ],
+    "nets": [
+      "-10000000",
+      "-20000000",
+      "30000000"
+    ]
+  },
+  "receipt": {
+    "plan": "4e8438b481cdcfde72dae069e3591a3cfb55eea331aeb93dbe438dac8658131e",
+    "settledAt": "1797580700",
+    "ledger": 6311409,
+    "totalApplied": "250000000",
+    "totalPaid": "30000000",
+    "digest": "68c75c2cf5b33b4ad8bd76f6f17fabb97b4d65353f17c3d89999971d075eb046"
+  },
+  "invoices_after": [
+    {
+      "id": "74e925cb63aafe60e8feda1619a14b202df5cf4b7a5832815e9fc1aee19784d9",
+      "status": "Paid",
+      "remaining": "0"
+    },
+    {
+      "id": "e834c82f220a40d5f21a6e4859649aaee3f528eddfafde03b9fe1c6fa626e4c7",
+      "status": "Paid",
+      "remaining": "0"
+    },
+    {
+      "id": "fbfc2f66507e9344239da21201a934fe935420fbd05e9cb3788cb21fc189510f",
+      "status": "Paid",
+      "remaining": "0"
+    }
+  ],
+  "steps": [
+    {
+      "step": "faucet: friendbot",
+      "tx_hash": "f866db843bd152ac80a9e3619b550bc034343369833e808a5d70807114112fb0"
+    },
+    {
+      "step": "user: FUSD trustline",
+      "tx_hash": "9b12a2416703a0bea79cc25857c9c7d5c136023dadc5ee7892064a6e75a389b5"
+    },
+    {
+      "step": "faucet: sent 50.0000000",
+      "tx_hash": "2f26db9717022ef25b19015f04fc101c25427c8ecaf903f162cd4560d33c7018"
+    },
+    {
+      "step": "counterparty: create UB",
+      "tx_hash": "a3e7992de48edf8ffd2ef79ca0400f46a6bfa2a597f2ffe6839f559279c995cd"
+    },
+    {
+      "step": "counterparty: create BC",
+      "tx_hash": "85fcc08752cfdf0f84c67ac42c6376c7e6a21052a0e9fcb461d98d1eacfd457e"
+    },
+    {
+      "step": "counterparty: accept BC",
+      "tx_hash": "3dad2d6cb378b73511dd638043cb798d16633b43699c7df54fca410a76a64fbe"
+    },
+    {
+      "step": "user: accept UB",
+      "tx_hash": "940008f80169f80f8b0323afa180eeb839f2204bf2ed2e07e2da618cd6ce6680"
+    },
+    {
+      "step": "user: bill C 7 (CU)",
+      "tx_hash": "1baee3a95b37505306d5dd7553850bd27d8ce198b7d46f6bd141d02c411f1a1a"
+    },
+    {
+      "step": "counterparty: C accepts CU",
+      "tx_hash": "9dca44ff8a4864eee48b33b2b76ce357a5d07146c5353b56372abe14894b0953"
+    },
+    {
+      "step": "user: deposit 3.0000000",
+      "tx_hash": "6901e055b1e2a4d49f27c1437c09e51c573b2c7cc306e0dac5f1d4d194a3abb5"
+    },
+    {
+      "step": "user: propose",
+      "tx_hash": "92853acd105cea8a1a945fb2f18a2ab1de47a528e09eb5458df550810beebbe8",
+      "detail": {
+        "plan": "4e8438b481cdcfde72dae069e3591a3cfb55eea331aeb93dbe438dac8658131e"
+      }
+    },
+    {
+      "step": "user: approve",
+      "tx_hash": "d2d8099ef515edbb1be97e3772a9b01702cd4282ac6bddedd22e0fb779451b43"
+    },
+    {
+      "step": "counterparty: B approves (exact)",
+      "tx_hash": "15fb4a54630effc3bda78d661b79efbc524ec1d473f7b2e1f70faa8096f6f837"
+    },
+    {
+      "step": "counterparty: C approves (exact)",
+      "tx_hash": "8c7dbcc316cac87718b7151e2a7413c497274d179e6fe487e36ab4a3cfe8f8b6"
+    },
+    {
+      "step": "user: settle",
+      "tx_hash": "b731b1de01013662a93a20a5eeb15bf2c1233ecc55ffa5055ebeafc40a328486"
+    }
+  ]
+}
