@@ -117,7 +117,7 @@ export function StellarInfrastructure() {
                 })}
               </ol>
             </div>
-            <p className="arch__foot">Architecture as specified. Contract not yet deployed.</p>
+            <p className="arch__foot">Architecture as specified. {deployment.contractDeployed ? 'Contract live on Testnet.' : 'Contract not yet deployed.'}</p>
           </div>
         </Reveal>
       </div>

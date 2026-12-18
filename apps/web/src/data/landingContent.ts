@@ -24,6 +24,7 @@ export const deployment = {
 export const links = {
   /** The Testnet app lives on the same site under /overview. */
   app: withBase('/overview'),
+  simulatorApp: withBase('/simulator'),
   appIsLive: true,
   verify: withBase('/verify'),
   github: githubUrl || null,

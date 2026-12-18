@@ -15,6 +15,7 @@ import {
   totalObligations,
 } from '../../data/settlementExample'
 import { describeNet, fmt, fmtPct } from '../../lib/format'
+import { links } from '../../data/landingContent'
 
 const parseAmount = (raw: string): number | null => {
   const cleaned = raw.replace(/[\s,]/g, '')
@@ -209,12 +210,9 @@ export function LiquiditySimulator() {
                   <RotateCcw className="btn__icon btn__icon--lead" size={15} strokeWidth={1.9} aria-hidden="true" />
                   <span>Reset</span>
                 </button>
-                <button type="button" className="btn btn--mint btn--sm" disabled aria-describedby="sim-full-note">
+                <a className="btn btn--mint btn--sm" href={links.simulatorApp}>
                   <span>Open full simulator</span>
-                </button>
-                <span id="sim-full-note" className="sim-actions__note">
-                  In development
-                </span>
+                </a>
               </div>
             </div>
           </div>
