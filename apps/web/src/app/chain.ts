@@ -1,13 +1,22 @@
 /**
- * Browser-side read model. Contract events (getEvents) tell us which invoices
- * and plans exist; their current state is read from the contract itself by
- * simulation. A small local cache keeps the last good copy with its timestamp
- * so the UI can stay readable (write-locked) when RPC is down (spec §8.2).
+ * Browser-side read model. Contract events tell us which invoices and plans
+ * exist: first from the committed event archive (public/archive, the history
+ * RPC no longer keeps), then from getEvents for everything newer. Their current
+ * state is always read from contract storage, never from the archive. A small
+ * local cache keeps the last good copy with its timestamp so the UI can stay
+ * readable (write-locked) when RPC is down (spec §8.2).
  */
 import type { rpc } from '@stellar/stellar-sdk'
 import {
+  ArchiveError,
   decode,
   fetchJson,
+  historyGap,
+  mergeEvents,
+  parseArchive,
+  plainValue,
+  readAllEvents,
+  type ArchiveManifest,
   invoiceFromNative,
   planFromNative,
   read,
@@ -24,6 +33,7 @@ import {
   type VaultView,
 } from '@flownet/schema'
 
+import { withBase } from '../lib/base'
 import { CHAIN, DEPLOYMENT, READER, SAC } from './config'
 
 export interface EventRow {
@@ -43,10 +53,16 @@ export interface Snapshot {
   events: EventRow[]
   latestLedger: number
   oldestLedger: number
-  /** true when the deployment is older than the RPC retention window */
+  /** true only when some ledgers since start_ledger are in neither the archive nor RPC */
   historyGap: boolean
+  archive: ArchiveStatus
+  /** Archive and contract storage disagree (DATA_MISMATCH). Empty when they agree. */
+  mismatches: string[]
   syncedAt: string
 }
+
+export type ArchiveStatus =
+  { state: 'ok'; events: number; fromLedger: number; toLedger: number; generatedAt: string } | { state: 'missing' } | { state: 'invalid'; error: string }
 
 const CACHE_KEY = `flownet:events:${DEPLOYMENT.flownet_contract_id}`
 
@@ -73,56 +89,107 @@ function saveCache(c: EventCache) {
   }
 }
 
-function plain(v: unknown): unknown {
-  if (typeof v === 'bigint') return v.toString()
-  if (v instanceof Uint8Array) return toHex(v)
-  if (Array.isArray(v)) return v.map(plain)
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]))
-  return v
+export interface LoadedArchive {
+  events: EventRow[]
+  manifest: ArchiveManifest
 }
 
-/** Incremental getEvents sync with a cursor; re-reading a page never duplicates (keyed by event id). */
-export async function syncEvents(): Promise<{ events: EventRow[]; latest: number; oldest: number; gap: boolean }> {
-  const health = await readRpc(CHAIN, (s) => s.getHealth())
-  const cache = loadCache()
-  const byId = new Map(cache.events.map((e) => [e.id, e]))
-  const gap = DEPLOYMENT.start_ledger < health.oldestLedger
-  let cursor = cache.cursor
-  const filters: rpc.Api.EventFilter[] = [{ type: 'contract', contractIds: [CHAIN.contractId] }]
-  for (let page = 0; page < 40; page++) {
-    let res: rpc.Api.GetEventsResponse
+let archivePromise: Promise<LoadedArchive | ArchiveStatus> | null = null
+
+/** Fetches and checks the committed archive once per page load. Never throws: a bad archive is reported and ignored. */
+export function loadArchive(): Promise<LoadedArchive | ArchiveStatus> {
+  archivePromise ??= (async () => {
     try {
-      res = await readRpc(CHAIN, (s) =>
-        cursor
-          ? s.getEvents({ filters, cursor, limit: 200 })
-          : s.getEvents({ filters, startLedger: Math.max(DEPLOYMENT.start_ledger, health.oldestLedger), limit: 200 }),
-      )
+      const m = await fetch(withBase('/archive/manifest.json'))
+      if (!m.ok || !(m.headers.get('content-type') ?? '').includes('json')) return { state: 'missing' } as const
+      const manifest = (await m.json()) as ArchiveManifest
+      const text = await (await fetch(withBase('/archive/events.jsonl'))).text()
+      const events = parseArchive(text, manifest, { contract: DEPLOYMENT.flownet_contract_id, startLedger: DEPLOYMENT.start_ledger }).map((e): EventRow => ({
+        id: e.id,
+        ledger: e.ledger,
+        closedAt: e.ledger_closed_at,
+        txHash: e.tx_hash,
+        type: e.type,
+        key: e.key,
+        data: e.value as Record<string, unknown> | null,
+      }))
+      return { events, manifest }
     } catch (e) {
-      // cursor outside the window: restart from the oldest readable ledger
-      if (cursor) {
-        cursor = null
-        continue
-      }
-      throw e
+      return { state: 'invalid', error: e instanceof ArchiveError ? e.message : `archive unreadable: ${e instanceof Error ? e.message : String(e)}` } as const
     }
-    for (const ev of res.events) {
-      const topic = ev.topic.map((t) => decode(t))
-      byId.set(ev.id, {
-        id: ev.id,
-        ledger: ev.ledger,
-        closedAt: ev.ledgerClosedAt,
-        txHash: ev.txHash,
-        type: String(topic[0]),
-        key: topic[1] instanceof Uint8Array ? toHex(topic[1]) : String(topic[1]),
-        data: plain(decode(ev.value)) as Record<string, unknown>,
-      })
-    }
-    cursor = res.cursor ?? cursor
-    if (res.events.length < 200) break
+  })()
+  return archivePromise
+}
+
+const isLoaded = (a: LoadedArchive | ArchiveStatus): a is LoadedArchive => 'manifest' in a
+
+/**
+ * Archive, then getEvents from where the archive (or the local cache) ends.
+ * Re-reading any page never duplicates: events are keyed by their RPC id.
+ */
+export async function syncEvents(): Promise<{ events: EventRow[]; latest: number; oldest: number; gap: boolean; archive: ArchiveStatus }> {
+  const [health, loaded] = await Promise.all([readRpc(CHAIN, (s) => s.getHealth()), loadArchive()])
+  const archive = isLoaded(loaded) ? loaded : null
+  const cache = loadCache()
+  const gap = historyGap(DEPLOYMENT.start_ledger, health.oldestLedger, archive?.manifest ?? null)
+  const from = Math.max(archive ? archive.manifest.to_ledger : DEPLOYMENT.start_ledger, health.oldestLedger)
+  const filters: rpc.Api.EventFilter[] = [{ type: 'contract', contractIds: [CHAIN.contractId] }]
+  const page = (req: { startLedger: number } | { cursor: string }) => readRpc(CHAIN, (s) => s.getEvents({ filters, limit: 200, ...req }))
+  let read: Awaited<ReturnType<typeof readAllEvents<rpc.Api.EventResponse>>>
+  try {
+    read = await readAllEvents(page, cache.cursor ? { cursor: cache.cursor } : from, 40)
+  } catch (e) {
+    // cursor outside the window: restart from where the archive ends
+    if (!cache.cursor) throw e
+    read = await readAllEvents(page, from, 40)
   }
-  const events = [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : 1))
-  saveCache({ cursor, events })
-  return { events, latest: health.latestLedger, oldest: health.oldestLedger, gap }
+  const live = read.events.map((ev): EventRow => {
+    const topic = ev.topic.map((t) => decode(t))
+    return {
+      id: ev.id,
+      ledger: ev.ledger,
+      closedAt: ev.ledgerClosedAt,
+      txHash: ev.txHash,
+      type: String(topic[0]),
+      key: topic[1] instanceof Uint8Array ? toHex(topic[1]) : String(topic[1]),
+      data: plainValue(decode(ev.value)) as Record<string, unknown>,
+    }
+  })
+  const fresh = mergeEvents(cache.events, live)
+  saveCache({ cursor: read.cursor, events: fresh })
+  const events = mergeEvents(archive?.events ?? [], fresh)
+  const status: ArchiveStatus = archive
+    ? {
+        state: 'ok',
+        events: archive.events.length,
+        fromLedger: archive.manifest.from_ledger,
+        toLedger: archive.manifest.to_ledger,
+        generatedAt: archive.manifest.generated_at,
+      }
+    : (loaded as ArchiveStatus)
+  return { events, latest: read.latestLedger, oldest: health.oldestLedger, gap, archive: status }
+}
+
+/**
+ * DATA_MISMATCH: what the archive says happened must still be true in contract
+ * storage. An archived invoice that storage does not know, or an archived
+ * settlement whose plan is not Settled, means the two sources disagree.
+ */
+export function archiveMismatches(
+  archived: readonly EventRow[],
+  invoices: ReadonlyMap<string, InvoiceView | 'unknown' | null>,
+  plans: ReadonlyMap<string, PlanView | 'unknown' | null>,
+): string[] {
+  const out: string[] = []
+  for (const e of archived) {
+    if (e.type === 'inv_created' && invoices.get(e.key) === null) out.push(`invoice ${e.key.slice(0, 8)}… is in the archive but not in contract storage`)
+    if (e.type === 'settled') {
+      const p = plans.get(e.key)
+      if (p === null || (p && p !== 'unknown' && p.status !== 'Settled'))
+        out.push(`plan ${e.key.slice(0, 8)}… is settled in the archive but not in contract storage`)
+    }
+  }
+  return out
 }
 
 async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> {
@@ -186,18 +253,22 @@ export async function tokenBalance(owner: string): Promise<bigint | null> {
 }
 
 export async function snapshot(): Promise<Snapshot> {
-  const { events, latest, oldest, gap } = await syncEvents()
+  const { events, latest, oldest, gap, archive } = await syncEvents()
   const invoiceIds = [...new Set(events.filter((e) => e.type === 'inv_created').map((e) => e.key))]
   const planHashes = [...new Set(events.filter((e) => e.type === 'proposed').map((e) => e.key))]
   const [invs, plans] = await Promise.all([pool(invoiceIds, 6, getInvoice), pool(planHashes, 6, getPlan)])
   const invoices = new Map<string, InvoiceView | 'unknown'>()
+  const readInvoices = new Map<string, InvoiceView | 'unknown' | null>()
   invoiceIds.forEach((id, i) => {
     const v = invs[i]
+    readInvoices.set(id, v)
     if (v) invoices.set(id, v)
   })
   const planMap = new Map<string, PlanView | 'unknown'>()
+  const readPlans = new Map<string, PlanView | 'unknown' | null>()
   planHashes.forEach((h, i) => {
     const v = plans[i]
+    readPlans.set(h, v)
     if (v) planMap.set(h, v)
   })
   const settled = [...planMap.values()].filter((p): p is PlanView => p !== 'unknown' && p.status === 'Settled')
@@ -207,7 +278,20 @@ export async function snapshot(): Promise<Snapshot> {
     const r = rs[i]
     if (r) receipts.set(p.hash, r)
   })
-  return { invoices, plans: planMap, receipts, events, latestLedger: latest, oldestLedger: oldest, historyGap: gap, syncedAt: new Date().toISOString() }
+  const loaded = await loadArchive()
+  const mismatches = isLoaded(loaded) ? archiveMismatches(loaded.events, readInvoices, readPlans) : []
+  return {
+    invoices,
+    plans: planMap,
+    receipts,
+    events,
+    latestLedger: latest,
+    oldestLedger: oldest,
+    historyGap: gap,
+    archive,
+    mismatches,
+    syncedAt: new Date().toISOString(),
+  }
 }
 
 /** Horizon account: XLM available, trustline to the configured asset. */

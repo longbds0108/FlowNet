@@ -30,6 +30,32 @@ export function ReconnectNotice() {
   return <Notice tone="info">Reconnecting to Testnet… Showing the last copy from {new Date(c.data.syncedAt).toLocaleTimeString()}. Writes are paused.</Notice>
 }
 
+/**
+ * History checks, shown on every page: the archive failed its integrity check,
+ * some ledgers are in neither the archive nor RPC, or the archive and contract
+ * storage disagree (DATA_MISMATCH). Silent when everything is covered and agrees.
+ */
+export function HistoryNotices() {
+  const d = useChain().data
+  if (!d) return null
+  return (
+    <>
+      {d.mismatches.length > 0 && (
+        <Notice tone="error">
+          <strong>DATA_MISMATCH.</strong> The event archive and contract storage disagree: {d.mismatches.slice(0, 3).join('; ')}
+          {d.mismatches.length > 3 ? ` and ${d.mismatches.length - 3} more` : ''}. Balances and statuses shown are read from storage.
+        </Notice>
+      )}
+      {d.archive.state === 'invalid' && <Notice tone="warn">The event archive was ignored because it failed its check ({d.archive.error}).</Notice>}
+      {d.historyGap && (
+        <Notice tone="warn">
+          Some contract history is older than the RPC retention window and not in the event archive. Lists may be incomplete; balances are still read live.
+        </Notice>
+      )}
+    </>
+  )
+}
+
 export function ChainGate({ children }: { children: ReactNode }) {
   const c = useChain()
   if (c.data) return <>{children}</>

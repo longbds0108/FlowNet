@@ -56,9 +56,6 @@ export default function Overview() {
         }
         actions={!w.address ? <ViewDemoA /> : undefined}
       />
-      {chain.data?.historyGap && (
-        <Notice tone="warn">Part of the contract history is older than the RPC retention window. Lists may be incomplete; balances are still read live.</Notice>
-      )}
       {unknown.length > 0 && (
         <Notice tone="warn">{unknown.length} invoice(s) could not be read (archived or unreadable) and are shown as Unknown, not zero.</Notice>
       )}

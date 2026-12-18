@@ -4,7 +4,7 @@ import { ChevronDown, ExternalLink, Menu, Moon, RefreshCw, Search, Sun, Wallet, 
 
 import { FlowNetLogo } from '../components/ui/Logo'
 import { DEPLOYMENT, explorerContract } from './config'
-import { ReconnectNotice } from './ChainGate'
+import { HistoryNotices, ReconnectNotice } from './ChainGate'
 import { CommandMenu } from './CommandMenu'
 import { GROUPS, IS_MAC, PRIMARY, activeFor, type NavGroup, type NavItem } from './nav'
 import { Link, usePath } from './router'
@@ -474,6 +474,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <CommandMenu open={search} onClose={closeSearch} />
       <main id="app-main" className="app-main" tabIndex={-1}>
         <ReconnectNotice />
+        <HistoryNotices />
         <div className="page" key={path}>
           {children}
         </div>

@@ -166,11 +166,11 @@ interface EventsPage<E> {
  */
 export async function readAllEvents<E>(
   page: (req: { startLedger: number } | { cursor: string }) => Promise<EventsPage<E>>,
-  startLedger: number,
+  start: number | { cursor: string },
   maxPages = 500,
 ): Promise<{ events: E[]; latestLedger: number; cursor: string }> {
   const events: E[] = []
-  let r = await page({ startLedger })
+  let r = await page(typeof start === 'number' ? { startLedger: start } : start)
   for (let i = 0; ; i++) {
     events.push(...r.events)
     if (!r.cursor || cursorLedger(r.cursor) >= r.latestLedger) break
