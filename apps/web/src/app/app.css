@@ -1554,6 +1554,13 @@ textarea.input {
   border-radius: 6px;
 }
 
+/* The page takes focus on each route change so screen readers start at the content. That focus is
+   not a control, so it gets no ring (the global :focus-visible rule would draw a frame round the page). */
+.app-main:focus,
+.app-main:focus-visible {
+  outline: none;
+}
+
 .app-top__brand {
   display: none;
   align-items: center;
