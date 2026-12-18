@@ -1,5 +1,8 @@
 """Illustrative local comparison. Cases are indivisible in time but amounts divisible."""
 import csv,sys,json
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parents[1]))  # solver.py stays at the repository root
 from solver import solve,check
 def direct(rows,funds,bilateral=False):
     cash=funds.copy()
@@ -26,7 +29,7 @@ def direct(rows,funds,bilateral=False):
     return x,paid
 out=csv.writer(sys.stdout)
 out.writerow(['case','method','cleared','residual','net_debit_total','payment_volume_excluding_deposits'])
-for c in json.load(open('demo.json')):
+for c in json.load(open(HERE/'demo.json')):
     rows,funds=c['invoices'],c['funds']
     full=[m for a,b,m in rows]
     try: check(rows,funds,full)

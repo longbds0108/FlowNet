@@ -8,8 +8,8 @@ import { errorCsv, previewCsv, solve, type Row } from './index.ts'
 const root = new URL('../../../', import.meta.url).pathname
 
 test('bigint solver reproduces demo-results.jsonl exactly', () => {
-  const cases = JSON.parse(readFileSync(root + 'demo.json', 'utf8'))
-  const results = readFileSync(root + 'demo-results.jsonl', 'utf8')
+  const cases = JSON.parse(readFileSync(root + 'tools/reference/demo.json', 'utf8'))
+  const results = readFileSync(root + 'tools/reference/demo-results.jsonl', 'utf8')
     .trim()
     .split('\n')
     .map((l) => JSON.parse(l))

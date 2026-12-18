@@ -126,6 +126,6 @@ writeFileSync(
 // Local (non-chain) reference data shown on /benchmark.
 mkdirSync(DATA, { recursive: true })
 for (const f of ['comparison.csv', 'demo-results.jsonl', 'tests.log']) {
-  if (existsSync(path.join(ROOT, f))) copyFileSync(path.join(ROOT, f), path.join(DATA, f))
+  if (existsSync(path.join(ROOT, 'tools/reference', f))) copyFileSync(path.join(ROOT, 'tools/reference', f), path.join(DATA, f))
 }
 console.log(`wrote ${index.length} bundle(s) to ${path.relative(ROOT, OUT)}`)

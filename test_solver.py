@@ -5,7 +5,7 @@ import unittest,json
 from pathlib import Path
 class Tests(unittest.TestCase):
     def test_demo(self):
-        for c in json.loads(Path('demo.json').read_text()):
+        for c in json.loads((Path(__file__).parent/'tools/reference/demo.json').read_text()):
             out=solve(c['invoices'],c['funds'])
             self.assertEqual([out['cleared'],out['net_funding']],c['expected'])
     def test_invalid(self):

@@ -57,6 +57,6 @@ def solve(rows,funds):
                 residual=[r[2]-t for r,t in zip(rows,x)])
 
 if __name__=='__main__':
-    data=json.loads(Path(sys.argv[1] if len(sys.argv)>1 else 'demo.json').read_text())
+    data=json.loads(Path(sys.argv[1] if len(sys.argv)>1 else Path(__file__).parent/'tools/reference/demo.json').read_text())
     for case in data:
         print(json.dumps(dict(case=case['id'],**solve(case['invoices'],case['funds']))))

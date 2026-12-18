@@ -67,7 +67,8 @@ app, scripts, indexer and verifier all read that file.
 | [workers/indexer](workers/indexer) | getEvents indexer with cursor checkpoints and balance reconciliation |
 | [services/solver](services/solver) | JSON wrapper around the reference `solver.py` |
 | [evidence](evidence) | Evidence bundles from the Testnet runs, plus test logs and one manual wallet record |
-| [solver.py](solver.py), [compare.py](compare.py), [test_solver.py](test_solver.py) | Reference solver and local comparison (starter material, origin TODO (human)) |
+| [solver.py](solver.py), [test_solver.py](test_solver.py) | Reference solver and its tests, run by CI (starter material, origin TODO (human)) |
+| [tools/reference](tools/reference) | The solver's fixture and outputs: `demo.json`, `demo-results.jsonl`, `tests.log`, and the local comparison `compare.py` → `comparison.csv` |
 | [docs](docs) | Architecture, deployment, limitations, MCP, market notes, interview protocol |
 
 ## Run it

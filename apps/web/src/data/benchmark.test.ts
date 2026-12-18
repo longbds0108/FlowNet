@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { benchmarkCases, methods } from './benchmark'
 
 it('benchmark.ts mirrors /comparison.csv exactly', () => {
-  const csv = readFileSync(new URL('../../../../comparison.csv', import.meta.url), 'utf8')
+  const csv = readFileSync(new URL('../../../../tools/reference/comparison.csv', import.meta.url), 'utf8')
     .trim()
     .split(/\r?\n/)
   expect(csv[0]).toBe('case,method,cleared,residual,net_debit_total,payment_volume_excluding_deposits')

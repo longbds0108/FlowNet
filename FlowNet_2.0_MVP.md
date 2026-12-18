@@ -367,6 +367,8 @@ python3 -m unittest -v
 python3 compare.py
 ```
 
+Trong repo này, solver.py và test_solver.py nằm ở thư mục gốc; demo.json, demo-results.jsonl, tests.log, compare.py và comparison.csv nằm ở tools/reference/. Lệnh tương ứng: `python3 solver.py`, `python3 test_solver.py`, `python3 tools/reference/compare.py`.
+
 - demo.json chứa 5 mức vốn và 1 ca thu nhỏ. demo-results.jsonl là output cục bộ. tests.log ghi 3 phương thức test. Một phương thức sinh 1.000 đồ thị với seed 20261215, 4 ví, 1–5 cạnh, dư mỗi cạnh 1–3 đơn vị, vốn mỗi ví 0–3, đối chiếu (G, −L) với duyệt toàn bộ phương án. Phương thức khác kiểm tra ca demo và dữ liệu sai. Đây là kiểm thử solver, chưa kiểm thử Soroban.
 - compare.py tạo comparison.csv với 4 phương pháp trên 6 đầu vào. Thứ tự hóa đơn và số tiền đầu kỳ giống nhau. Thanh toán tuần tự cho phép trả một phần và tái dùng tiền nhận ngay, lặp tới khi không chuyển được nữa. Phương pháp song phương cấn trừ từng cặp trước rồi trả tuần tự. Phương pháp toàn bộ hoặc dừng chỉ thực thi khi đủ toàn bộ vốn ròng. Đây là chính sách so sánh đơn giản, không đại diện cho mọi thuật toán netting hay Cycles.
 - Cột payment_volume_excluding_deposits cộng giá trị các lượt chi, loại tiền nạp. Với adaptive, đây là tổng tiền trả ra từ vault. Với tuần tự, đây là tổng các lượt chuyển giữa các bên. Cột net_debit_total là tổng vị thế phải trả ròng sau khi thực hiện, có thể khác vốn cần có ban đầu.
