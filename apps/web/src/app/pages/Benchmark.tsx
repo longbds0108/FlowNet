@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import BENCH from '../../../../../docs/benchmark-planner.json'
 import { useEvidenceIndex } from '../evidence'
+import { LineChart } from '../charts'
 import { Amount, Card, Notice, PageHead } from '../ui'
 
 interface CompareRow {
@@ -54,6 +55,19 @@ export default function Benchmark() {
   const cases = [...new Set(rows.map((r) => r.case))]
   const methods = [...new Set(rows.map((r) => r.method))]
   const runs = index?.bundles.filter((b) => b.metrics.cleared_units_G) ?? []
+  const [metric, setMetric] = useState<'cleared' | 'moved'>('cleared')
+  // "scaled" is a different fixture (units of 1, not 1,000), so it stays in the table but not on the shared axis.
+  // A case is charted only when every method has a row for it, so no point is ever filled in.
+  const chartCases = cases.filter((c) => c !== 'scaled' && methods.every((m) => rows.some((x) => x.case === c && x.method === m)))
+  const series = methods.map((m) => ({
+    id: m,
+    label: METHODS[m] ?? m,
+    strong: m === 'adaptive',
+    values: chartCases.map((c) => {
+      const r = rows.find((x) => x.case === c && x.method === m)!
+      return metric === 'cleared' ? r.cleared : r.payment_volume_excluding_deposits
+    }),
+  }))
 
   return (
     <>
@@ -61,6 +75,37 @@ export default function Benchmark() {
         title="Benchmark"
         lead="How much debt each method clears for the same 10 / 8 / 7 triangle as A's available cash grows. Two sources, kept apart: a local reference simulation and the real Testnet runs."
       />
+
+      {rows.length > 0 && (
+        <Card
+          title="Debt cleared as A's cash grows"
+          actions={
+            <div className="seg" role="group" aria-label="Metric">
+              <button
+                className={`seg__btn ${metric === 'cleared' ? 'is-active' : ''}`}
+                aria-pressed={metric === 'cleared'}
+                onClick={() => setMetric('cleared')}
+              >
+                Cleared
+              </button>
+              <button className={`seg__btn ${metric === 'moved' ? 'is-active' : ''}`} aria-pressed={metric === 'moved'} onClick={() => setMetric('moved')}>
+                Cash moved
+              </button>
+            </div>
+          }
+        >
+          <LineChart
+            title={`${metric === 'cleared' ? 'Debt cleared' : 'Cash moved outside deposits'} per method, by A's cash (fixture units, local reference simulation)`}
+            xLabels={chartCases}
+            series={series}
+            format={(v) => v.toLocaleString()}
+          />
+          <p className="muted">
+            Same numbers as the table below, from the local reference simulation (fixture units, not on chain). The scaled case uses different units and is in
+            the table only. Hover a case to read the exact values.
+          </p>
+        </Card>
+      )}
 
       <Card title="Local reference simulation">
         <Notice tone="info">
@@ -70,7 +115,7 @@ export default function Benchmark() {
         {error && <Notice tone="error">comparison.csv could not be loaded: {error}</Notice>}
         {rows.length > 0 && (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table--cards">
               <caption className="sr-only">Debt cleared per method and case</caption>
               <thead>
                 <tr>
@@ -87,11 +132,13 @@ export default function Benchmark() {
                   const best = Math.max(...rows.filter((r) => r.case === c).map((r) => r.cleared))
                   return (
                     <tr key={c}>
-                      <td className="mono">{c}</td>
+                      <td className="mono" data-label="Case (A's cash)">
+                        {c}
+                      </td>
                       {methods.map((m) => {
                         const r = rows.find((x) => x.case === c && x.method === m)
                         return (
-                          <td key={m} className={`num ${r && r.cleared === best ? 'is-best' : ''}`}>
+                          <td key={m} className={`num ${r && r.cleared === best ? 'is-best' : ''}`} data-label={METHODS[m] ?? m}>
                             {r ? (
                               <>
                                 {r.cleared.toLocaleString()}
@@ -118,7 +165,7 @@ export default function Benchmark() {
           Measured on Stellar Testnet with the deployed contract and demo wallets. Amounts are in the simulated asset with 7 decimals (1 fixture unit = 0.001).
         </Notice>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table table--cards">
             <thead>
               <tr>
                 <th>Scenario</th>
@@ -132,16 +179,22 @@ export default function Benchmark() {
             <tbody>
               {runs.map((b) => (
                 <tr key={b.path}>
-                  <td>{b.scenario}</td>
-                  <td className="num">
+                  <td data-label="Scenario">{b.scenario}</td>
+                  <td className="num" data-label="Cleared (G)">
                     <Amount units={BigInt(b.metrics.cleared_units_G)} code={false} />
                   </td>
-                  <td className="num">
+                  <td className="num" data-label="Net funding (L)">
                     <Amount units={BigInt(b.metrics.net_funding_units_L ?? '0')} code={false} />
                   </td>
-                  <td className="num">{b.metrics.transactions_submitted ?? b.tx_count}</td>
-                  <td className="num mono">{b.metrics.fee_charged_stroops_total ? (Number(b.metrics.fee_charged_stroops_total) / 1e7).toFixed(4) : '—'}</td>
-                  <td className="mono">{b.verification.label}</td>
+                  <td className="num" data-label="Transactions">
+                    {b.metrics.transactions_submitted ?? b.tx_count}
+                  </td>
+                  <td className="num mono" data-label="Fees (XLM)">
+                    {b.metrics.fee_charged_stroops_total ? (Number(b.metrics.fee_charged_stroops_total) / 1e7).toFixed(4) : '—'}
+                  </td>
+                  <td className="mono" data-label="Verifier">
+                    {b.verification.label}
+                  </td>
                 </tr>
               ))}
               {runs.length === 0 && (
@@ -163,36 +216,46 @@ export default function Benchmark() {
           these are measurements from that run, not a claim about other machines.
         </p>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table table--cards table--sticky-first">
             <thead>
               <tr>
                 <th>Wallets</th>
-                <th>Invoices (mean)</th>
-                <th>Greedy plans (mean)</th>
-                <th>Greedy G / bound (mean)</th>
-                <th>Greedy G / bound (min)</th>
-                <th>MILP G / bound (mean)</th>
-                <th>MILP better / worse</th>
-                <th>Greedy time p50 / p95 (ms)</th>
-                <th>MILP time p50 / p95 (ms)</th>
+                <th className="num">Invoices (mean)</th>
+                <th className="num">Greedy plans (mean)</th>
+                <th className="num">Greedy G / bound (mean)</th>
+                <th className="num">Greedy G / bound (min)</th>
+                <th className="num">MILP G / bound (mean)</th>
+                <th className="num">MILP better / worse</th>
+                <th className="num">Greedy time p50 / p95 (ms)</th>
+                <th className="num">MILP time p50 / p95 (ms)</th>
               </tr>
             </thead>
             <tbody>
               {BENCH.summary.map((r) => (
                 <tr key={r.wallets}>
-                  <td>{r.wallets}</td>
-                  <td>{r.invoices_mean}</td>
-                  <td>{r.plans_mean}</td>
-                  <td>{r.ratio_mean ?? '—'}</td>
-                  <td>{r.ratio_min ?? '—'}</td>
-                  <td>{r.milp_ratio_mean ?? '—'}</td>
-                  <td>
+                  <td data-label="Wallets">{r.wallets}</td>
+                  <td className="num" data-label="Invoices (mean)">
+                    {r.invoices_mean}
+                  </td>
+                  <td className="num" data-label="Greedy plans (mean)">
+                    {r.plans_mean}
+                  </td>
+                  <td className="num" data-label="Greedy G / bound (mean)">
+                    {r.ratio_mean ?? '—'}
+                  </td>
+                  <td className="num" data-label="Greedy G / bound (min)">
+                    {r.ratio_min ?? '—'}
+                  </td>
+                  <td className="num" data-label="MILP G / bound (mean)">
+                    {r.milp_ratio_mean ?? '—'}
+                  </td>
+                  <td className="num" data-label="MILP better / worse">
                     {r.milp_better_than_greedy} / {r.milp_worse_than_greedy}
                   </td>
-                  <td>
+                  <td className="num" data-label="Greedy time p50 / p95 (ms)">
                     {r.plan_ms_p50} / {r.plan_ms_p95}
                   </td>
-                  <td>
+                  <td className="num" data-label="MILP time p50 / p95 (ms)">
                     {r.milp_ms_p50} / {r.milp_ms_p95}
                   </td>
                 </tr>
