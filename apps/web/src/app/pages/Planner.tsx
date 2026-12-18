@@ -503,56 +503,39 @@ export default function Planner() {
 
             <Card title="Plans in execution order">
               {result.plans.length === 0 ? null : (
-                <div className="table-wrap">
-                  <table className="table table--cards">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Wallets</th>
-                        <th className="num">Lines</th>
-                        <th className="num">Cleared</th>
-                        <th className="num">Vault cash</th>
-                        <th>Funded by</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.plans.map((p) => {
-                        const ready = liveMode && readyFor(p.lines)
-                        const mine = !!w.address && p.members.includes(w.address)
-                        const reason = !liveMode
-                          ? 'Only live Testnet invoices can be proposed.'
-                          : !w.canSign
-                            ? 'Connect a Testnet wallet to propose.'
-                            : !mine
-                              ? 'Your wallet is not in this plan.'
-                              : !ready
-                                ? 'Not ready: earlier plans on these invoices must settle first.'
-                                : null
-                        return (
-                          <tr key={p.order}>
-                            <td data-label="Plan" className="num">
-                              {p.order}
-                            </td>
-                            <td data-label="Wallets" className="mono">
-                              {p.members.map(short).join(', ')}
-                            </td>
-                            <td data-label="Lines" className="num">
-                              {p.lines.length}
-                            </td>
-                            <td data-label="Cleared" className="num">
-                              <Amount units={p.cleared} />
-                            </td>
-                            <td data-label="Vault cash" className="num">
-                              <Amount units={p.funding} />
-                            </td>
-                            <td data-label="Funded by" className="mono">
-                              {Object.entries(p.fundingBy)
-                                .filter(([, v]) => v > 0n)
-                                .map(([m, v]) => `${short(m)} ${formatAmount(v)}`)
-                                .join(', ') || 'nothing (netting only)'}
-                            </td>
-                            <td>
+                <div className="mlist-host">
+                  <ul className="mlist" aria-label="Plans in execution order">
+                    {result.plans.map((p) => {
+                      const ready = liveMode && readyFor(p.lines)
+                      const mine = !!w.address && p.members.includes(w.address)
+                      const reason = !liveMode
+                        ? 'Only live Testnet invoices can be proposed.'
+                        : !w.canSign
+                          ? 'Connect a Testnet wallet to propose.'
+                          : !mine
+                            ? 'Your wallet is not in this plan.'
+                            : !ready
+                              ? 'Not ready: earlier plans on these invoices must settle first.'
+                              : null
+                      return (
+                        <li key={p.order} className="mcard">
+                          <div className="mcard__body">
+                            <span className="mcard__line">
+                              <span className="mcard__title">
+                                Plan {p.order} <span className="mono muted">{p.members.map(short).join(', ')}</span>
+                              </span>
+                              <span className="muted nowrap">{p.lines.length} lines</span>
+                            </span>
+                            <span className="mcard__line">
+                              <span className="num">
+                                <Amount units={p.cleared} /> cleared
+                              </span>
+                              <span className="num muted">
+                                <Amount units={p.funding} /> vault cash
+                              </span>
+                            </span>
+                            <span className="mcard__line mcard__meta">
+                              <span className="mcard__title">{p.funding > 0n ? 'Needs vault cash' : 'Netting only'}</span>
                               <WriteButton
                                 size="sm"
                                 hint={false}
@@ -564,12 +547,80 @@ export default function Planner() {
                               >
                                 Propose
                               </WriteButton>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
+                            </span>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  <div className="table-wrap">
+                    <table className="table table--cards">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Wallets</th>
+                          <th className="num">Lines</th>
+                          <th className="num">Cleared</th>
+                          <th className="num">Vault cash</th>
+                          <th>Funded by</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {result.plans.map((p) => {
+                          const ready = liveMode && readyFor(p.lines)
+                          const mine = !!w.address && p.members.includes(w.address)
+                          const reason = !liveMode
+                            ? 'Only live Testnet invoices can be proposed.'
+                            : !w.canSign
+                              ? 'Connect a Testnet wallet to propose.'
+                              : !mine
+                                ? 'Your wallet is not in this plan.'
+                                : !ready
+                                  ? 'Not ready: earlier plans on these invoices must settle first.'
+                                  : null
+                          return (
+                            <tr key={p.order}>
+                              <td data-label="Plan" className="num">
+                                {p.order}
+                              </td>
+                              <td data-label="Wallets" className="mono">
+                                {p.members.map(short).join(', ')}
+                              </td>
+                              <td data-label="Lines" className="num">
+                                {p.lines.length}
+                              </td>
+                              <td data-label="Cleared" className="num">
+                                <Amount units={p.cleared} />
+                              </td>
+                              <td data-label="Vault cash" className="num">
+                                <Amount units={p.funding} />
+                              </td>
+                              <td data-label="Funded by" className="mono">
+                                {Object.entries(p.fundingBy)
+                                  .filter(([, v]) => v > 0n)
+                                  .map(([m, v]) => `${short(m)} ${formatAmount(v)}`)
+                                  .join(', ') || 'nothing (netting only)'}
+                              </td>
+                              <td>
+                                <WriteButton
+                                  size="sm"
+                                  hint={false}
+                                  purpose="propose this plan"
+                                  unavailable={!liveMode}
+                                  disabled={!!reason || !canSign}
+                                  title={reason ?? undefined}
+                                  onClick={() => propose(p)}
+                                >
+                                  Propose
+                                </WriteButton>
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
               <p className="muted">

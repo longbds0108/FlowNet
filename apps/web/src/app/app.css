@@ -2234,6 +2234,116 @@ textarea.input {
 .plan-list {
   display: grid;
   gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+
+.plan-row__count {
+  display: none;
+}
+
+/* A panel that receives focus when opened from further down the page. */
+.scroll-anchor {
+  scroll-margin-top: calc(var(--ds-topbar) + 24px);
+}
+
+.scroll-anchor:focus {
+  outline: none;
+}
+
+/* Lists that become compact cards in a narrow container: no card inside a card, at most
+   three lines, and the whole card opens the detail. The table is the wide layout. */
+.mlist-host {
+  container-type: inline-size;
+}
+
+.mlist {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (max-width: 599px) {
+  .mlist-host > .table-wrap {
+    display: none;
+  }
+
+  .mlist-host > .mlist {
+    display: block;
+  }
+}
+
+.mcard + .mcard {
+  border-top: 1px solid var(--ds-border);
+}
+
+.app .mcard__hit,
+.mcard__body {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.app .mcard__hit {
+  cursor: pointer;
+}
+
+.mcard:first-child :is(.mcard__hit, .mcard__body) {
+  padding-top: 0;
+}
+
+.mcard__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 24px;
+}
+
+.mcard__title {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcard__meta {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.mcard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 2px 10px;
+}
+
+.meter {
+  flex: 0 0 72px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--ds-border);
+}
+
+.meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ds-ink);
 }
 
 .plan-row {
@@ -2276,6 +2386,47 @@ textarea.input {
 
 .plan-row p {
   margin: 0;
+}
+
+/* Narrow list (phones): rows lose their own card chrome inside the page card and keep three lines. */
+@container (max-width: 599px) {
+  .plan-row {
+    padding: 10px 2px 0;
+    border: 0;
+    border-top: 1px solid var(--ds-border);
+    border-radius: 0;
+    background: none;
+  }
+
+  .plan-row:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .plan-row:has(.plan-row__link:hover) {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .plan-row .approvals,
+  .plan-row__size {
+    display: none;
+  }
+
+  .plan-row__count {
+    display: block;
+  }
+
+  .plan-row__top {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .plan-row__reason {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .approvals {
@@ -3322,7 +3473,6 @@ textarea.input {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-
 
   .wallet-chip {
     position: relative;

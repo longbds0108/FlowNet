@@ -1,9 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { StrKey } from '@stellar/stellar-sdk'
 import {
   docCommitment,
   errorCsv,
   formatAmount,
+  formatAmountShort,
   fromHex,
   invoiceId,
   MAX_INVOICE_UNITS,
@@ -28,7 +29,7 @@ import { download, nowSec, referenceOf, useInvoices } from '../data'
 import { setLabel, useWallet } from '../state'
 import { useTx } from '../tx'
 import { NoWalletPrimary, ViewDemoA, WriteButton } from '../WalletActions'
-import { Amount, Card, DateTime, Empty, Full, Notice, PageHead, Short, StatusBadge, time } from '../ui'
+import { alias, Amount, Card, DateTime, Empty, Full, Notice, PageHead, Short, StatusBadge, time } from '../ui'
 
 type Tab = 'payables' | 'receivables' | 'pending' | 'disputed' | 'all'
 
@@ -188,6 +189,9 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
     </Card>
   )
 }
+
+/** A demo name when the address has one, else a shortened address. */
+const partyName = (a: string) => alias(a) ?? `${a.slice(0, 4)}…${a.slice(-4)}`
 
 // ---------------------------------------------------------------- CSV import
 
@@ -448,6 +452,15 @@ function Inspect({ inv, onClose }: { inv: InvoiceView; onClose: () => void }) {
   const [salt, setSalt] = useState('')
   const [result, setResult] = useState<string | null>(null)
   const [expected, setExpected] = useState('')
+  const anchor = useRef<HTMLDivElement>(null)
+  // Opened from a card lower on the page (phones): bring the details into view and move focus there.
+  useEffect(() => {
+    const el = anchor.current
+    if (!el) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+    el.focus({ preventScroll: true })
+  }, [inv.id])
   const check = async (f: File) => {
     try {
       const c = docCommitment(fromHex(salt.trim(), 32), new Uint8Array(await f.arrayBuffer()))
@@ -457,100 +470,102 @@ function Inspect({ inv, onClose }: { inv: InvoiceView; onClose: () => void }) {
     }
   }
   return (
-    <Card
-      title="Invoice details"
-      actions={
-        <button className="link-btn" onClick={onClose}>
-          Close
-        </button>
-      }
-    >
-      <dl className="kv">
-        <div>
-          <dt>Invoice ID</dt>
-          <dd>
-            <Full value={inv.id} />
-          </dd>
+    <div ref={anchor} tabIndex={-1} className="scroll-anchor">
+      <Card
+        title="Invoice details"
+        actions={
+          <button className="link-btn" onClick={onClose}>
+            Close
+          </button>
+        }
+      >
+        <dl className="kv">
+          <div>
+            <dt>Invoice ID</dt>
+            <dd>
+              <Full value={inv.id} />
+            </dd>
+          </div>
+          <div>
+            <dt>Reference (this browser)</dt>
+            <dd>{referenceOf(inv.id) ?? <span className="muted">not known here (only its hash is on-chain)</span>}</dd>
+          </div>
+          <div>
+            <dt>Creditor</dt>
+            <dd>
+              <Full value={inv.creditor} />
+            </dd>
+          </div>
+          <div>
+            <dt>Debtor</dt>
+            <dd>
+              <Full value={inv.debtor} />
+            </dd>
+          </div>
+          <div>
+            <dt>Face</dt>
+            <dd>
+              <Amount units={inv.face} full />
+            </dd>
+          </div>
+          <div>
+            <dt>Remaining</dt>
+            <dd>
+              <Amount units={inv.remaining} full />
+            </dd>
+          </div>
+          <div>
+            <dt>Due</dt>
+            <dd>{time(inv.dueAt)}</dd>
+          </div>
+          <div>
+            <dt>Partial</dt>
+            <dd>{inv.partialOk ? 'allowed' : 'full amount only'}</dd>
+          </div>
+          <div>
+            <dt>Version</dt>
+            <dd>{inv.version.toString()}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>
+              <StatusBadge status={inv.status} />
+            </dd>
+          </div>
+          <div>
+            <dt>Locked by plan</dt>
+            <dd>{inv.lockPlan ? <Short value={inv.lockPlan} /> : 'no'}</dd>
+          </div>
+        </dl>
+        <h3 className="sub-title">Check a document against the commitment (T03)</h3>
+        <p className="muted">
+          The commitment is not readable from the invoice view; paste the commitment both parties received at creation, the salt, and the file.
+        </p>
+        <div className="form-grid">
+          <label className="field">
+            <span>Expected commitment</span>
+            <input className="input mono" value={expected} onChange={(e) => setExpected(e.target.value)} />
+          </label>
+          <label className="field">
+            <span>Salt (hex, 32 bytes)</span>
+            <input className="input mono" value={salt} onChange={(e) => setSalt(e.target.value)} />
+          </label>
+          <label className="field">
+            <span>Document</span>
+            <input className="input" type="file" onChange={(e) => e.target.files?.[0] && check(e.target.files[0])} />
+          </label>
         </div>
-        <div>
-          <dt>Reference (this browser)</dt>
-          <dd>{referenceOf(inv.id) ?? <span className="muted">not known here (only its hash is on-chain)</span>}</dd>
-        </div>
-        <div>
-          <dt>Creditor</dt>
-          <dd>
-            <Full value={inv.creditor} />
-          </dd>
-        </div>
-        <div>
-          <dt>Debtor</dt>
-          <dd>
-            <Full value={inv.debtor} />
-          </dd>
-        </div>
-        <div>
-          <dt>Face</dt>
-          <dd>
-            <Amount units={inv.face} full />
-          </dd>
-        </div>
-        <div>
-          <dt>Remaining</dt>
-          <dd>
-            <Amount units={inv.remaining} full />
-          </dd>
-        </div>
-        <div>
-          <dt>Due</dt>
-          <dd>{time(inv.dueAt)}</dd>
-        </div>
-        <div>
-          <dt>Partial</dt>
-          <dd>{inv.partialOk ? 'allowed' : 'full amount only'}</dd>
-        </div>
-        <div>
-          <dt>Version</dt>
-          <dd>{inv.version.toString()}</dd>
-        </div>
-        <div>
-          <dt>Status</dt>
-          <dd>
-            <StatusBadge status={inv.status} />
-          </dd>
-        </div>
-        <div>
-          <dt>Locked by plan</dt>
-          <dd>{inv.lockPlan ? <Short value={inv.lockPlan} /> : 'no'}</dd>
-        </div>
-      </dl>
-      <h3 className="sub-title">Check a document against the commitment (T03)</h3>
-      <p className="muted">
-        The commitment is not readable from the invoice view; paste the commitment both parties received at creation, the salt, and the file.
-      </p>
-      <div className="form-grid">
-        <label className="field">
-          <span>Expected commitment</span>
-          <input className="input mono" value={expected} onChange={(e) => setExpected(e.target.value)} />
-        </label>
-        <label className="field">
-          <span>Salt (hex, 32 bytes)</span>
-          <input className="input mono" value={salt} onChange={(e) => setSalt(e.target.value)} />
-        </label>
-        <label className="field">
-          <span>Document</span>
-          <input className="input" type="file" onChange={(e) => e.target.files?.[0] && check(e.target.files[0])} />
-        </label>
-      </div>
-      {result && (
-        <Notice tone={result === expected.trim().toLowerCase() ? 'ok' : 'error'}>
-          {result.startsWith('error')
-            ? result
-            : result === expected.trim().toLowerCase()
-              ? 'Match: same file and salt. Approval may proceed.'
-              : `Different commitment ${result.slice(0, 16)}…: the document changed. Do not approve.`}
-        </Notice>
-      )}
-    </Card>
+        {result && (
+          <Notice tone={result === expected.trim().toLowerCase() ? 'ok' : 'error'}>
+            {result.startsWith('error')
+              ? result
+              : result === expected.trim().toLowerCase()
+                ? 'Match: same file and salt. Approval may proceed.'
+                : `Different commitment ${result.slice(0, 16)}…: the document changed. Do not approve.`}
+          </Notice>
+        )}
+      </Card>
+    </div>
   )
 }
 
@@ -563,6 +578,37 @@ export default function Invoices() {
   const [tab, setTab] = useState<Tab>(w.address ? 'payables' : 'all')
   const [panel, setPanel] = useState<'create' | 'import' | null>(null)
   const [inspect, setInspect] = useState<InvoiceView | null>(null)
+
+  /** Accept, reject, void or dispute: only for a wallet that can sign and is a party. */
+  const rowActions = (i: InvoiceView) => {
+    const isDebtor = i.debtor === w.address
+    const isCreditor = i.creditor === w.address
+    if (!w.canSign) return null
+    return (
+      <>
+        {w.canSign && i.status === 'Pending' && isDebtor && (
+          <>
+            <button className="btn btn--primary btn--sm" onClick={() => act(i, 'accept')}>
+              Accept
+            </button>
+            <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'reject')}>
+              Reject
+            </button>
+          </>
+        )}
+        {w.canSign && i.status === 'Pending' && isCreditor && (
+          <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'void')}>
+            Void
+          </button>
+        )}
+        {w.canSign && (i.status === 'Open' || i.status === 'Partial') && !i.lockPlan && (isDebtor || isCreditor) && (
+          <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'dispute')}>
+            Dispute
+          </button>
+        )}
+      </>
+    )
+  }
 
   const rows = all.filter((i) => {
     if (tab === 'payables') return i.debtor === w.address && i.status !== 'Pending' && i.status !== 'Disputed'
@@ -667,84 +713,96 @@ export default function Invoices() {
             {w.address ? 'No invoice in this list for this wallet.' : 'Connect a wallet to see payables and receivables.'}
           </Empty>
         ) : (
-          <div className="table-wrap">
-            <table className="table table--cards table--sticky-first">
-              <caption className="sr-only">Invoices</caption>
-              <thead>
-                <tr>
-                  <th>Invoice</th>
-                  <th>Debtor → Creditor</th>
-                  <th className="num">Face</th>
-                  <th className="num">Remaining</th>
-                  <th>Due</th>
-                  <th className="num">Ver.</th>
-                  <th>Status</th>
-                  <th>
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((i) => {
-                  const isDebtor = i.debtor === w.address
-                  const isCreditor = i.creditor === w.address
-                  const overdue = i.dueAt <= nowSec()
-                  return (
-                    <tr key={i.id}>
-                      <td data-label="Invoice">
-                        <button className="link-btn mono" onClick={() => setInspect(i)}>
-                          {referenceOf(i.id) ?? `${i.id.slice(0, 8)}…`}
-                        </button>
-                      </td>
-                      <td data-label="Parties">
-                        <span className="party-pair">
-                          <Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} />
+          <div className="mlist-host">
+            <ul className="mlist" aria-label="Invoices">
+              {rows.map((i) => {
+                const left = i.face > 0n ? Number((i.remaining * 1000n) / i.face) / 10 : 0
+                const actions = rowActions(i)
+                return (
+                  <li key={i.id} className="mcard">
+                    <button type="button" className="mcard__hit" onClick={() => setInspect(i)}>
+                      <span className="mcard__line">
+                        <span className="mcard__title">
+                          {partyName(i.debtor)} → {partyName(i.creditor)}
                         </span>
-                      </td>
-                      <td data-label="Face" className="num">
-                        <Amount units={i.face} />
-                      </td>
-                      <td data-label="Remaining" className="num">
-                        <Amount units={i.remaining} />
-                      </td>
-                      <td data-label="Due">
-                        <DateTime sec={i.dueAt} />
-                        {!overdue && <span className="tag">not due</span>}
-                      </td>
-                      <td data-label="Version" className="num">
-                        {i.version.toString()}
-                      </td>
-                      <td data-label="Status">
                         <StatusBadge status={i.status} />
-                        {i.lockPlan && <span className="tag">locked</span>}
-                      </td>
-                      <td className="row-actions">
-                        {w.canSign && i.status === 'Pending' && isDebtor && (
-                          <>
-                            <button className="btn btn--primary btn--sm" onClick={() => act(i, 'accept')}>
-                              Accept
-                            </button>
-                            <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'reject')}>
-                              Reject
-                            </button>
-                          </>
-                        )}
-                        {w.canSign && i.status === 'Pending' && isCreditor && (
-                          <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'void')}>
-                            Void
+                      </span>
+                      <span className="mcard__line">
+                        <span className="num">
+                          {formatAmountShort(i.remaining)} / {formatAmountShort(i.face)} {DEPLOYMENT.asset.code} left
+                        </span>
+                        <span className="meter" aria-hidden="true">
+                          <span className="meter__fill" style={{ width: `${left}%` }} />
+                        </span>
+                      </span>
+                      <span className="mcard__line mcard__meta">
+                        <span>
+                          Due <DateTime sec={i.dueAt} />
+                        </span>
+                        <span className="mono">{referenceOf(i.id) ?? i.id.slice(0, 8)}</span>
+                      </span>
+                    </button>
+                    {actions && <div className="mcard__actions">{actions}</div>}
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="table-wrap">
+              <table className="table table--cards table--sticky-first">
+                <caption className="sr-only">Invoices</caption>
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>Debtor → Creditor</th>
+                    <th className="num">Face</th>
+                    <th className="num">Remaining</th>
+                    <th>Due</th>
+                    <th className="num">Ver.</th>
+                    <th>Status</th>
+                    <th>
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((i) => {
+                    const overdue = i.dueAt <= nowSec()
+                    return (
+                      <tr key={i.id}>
+                        <td data-label="Invoice">
+                          <button className="link-btn mono" onClick={() => setInspect(i)}>
+                            {referenceOf(i.id) ?? `${i.id.slice(0, 8)}…`}
                           </button>
-                        )}
-                        {w.canSign && (i.status === 'Open' || i.status === 'Partial') && !i.lockPlan && (isDebtor || isCreditor) && (
-                          <button className="btn btn--ghost btn--sm" onClick={() => act(i, 'dispute')}>
-                            Dispute
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+                        </td>
+                        <td data-label="Parties">
+                          <span className="party-pair">
+                            <Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} />
+                          </span>
+                        </td>
+                        <td data-label="Face" className="num">
+                          <Amount units={i.face} />
+                        </td>
+                        <td data-label="Remaining" className="num">
+                          <Amount units={i.remaining} />
+                        </td>
+                        <td data-label="Due">
+                          <DateTime sec={i.dueAt} />
+                          {!overdue && <span className="tag">not due</span>}
+                        </td>
+                        <td data-label="Version" className="num">
+                          {i.version.toString()}
+                        </td>
+                        <td data-label="Status">
+                          <StatusBadge status={i.status} />
+                          {i.lockPlan && <span className="tag">locked</span>}
+                        </td>
+                        <td className="row-actions">{rowActions(i)}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </Card>

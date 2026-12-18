@@ -35,8 +35,12 @@ function reason(p: PlanView): string {
   return `Waiting for ${missing.length} approval(s): ${missing.map((m) => alias(m) ?? `${m.slice(0, 5)}…`).join(', ')}`
 }
 
+/** Three lines: status and hash; approvals; what happens next and the deadline. */
 function Row({ p }: { p: PlanView }) {
   const partial = p.status === 'Approving'
+  const n = p.members.length
+  const approved = p.members.filter((_, i) => (p.approvals & (1 << i)) !== 0).length
+  const size = `${p.lines.length} lines · ${n} wallets`
   return (
     <li className="plan-row">
       <Link to={`/settlements/${p.hash}`} className="plan-row__link">
@@ -44,14 +48,17 @@ function Row({ p }: { p: PlanView }) {
           <StatusBadge status={p.status} />
           {partial && <span className="tag tag--warn">Partial approvals</span>}
           <Short value={p.hash} copy={false} />
-          <span className="muted">
-            {p.lines.length} lines · {p.members.length} wallets
-          </span>
+          <span className="muted plan-row__size">{size}</span>
         </div>
         <Approvals plan={p} />
-        <p className="plan-row__reason">{reason(p)}</p>
-        <p className="muted">
-          Deadline {time(p.expiresAt)} ({relative(p.expiresAt)})
+        <p className="muted plan-row__count">
+          {size} · {approved}/{n} approved
+        </p>
+        <p className="plan-row__reason">
+          {p.status === 'Settled' ? '' : `${reason(p)} · `}
+          <span className="muted" title={time(p.expiresAt)}>
+            Deadline {relative(p.expiresAt)}
+          </span>
         </p>
       </Link>
     </li>
