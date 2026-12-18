@@ -164,7 +164,7 @@ function WalletMenu() {
           onClick={() => setOpen((o) => !o)}
         >
           <Wallet size={16} aria-hidden="true" />
-          <span className="wallet-trigger__text">{w.status === 'connecting' ? 'Connecting…' : 'Connect wallet'}</span>
+          <span className="wallet-trigger__text">{w.status === 'connecting' ? 'Connecting…' : 'Connect'}</span>
         </button>
       )}
       <AnimatePresence>
@@ -256,7 +256,7 @@ function NavTab({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon
   return (
     <li>
-      <Link to={item.to} className={`nav-link ${active ? 'is-active' : ''}`} aria-current={active ? 'page' : undefined} title={item.label}>
+      <Link to={item.to} className={`nav-link ${active ? 'is-active' : ''}`} aria-current={active ? 'page' : undefined} data-tip={item.label}>
         {active && <Indicator />}
         <Icon size={16} aria-hidden="true" className="nav-link__icon" />
         <span className="nav-link__text">{item.label}</span>
@@ -282,7 +282,7 @@ function NavMenu({ group, current }: { group: NavGroup; current: string | null }
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={activeItem ? `${group.label}: ${activeItem.label}` : group.label}
-        title={group.label}
+        data-tip={group.label}
         onClick={() => setOpen((o) => !o)}
       >
         {activeItem && <Indicator />}

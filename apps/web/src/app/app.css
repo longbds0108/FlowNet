@@ -467,6 +467,38 @@ html[data-theme-switch] *::after {
   box-shadow: var(--ds-shadow-sm);
 }
 
+/* Icon-only tabs (768-1099 px) name themselves in a tooltip on hover and keyboard focus. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .nav-link[data-tip]::after {
+    /* Empty alt text: the link already names itself; the tooltip is for sighted users only. */
+    content: attr(data-tip);
+    content: attr(data-tip) / '';
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    z-index: 5;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--ds-ink);
+    color: var(--ds-on-ink);
+    box-shadow: var(--ds-shadow-sm);
+    font-size: 12px;
+    font-weight: 550;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -2px);
+    transition:
+      opacity var(--ds-fast) ease,
+      transform var(--ds-fast) ease;
+  }
+
+  .nav-link[data-tip]:is(:hover, :focus-visible):not([aria-expanded='true'])::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
 .nav-link__icon,
 .nav-link__text,
 .nav-link__chev {
@@ -2846,8 +2878,37 @@ textarea.input {
   }
 }
 
-/* Laptop and tablet: tabs keep their icons; the words stay for screen readers and in the tooltip. */
-@media (max-width: 1279px) {
+/* 1100-1279 px: every tab keeps its icon and its word, packed tighter. */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .topbar__inner {
+    gap: 6px;
+  }
+
+  .topbar__brand {
+    padding-right: 0;
+  }
+
+  .topnav__track {
+    gap: 0;
+  }
+
+  .nav-link {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 13.5px;
+  }
+
+  .topnav__sep {
+    margin: 0 2px;
+  }
+
+  .topbar__tools {
+    gap: 4px;
+  }
+}
+
+/* Below 1100 px: tabs keep their icons; the words stay for screen readers and in the tooltip. */
+@media (max-width: 1099px) {
   .nav-link__text {
     position: absolute;
     width: 1px;
@@ -2948,12 +3009,10 @@ textarea.input {
   }
 
   .wallet-trigger {
-    width: 44px;
     min-height: 44px;
-    padding: 0;
+    padding: 0 12px;
   }
 
-  .wallet-trigger__text,
   .wallet-chip__text,
   .wallet-chip__chev {
     position: absolute;
@@ -3253,8 +3312,7 @@ textarea.input {
 }
 
 @media (max-width: 1023px) {
-  /* Tablet: the wallet button keeps its icon (and dot); the words stay for screen readers. */
-  .wallet-trigger__text,
+  /* Tablet: a known wallet shows its icon (and dot); the words stay for screen readers. "Connect" keeps its word. */
   .wallet-chip__text,
   .wallet-chip__chev {
     position: absolute;
@@ -3265,10 +3323,6 @@ textarea.input {
     white-space: nowrap;
   }
 
-  .wallet-trigger {
-    width: 40px;
-    padding: 0;
-  }
 
   .wallet-chip {
     position: relative;
