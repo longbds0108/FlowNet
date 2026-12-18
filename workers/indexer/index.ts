@@ -18,7 +18,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import path from 'node:path'
 
 import { rpc } from '@stellar/stellar-sdk'
-import { decode, planFromNative, read, sc, server, toHex, toJson } from '@flownet/schema'
+import { cursorLedger, decode, planFromNative, read, sc, server, toHex, toJson } from '@flownet/schema'
 
 import { chainConfig, loadDeployment, ROOT } from '../../scripts/lib/env.ts'
 
@@ -99,7 +99,8 @@ async function sync(state: State) {
     state.cursor = r.cursor ?? state.cursor
     state.pages++
     writeFileSync(STATE, JSON.stringify(state)) // checkpoint after every page
-    if (r.events.length < PAGE) break
+    // RPC scans a bounded ledger range per request: a short page is not the end.
+    if (!r.cursor || cursorLedger(r.cursor) >= r.latestLedger) break
   }
   return { before, seen, after: Object.keys(state.events).length, latest: health.latestLedger }
 }
