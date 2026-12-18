@@ -1,5 +1,52 @@
 # UX pass: first visit without a wallet
 
+## Pass of 18 Dec 2026: speed, phone layout, no-wallet buttons
+
+Written for: the hackathon judges and the people maintaining the app.
+
+- `before-2026-12-18/`: the app at commit `186a7b4` (event archive in, nothing else of this pass).
+- `after-2026-12-18/`: the app at the commits below.
+- Both sets read live Testnet on 18 Dec 2026, so the numbers on them follow the ledger. Ten pages (landing, Overview, Invoices, Network, Vault, Settlements, settlement `ef66b6…1c27`, Planner, Verify, For judges) at 375, 768 and 1440 px, in light and dark, as JPEG.
+
+### Measured first open of /overview (no wallet, no saved copy)
+
+| | Before (`186a7b4`) | After |
+|---|---|---|
+| Time to numbers, offline mock with 300 ms per RPC call (median of 5) | 5.1 s | 1.0 s |
+| RPC requests before the numbers show (mock) | 80 (39 `getLedgerEntries`, 39 `simulateTransaction`, `getEvents`, `getHealth`) | 2 (`getEvents`, one batched `getLedgerEntries`) |
+| Time to numbers, live Testnet RPC (median of 3) | 6.1 s | 1.4 s |
+| RPC requests, live Testnet | 82 to 84 | 2 |
+| JavaScript loaded by /overview, gzip | 334 kB (16 files) | 337 kB (16 files) |
+| Largest chunk, gzip | 118 kB | 118 kB |
+
+Times are taken inside the page (`performance.now()` from navigation start) when the Overview grid is filled, with the same mock and one browser at a time. The Wallets Kit chunk (91 kB gzip) was already loaded only on Connect before this pass; JS size did not change. `apps/web/e2e/perf.spec.ts` keeps the budget: under 2 s and at most 10 RPC requests.
+
+### What changed
+
+| Commit | What changed |
+|---|---|
+| `67277b5`, `045b4af` | One batched `getLedgerEntries` for every invoice, plan, receipt, the liability and the contract balance, started with `getEvents`; simulation stays as the fallback |
+| `5ac24b2` | Last good snapshot saved in IndexedDB: a later visit shows it at once, labelled "Data at ledger X, saved on this device", with writes paused until the sync ends |
+| `60029d3`, `65f4f6d` | Without a wallet the main button is "View as demo wallet A (read-only)", then "Connect wallet"; Create invoice, Deposit, Propose, Approve, Settle and "Get test FUSD" are secondary, say what the wallet is for, and open Connect |
+| `00bf2c4` | Tab words from 1100 px; icons with a tooltip on hover and focus from 768 to 1099 px; phone sheet menu; the wallet button reads "Connect" |
+| `f13e702` | Phone cards: three lines, no card inside a card, tap opens the details; seven invoice cards fit at 375 × 812 (two before) |
+| `5ea8410` | Skeletons shaped like each page; "Reading Testnet… (ledger X)" after 3 s |
+| `c4ee444` | Phone tab bars scroll with snap and edge fades; the active tab is centred |
+| `ccec75f` | Local times with their zone ("15 Dec 22:41 GMT+7"), UTC in the tooltip; every amount carries FUSD |
+| `401524c`, `d39f61a` | Nested radius tokens, container-sized stat tiles, balanced headings, colours from tokens |
+
+### Automated checks
+
+- axe (WCAG 2 A and AA): no serious or critical violation on the ten pages above, in light and in dark (`ux.spec.ts`).
+- No page-level horizontal overflow at 375, 768 and 1440 px (`ux.spec.ts`, `mobile.spec.ts`).
+- Nav words at 1440 and 1100 px, tooltips below 1100 px (`nav.spec.ts`); four or more invoice cards at 375 × 812 (`mobile.spec.ts`); no-wallet primary button (`first-visit.spec.ts`).
+- Status colours, measured from the theme tokens: 4.8:1 or more in light and dark.
+
+To regenerate: build and serve the app, then from `apps/web`:
+`E2E_PORT=<port> UX_LIVE=1 UX_SHOT_DIR=../../docs/ux/after-<date> npx playwright test e2e/ux.spec.ts --project=chromium -g overflow`.
+
+## Earlier pass
+
 Written for: the hackathon judges and the people maintaining the app. The
 screenshots are real Testnet reads taken on the day of the pass, so the
 numbers on them change with the ledger.
