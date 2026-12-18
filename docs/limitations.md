@@ -28,6 +28,38 @@ This is a testnet prototype. It has **not been audited** and must not hold real 
 - **CSV presets.** Column mappings for QuickBooks, Xero and MISA are not built. Only the app's own CSV layout is supported. Real export headers have not been researched.
 - **Benchmark (§11.2).** The extended benchmark (larger topologies, p50/p95 timing) was not run. The /benchmark page shows only the starter comparison and the Testnet runs.
 
+## RPC history window and the event archive
+
+- **Testnet RPC keeps about 7 days of events** (120 960 ledgers). The contract
+  starts at ledger 6 265 094 (15/12/2026), so the events of the canonical run
+  leave public RPC around 22/12/2026. The app finds invoices and plans through
+  events, so without help its lists would shrink while balances stayed right.
+- **Event archive.** `npm run archive:update` reads every contract event from
+  `start_ledger` with `getEvents` and writes `apps/web/public/archive/events.jsonl`
+  (event id, ledger, tx hash, topics and value as raw XDR and decoded) and
+  `manifest.json` (covered ledger range, event count, SHA-256, time, RPC URL). It
+  appends only and stops with an error, instead of writing a partial file, if
+  RPC no longer holds the ledgers it needs. `.github/workflows/archive.yml` runs
+  it every 6 hours and commits new events.
+- **How the app uses it.** The archive is loaded first and its SHA-256 and XDR
+  are checked; events newer than the archive come from RPC; both are merged by
+  event id. Current invoice, plan and vault state is always read from contract
+  storage, never from the archive. If an archived invoice is missing from
+  storage, or an archived settlement's plan is not Settled, the app shows
+  `DATA_MISMATCH`. "Lists may be incomplete" appears only when some ledgers are
+  in neither the archive nor RPC.
+- **Verifier.** `npm run verify -- <bundle> --archive` and the archive option on
+  `/verify` accept transactions that have left RPC when each is in the archive
+  and the current contract state still matches the bundle: verdict
+  `ARCHIVE_VERIFIED`. Token transfer events of old settlements are not in the
+  archive (it holds FlowNet contract events only), so that check reads
+  `UNCHECKED` for them.
+- **Limits.** The archive is as trustworthy as the RPC that produced it and the
+  git history that holds it; it is not a consensus proof. If SDF resets Testnet,
+  contract storage is wiped too: the archive then cannot be checked against
+  anything, and the committed evidence bundles (with their recorded state and
+  transaction hashes) are the last proof of what happened.
+
 ## Testing gaps
 
 - **Fewer Testnet runs than targeted.** The target was 3 independent runs of 10 scenarios. Each of 6 scenarios was run once, for 7 bundles in total.
