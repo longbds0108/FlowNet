@@ -3,7 +3,7 @@ import { ExternalLink } from 'lucide-react'
 import { explorerTx } from '../config'
 import { useEvidenceIndex, VERDICT_TONE } from '../evidence'
 import { Link } from '../router'
-import { Amount, Card, Empty, Notice, PageHead, time } from '../ui'
+import { Amount, Card, Empty, Notice, PageHead, DateTime } from '../ui'
 import { withBase } from '../../lib/base'
 
 const units = (v: string | undefined) => (v === undefined ? null : BigInt(v))
@@ -66,7 +66,9 @@ export default function Evidence() {
                 </div>
                 <div>
                   <dt>Recorded</dt>
-                  <dd>{time(Math.floor(Date.parse(r.utc) / 1000))}</dd>
+                  <dd>
+                    <DateTime sec={Math.floor(Date.parse(r.utc) / 1000)} />
+                  </dd>
                 </div>
                 <div>
                   <dt>Signed via</dt>
@@ -125,7 +127,9 @@ export default function Evidence() {
               </div>
               <div>
                 <dt>Recorded</dt>
-                <dd>{time(Math.floor(Date.parse(b.utc) / 1000))}</dd>
+                <dd>
+                  <DateTime sec={Math.floor(Date.parse(b.utc) / 1000)} />
+                </dd>
               </div>
               {b.acceptance_cases.length > 0 && (
                 <div>

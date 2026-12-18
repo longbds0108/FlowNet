@@ -10,7 +10,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react
 
 import { onSyncLedger, syncLedger } from './chain'
 import { useChain } from './state'
-import { Notice } from './ui'
+import { Notice, localTime } from './ui'
 
 export type SkeletonShape = 'overview' | 'list' | 'stats' | 'detail'
 
@@ -75,11 +75,7 @@ function SlowSync() {
     return () => window.clearTimeout(t)
   }, [])
   if (!slow) return null
-  return (
-    <p className="muted sync-note">
-      Reading Testnet…{ledger ? ` (ledger ${ledger.toLocaleString('en-US')})` : ''}
-    </p>
-  )
+  return <p className="muted sync-note">Reading Testnet…{ledger ? ` (ledger ${ledger.toLocaleString('en-US')})` : ''}</p>
 }
 
 /** Shown over a page whose data is stale or being refreshed. */
@@ -88,12 +84,12 @@ export function ReconnectNotice() {
   if (c.fromCache && c.data && c.health === 'ok')
     return (
       <Notice tone="info">
-        Data at ledger {c.data.latestLedger.toLocaleString('en-US')}, saved on this device at {new Date(c.data.syncedAt).toLocaleString()}. Syncing with
+        Data at ledger {c.data.latestLedger.toLocaleString('en-US')}, saved on this device at {localTime(Date.parse(c.data.syncedAt) / 1000)}. Syncing with
         Testnet… Writes are paused until it is current.
       </Notice>
     )
   if (c.health !== 'reconnecting' || !c.data) return null
-  return <Notice tone="info">Reconnecting to Testnet… Showing the last copy from {new Date(c.data.syncedAt).toLocaleTimeString()}. Writes are paused.</Notice>
+  return <Notice tone="info">Reconnecting to Testnet… Showing the last copy from {localTime(Date.parse(c.data.syncedAt) / 1000)}. Writes are paused.</Notice>
 }
 
 /**

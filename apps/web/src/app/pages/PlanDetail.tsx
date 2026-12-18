@@ -9,7 +9,7 @@ import { download, nowSec, referenceOf, useVault } from '../data'
 import { Link, useSearch } from '../router'
 import { useChain, useWallet } from '../state'
 import { useTx } from '../tx'
-import { alias, Amount, Card, DateTime, Full, Notice, PageHead, StatusBadge, relative, time } from '../ui'
+import { alias, Amount, Card, DateTime, Full, Notice, PageHead, StatusBadge, relative, bothTimes } from '../ui'
 import { Approvals } from './Settlements'
 import { NoWalletPrimary, WriteButton } from '../WalletActions'
 
@@ -237,7 +237,7 @@ export default function PlanDetail({ hash }: { hash: string }) {
       summary: [
         ['Plan hash', <span className="mono break">{hash}</span>],
         ['Locks', debit > 0n ? <Amount units={debit} full /> : 'nothing'],
-        ['Expires', `${time(plan.expiresAt)} (${relative(plan.expiresAt)})`],
+        ['Expires', `${bothTimes(plan.expiresAt)}, ${relative(plan.expiresAt)}`],
         ['Cancel path', 'Any member can cancel before settle; anyone can expire after the deadline. Locked funds then return to available.'],
       ],
       statement: <Statement plan={plan} invoices={beforeMap} me={me!} />,
@@ -342,7 +342,7 @@ export default function PlanDetail({ hash }: { hash: string }) {
             <div>
               <dt>Deadline</dt>
               <dd>
-                {time(plan.expiresAt)} ({relative(plan.expiresAt)})
+                <DateTime sec={plan.expiresAt} /> ({relative(plan.expiresAt)})
               </dd>
             </div>
           )}
@@ -439,7 +439,7 @@ export default function PlanDetail({ hash }: { hash: string }) {
                     <td data-label="Payables" className="num">
                       {c ? (
                         <>
-                          <Amount units={c.payableBefore} code={false} /> → <Amount units={c.payableAfter} />
+                          <Amount units={c.payableBefore} /> → <Amount units={c.payableAfter} />
                         </>
                       ) : (
                         '—'
@@ -448,7 +448,7 @@ export default function PlanDetail({ hash }: { hash: string }) {
                     <td data-label="Receivables" className="num">
                       {c ? (
                         <>
-                          <Amount units={c.receivableBefore} code={false} /> → <Amount units={c.receivableAfter} />
+                          <Amount units={c.receivableBefore} /> → <Amount units={c.receivableAfter} />
                         </>
                       ) : (
                         '—'

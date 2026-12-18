@@ -21,7 +21,7 @@ import { nowSec, referenceOf, useInvoices } from '../data'
 import { navigate } from '../router'
 import { useWallet } from '../state'
 import { useTx } from '../tx'
-import { alias, Amount, Card, Empty, Notice, PageHead, Short, StatusBadge, time } from '../ui'
+import { alias, Amount, Card, Empty, Notice, PageHead, Short, StatusBadge, bothTimes } from '../ui'
 import { WriteButton } from '../WalletActions'
 import { useScroller } from '../useScroller'
 
@@ -92,7 +92,7 @@ function BudgetInput({ who, value, max, onChange }: { who: string; value: bigint
         aria-invalid={!!err}
       />
       <span className="budget__max muted">
-        max <Amount units={max} code={false} />
+        max <Amount units={max} />
       </span>
       {err && <span className="field-error">{err}</span>}
     </div>
@@ -216,7 +216,7 @@ export default function Simulator() {
         ['Lines', `${lines.length} invoice(s), sorted by invoice ID`],
         ['Clears', <Amount units={result.cleared} full />],
         ['Cash out of the vault', <Amount units={result.netFunding} full />],
-        ['Expires', `${time(expiresAt)} (${windowS / 60} min)`],
+        ['Expires', `${bothTimes(expiresAt)}, ${windowS / 60} min from now`],
       ],
       statement:
         'Proposing locks no money and no invoice. Every participant, including wallets with a net of 0, must approve this exact hash before anyone can settle it.',
@@ -335,13 +335,13 @@ export default function Simulator() {
                             {name(i.debtor)} → {name(i.creditor)}
                           </td>
                           <td className="num">
-                            <Amount units={i.remaining} code={false} />
+                            <Amount units={i.remaining} />
                           </td>
                           <td className="num">
-                            <Amount units={result.applied[k]} code={false} />
+                            <Amount units={result.applied[k]} />
                           </td>
                           <td className="num">
-                            <Amount units={result.residual[k]} code={false} />
+                            <Amount units={result.residual[k]} />
                           </td>
                         </tr>
                       ))}
@@ -363,8 +363,8 @@ export default function Simulator() {
                       ) : (
                         <>moves no money.</>
                       )}{' '}
-                      Payables <Amount units={c.payableBefore} code={false} /> → <Amount units={c.payableAfter} code={false} />, receivables{' '}
-                      <Amount units={c.receivableBefore} code={false} /> → <Amount units={c.receivableAfter} code={false} />.
+                      Payables <Amount units={c.payableBefore} /> → <Amount units={c.payableAfter} />, receivables <Amount units={c.receivableBefore} /> →{' '}
+                      <Amount units={c.receivableAfter} />.
                     </li>
                   ))}
                 </ul>
@@ -391,13 +391,13 @@ export default function Simulator() {
                     <tr key={k}>
                       <td>{name(r.m)}</td>
                       <td className="num">
-                        <Amount units={r.lv} code={false} />
+                        <Amount units={r.lv} />
                       </td>
                       <td className="num">
-                        <Amount units={r.G} code={false} />
+                        <Amount units={r.G} />
                       </td>
                       <td className="num">
-                        <Amount units={r.L} code={false} />
+                        <Amount units={r.L} />
                       </td>
                     </tr>
                   ))}
@@ -462,7 +462,7 @@ export default function Simulator() {
                         <Short value={i.debtor} copy={false} /> → <Short value={i.creditor} copy={false} />
                       </td>
                       <td className="num">
-                        <Amount units={i.remaining} code={false} />
+                        <Amount units={i.remaining} />
                       </td>
                       <td>
                         <StatusBadge status={i.status} />

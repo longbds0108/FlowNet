@@ -29,7 +29,7 @@ import { download, nowSec, referenceOf, useInvoices } from '../data'
 import { setLabel, useWallet } from '../state'
 import { useTx } from '../tx'
 import { NoWalletPrimary, ViewDemoA, WriteButton } from '../WalletActions'
-import { alias, Amount, Card, DateTime, Empty, Full, Notice, PageHead, Short, StatusBadge, time } from '../ui'
+import { alias, Amount, Card, DateTime, Empty, Full, Notice, PageHead, Short, StatusBadge, bothTimes } from '../ui'
 import { useScroller } from '../useScroller'
 
 type Tab = 'payables' | 'receivables' | 'pending' | 'disputed' | 'all'
@@ -105,7 +105,7 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
         ['Reference', normRef],
         ['Debtor', <span className="mono break">{debtor.trim()}</span>],
         ['Amount', <Amount units={units} full />],
-        ['Due', time(dueAt)],
+        ['Due', bothTimes(dueAt)],
         ['Partial settlement', partial ? 'allowed' : 'full amount only'],
         ['Document commitment', <span className="mono break">{commitment}</span>],
       ],
@@ -261,7 +261,7 @@ function ImportCsv({ onClose }: { onClose: () => void }) {
         ['CSV line', String(r.line)],
         ['Debtor', <span className="mono break">{debtor}</span>],
         ['Amount', <Amount units={r.amount} full />],
-        ['Due', time(r.dueAt)],
+        ['Due', bothTimes(r.dueAt)],
       ],
       onConfirmed: () => {
         setLabel(id, r.reference)
@@ -410,9 +410,11 @@ function ImportCsv({ onClose }: { onClose: () => void }) {
                             <Short value={mapped(r.creditor)} copy={false} />
                           </td>
                           <td className="num">
-                            <Amount units={r.amount} code={false} />
+                            <Amount units={r.amount} />
                           </td>
-                          <td>{time(r.dueAt)}</td>
+                          <td>
+                            <DateTime sec={r.dueAt} />
+                          </td>
                           <td>{r.partialOk ? 'yes' : 'no'}</td>
                         </tr>
                       ))}
@@ -517,7 +519,9 @@ function Inspect({ inv, onClose }: { inv: InvoiceView; onClose: () => void }) {
           </div>
           <div>
             <dt>Due</dt>
-            <dd>{time(inv.dueAt)}</dd>
+            <dd>
+              <DateTime sec={inv.dueAt} />
+            </dd>
           </div>
           <div>
             <dt>Partial</dt>
@@ -644,7 +648,7 @@ export default function Invoices() {
         ['Invoice', <span className="mono break">{inv.id}</span>],
         ['Creditor', <span className="mono break">{inv.creditor}</span>],
         ['Amount', <Amount units={inv.face} full />],
-        ['Due', time(inv.dueAt)],
+        ['Due', bothTimes(inv.dueAt)],
         ['Partial', inv.partialOk ? 'allowed' : 'full amount only'],
       ],
       statement:

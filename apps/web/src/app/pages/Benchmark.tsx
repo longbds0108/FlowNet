@@ -181,10 +181,10 @@ export default function Benchmark() {
                 <tr key={b.path}>
                   <td data-label="Scenario">{b.scenario}</td>
                   <td className="num" data-label="Cleared (G)">
-                    <Amount units={BigInt(b.metrics.cleared_units_G)} code={false} />
+                    <Amount units={BigInt(b.metrics.cleared_units_G)} />
                   </td>
                   <td className="num" data-label="Net funding (L)">
-                    <Amount units={BigInt(b.metrics.net_funding_units_L ?? '0')} code={false} />
+                    <Amount units={BigInt(b.metrics.net_funding_units_L ?? '0')} />
                   </td>
                   <td className="num" data-label="Transactions">
                     {b.metrics.transactions_submitted ?? b.tx_count}
