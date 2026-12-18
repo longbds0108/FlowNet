@@ -22,6 +22,7 @@ import { FlowNetLogo } from '../components/ui/Logo'
 import { DEPLOYMENT, explorerContract } from './config'
 import { ReconnectNotice } from './ChainGate'
 import { Link, usePath } from './router'
+import { withBase } from '../lib/base'
 import { useChain, useWallet } from './state'
 import { ViewDemoA } from './WalletActions'
 import { Short, Toaster } from './ui'
@@ -133,9 +134,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <aside className={`app-side ${open ? 'is-open' : ''}`} aria-label="App navigation">
         <div className="app-side__top">
-          <Link to="/" className="app-brand" aria-label="FlowNet home">
+          {/* A full page load, not a client-side route: the landing stylesheet only loads on a fresh "/" visit. */}
+          <a href={withBase('/')} className="app-brand" aria-label="FlowNet home">
             <FlowNetLogo />
-          </Link>
+          </a>
           <button className="icon-btn app-side__close" onClick={() => setOpen(false)} aria-label="Close menu">
             <X size={18} />
           </button>
@@ -175,9 +177,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button className="icon-btn app-top__menu" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
             <Menu size={18} />
           </button>
-          <Link to="/" className="app-top__brand" aria-label="FlowNet home">
+          <a href={withBase('/')} className="app-top__brand" aria-label="FlowNet home">
             <FlowNetLogo />
-          </Link>
+          </a>
           <SyncStatus />
         </header>
         <main id="app-main" className="app-main" tabIndex={-1}>
