@@ -2813,14 +2813,83 @@ textarea.input {
 }
 
 /* Loading, reconnecting and error states */
-.skeleton {
+.sync-note {
+  margin: 0 0 12px;
+}
+
+/* Page skeleton: the same blocks as the page it stands for (head, tiles, tabs, a card of rows). */
+.sk {
+  display: grid;
+  gap: var(--ds-gap);
+}
+
+.sk__head {
   display: grid;
   gap: 12px;
+  padding: 4px 0 8px;
+}
+
+.sk__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+
+.sk__tile {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-card);
+}
+
+.sk__num {
+  height: 26px;
+}
+
+.sk__tabs {
+  display: flex;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.skeleton__bar.sk__tab {
+  flex: none;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.sk__card {
+  display: grid;
+  gap: 16px;
   padding: var(--ds-pad);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
   background: var(--ds-card);
 }
+
+.sk__row {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.sk__row-line,
+.sk__kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.skeleton__bar.sk__badge {
+  flex: none;
+  width: 64px;
+  height: 22px;
+}
+
 
 .skeleton__bar {
   display: block;

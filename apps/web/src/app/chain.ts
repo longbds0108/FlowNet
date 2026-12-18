@@ -9,6 +9,7 @@
 import type { rpc, xdr } from '@stellar/stellar-sdk'
 import {
   ArchiveError,
+  cursorLedger,
   decode,
   fetchJson,
   historyGap,
@@ -134,13 +135,34 @@ const isLoaded = (a: LoadedArchive | ArchiveStatus): a is LoadedArchive => 'mani
  * Archive, then getEvents from where the archive (or the local cache) ends.
  * Re-reading any page never duplicates: events are keyed by their RPC id.
  */
+// ---------------------------------------------------------------- sync progress
+
+/** The ledger the running sync has reached (archive end, then each getEvents page). For the loading message only. */
+let progress: number | null = null
+const progressListeners = new Set<() => void>()
+export const syncLedger = () => progress
+export function onSyncLedger(fn: () => void): () => void {
+  progressListeners.add(fn)
+  return () => progressListeners.delete(fn)
+}
+function reached(ledger: number) {
+  if (ledger === progress) return
+  progress = ledger
+  progressListeners.forEach((f) => f())
+}
+
 export async function syncEvents(): Promise<{ events: EventRow[]; latest: number; oldest: number; gap: boolean; archive: ArchiveStatus }> {
   const loaded = await loadArchive()
   const archive = isLoaded(loaded) ? loaded : null
   const cache = loadCache()
   const start = archive ? archive.manifest.to_ledger : DEPLOYMENT.start_ledger
+  reached(cache.cursor ? cursorLedger(cache.cursor) : start)
   const filters: rpc.Api.EventFilter[] = [{ type: 'contract', contractIds: [CHAIN.contractId] }]
-  const page = (req: { startLedger: number } | { cursor: string }) => readRpc(CHAIN, (s) => s.getEvents({ filters, limit: 200, ...req }))
+  const page = async (req: { startLedger: number } | { cursor: string }) => {
+    const r = await readRpc(CHAIN, (s) => s.getEvents({ filters, limit: 200, ...req }))
+    reached(r.cursor ? Math.min(cursorLedger(r.cursor), r.latestLedger) : r.latestLedger)
+    return r
+  }
   // getEvents itself reports the RPC window, so no getHealth on the usual path.
   let read: Awaited<ReturnType<typeof readAllEvents<rpc.Api.EventResponse>>>
   try {

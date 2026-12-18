@@ -9,7 +9,7 @@ import { loadArchive } from './chain'
 import { Link, match, usePath } from './router'
 import { ChainProvider, WalletProvider } from './state'
 import { TxProvider } from './tx'
-import { ChainGate } from './ChainGate'
+import { ChainGate, type SkeletonShape } from './ChainGate'
 import { Empty, PageHead } from './ui'
 
 const PAGES = {
@@ -69,7 +69,15 @@ const ROUTES: [string, ComponentType, string][] = [
   ['/group', GroupInvite, 'Group invite'],
 ]
 
-const NEEDS_CHAIN = new Set(['/overview', '/invoices', '/network', '/vault', '/settlements', '/group'])
+/** Pages that read the contract, with the shape of their loading skeleton. */
+const NEEDS_CHAIN = new Map<string, SkeletonShape>([
+  ['/overview', 'overview'],
+  ['/invoices', 'list'],
+  ['/network', 'stats'],
+  ['/vault', 'stats'],
+  ['/settlements', 'list'],
+  ['/group', 'list'],
+])
 
 function Page() {
   const path = usePath().replace(/\/+$/, '') || '/'
@@ -85,14 +93,14 @@ function Page() {
   // Pages that read the contract wait for the first snapshot (skeleton, retry or error).
   if (detail)
     return (
-      <ChainGate>
+      <ChainGate shape="detail">
         <PlanDetail hash={detail.hash.toLowerCase()} />
       </ChainGate>
     )
   if (route) {
     const C = route[1]
     return NEEDS_CHAIN.has(path) ? (
-      <ChainGate>
+      <ChainGate shape={NEEDS_CHAIN.get(path)}>
         <C />
       </ChainGate>
     ) : (
