@@ -226,6 +226,7 @@ the hackathon; its origin is TODO (human).
   - CSV files are processed in the browser.
   - Document files never leave the user's machine. Only the salted commitment goes on chain.
   - The standalone indexer covers T21.
+  - Testnet helper functions only: `/api/faucet`, `/api/counterparty` (demo wallets B and C), `/api/audit` and `/api/health` run as Vercel functions ([docs/serverless.md](docs/serverless.md)). They hold demo keys in Vercel environment variables, never read or store user data, and the app works without them.
 - **No user interviews.** None have been run yet ([docs/interviews.md](docs/interviews.md)). Nothing here claims market validation.
 - **No fee or time savings claim.** We have not measured them against an equivalent process.
 - **Not audited.** Do not describe this project as audited.

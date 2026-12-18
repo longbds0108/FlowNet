@@ -109,3 +109,4 @@ The spec's API and PostgreSQL layer (§9.2 and §9.3) was not built:
 - Off-chain references are labels stored only in the browser.
 - Document files are hashed locally and never uploaded.
 - The indexer in [workers/indexer](../workers/indexer) is a standalone tool. It keeps a JSON checkpoint instead of writing to PostgreSQL.
+- Testnet helper functions only: `/api/faucet`, `/api/counterparty` (demo wallets B and C), `/api/audit` and `/api/health` run as Vercel functions ([serverless.md](serverless.md)). They hold demo keys in Vercel environment variables, never read or store user data, and the app works without them.

@@ -21,6 +21,7 @@ This is a testnet prototype. It has **not been audited** and must not hold real 
 ## Not built (spec fallback)
 
 - **No API or PostgreSQL service** (spec §9.2 and §9.3). The browser reads RPC directly and processes CSV files locally.
+  Testnet helper functions only: `/api/faucet`, `/api/counterparty` (demo wallets B and C), `/api/audit` and `/api/health` run as Vercel functions ([serverless.md](serverless.md)). They hold demo keys in Vercel environment variables, never read or store user data, and the app works without them.
 - **No shared off-chain data.**
   - Off-chain references and labels exist only in the browser that entered them.
   - Another browser sees invoice IDs, not reference names, unless it imports the same CSV.
