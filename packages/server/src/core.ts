@@ -167,6 +167,8 @@ export interface AuditEntry {
   action: string
   actor?: string
   subject?: string
+  invoice?: string
+  plan?: string
   tx_hash?: string
   result: 'ok' | 'refused' | 'error'
   reason?: string

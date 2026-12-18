@@ -20,7 +20,7 @@ const DIST = path.join(ROOT, 'apps/web/dist')
 const ROUTES = path.join(ROOT, 'packages/server/src/routes.ts')
 
 /** Endpoint name → seconds the function may run (signed sends wait for the ledger). */
-export const FUNCTIONS: Record<string, number> = { faucet: 30, audit: 10, health: 10 }
+export const FUNCTIONS: Record<string, number> = { faucet: 30, counterparty: 60, audit: 10, health: 10 }
 
 if (!existsSync(path.join(DIST, 'index.html'))) throw new Error('apps/web/dist is missing: run `npm run build` first.')
 
