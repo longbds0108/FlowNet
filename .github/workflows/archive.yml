@@ -1,0 +1,47 @@
+name: Event archive
+
+# Testnet RPC keeps about 7 days of events. Every 6 hours, append new FlowNet
+# contract events to apps/web/public/archive and commit them. The script
+# appends only and fails (instead of writing a partial file) if RPC no longer
+# holds the ledgers after the archive's end.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: event-archive
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run archive:check
+      - run: npm run archive:update
+      - name: Commit new events
+        run: |
+          to_ledger() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).to_ledger))'; }
+          old=$(git show HEAD:apps/web/public/archive/manifest.json | to_ledger)
+          new=$(to_ledger < apps/web/public/archive/manifest.json)
+          # New events, or no events for a day: commit so the covered range keeps
+          # reaching into the RPC window. Otherwise skip the manifest-only change.
+          if git diff --quiet -- apps/web/public/archive/events.jsonl && [ $((new - old)) -lt 17280 ]; then
+            echo "No new events (covered to $new, committed to $old)."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/public/archive
+          git commit -m "Archive: append contract events up to ledger $new"
+          git push
