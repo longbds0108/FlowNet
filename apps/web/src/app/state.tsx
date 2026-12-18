@@ -5,6 +5,7 @@ import type { Signer } from '@flownet/schema'
 
 import { snapshot, type Snapshot } from './chain'
 import { CHAIN } from './config'
+import { readCachedSnapshot, saveSnapshot } from './snapshotCache'
 import { checkSigned } from './signCheck'
 
 /** The wallet kit (all adapters) is fetched only when a wallet is actually used. */
@@ -196,6 +197,8 @@ export interface ChainState {
   /** Last refresh failed: show the cached copy with its time and lock writes. */
   error: string | null
   health: ChainHealth
+  /** data is the copy saved on this device, shown until the first live sync ends. Writes are paused. */
+  fromCache: boolean
   refresh: () => Promise<void>
 }
 
@@ -208,6 +211,8 @@ export function ChainProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [health, setHealth] = useState<ChainHealth>('ok')
+  const [fromCache, setFromCache] = useState(false)
+  const live = useRef(false)
   const busy = useRef(false)
   const failures = useRef(0)
   const retryTimer = useRef<number | undefined>(undefined)
@@ -223,7 +228,10 @@ export function ChainProvider({ children }: { children: ReactNode }) {
       const snap = await snapshot()
       if (!mounted.current) return
       failures.current = 0
+      live.current = true
       setData(snap)
+      setFromCache(false)
+      void saveSnapshot(snap)
       setError(null)
       setHealth('ok')
     } catch (e) {
@@ -249,6 +257,13 @@ export function ChainProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     mounted.current = true
+    // The copy saved on this device, shown at once unless the live sync was faster.
+    void readCachedSnapshot().then((cached) => {
+      if (cached && mounted.current && !live.current) {
+        setData(cached)
+        setFromCache(true)
+      }
+    })
     const first = window.setTimeout(refresh, 0)
     const t = window.setInterval(() => {
       if (document.visibilityState === 'visible') refresh()
@@ -261,7 +276,7 @@ export function ChainProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh])
 
-  const value = useMemo(() => ({ data, loading, error, health, refresh }), [data, loading, error, health, refresh])
+  const value = useMemo(() => ({ data, loading, error, health, fromCache, refresh }), [data, loading, error, health, fromCache, refresh])
   return <ChainCtx.Provider value={value}>{children}</ChainCtx.Provider>
 }
 

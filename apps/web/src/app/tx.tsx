@@ -73,6 +73,8 @@ export function TxProvider({ children }: { children: ReactNode }) {
       if (!WRITES_CONFIGURED) return setPhase({ k: 'blocked', message: 'Contract or SAC ID is not configured: Testnet writes are locked.' })
       if (!wallet.address || !wallet.canSign) return setPhase({ k: 'blocked', message: wallet.problem ?? 'Connect a Stellar wallet on Testnet to sign.' })
       if (chain.error) return setPhase({ k: 'blocked', message: 'RPC is not reachable. Writes are disabled until the data is current again.' })
+      if (chain.fromCache)
+        return setPhase({ k: 'blocked', message: 'Showing the copy saved on this device. Writes resume once the Testnet sync has finished.' })
       setPhase({ k: 'preparing' })
       const prepared = r.operation ? prepareClassic(CHAIN, wallet.address, r.operation) : prepare(CHAIN, wallet.address, r.method, r.args)
       prepared
@@ -83,7 +85,7 @@ export function TxProvider({ children }: { children: ReactNode }) {
           else setPhase({ k: 'blocked', message: e instanceof Error ? e.message : String(e) })
         })
     },
-    [wallet, chain.error],
+    [wallet, chain.error, chain.fromCache],
   )
 
   const sign = async (prepared: Prepared) => {

@@ -119,7 +119,13 @@ export default function VaultPage() {
       )
     : []
   const now = nowSec()
-  const writeBlock = !w.canSign ? 'Connect a Stellar wallet on Testnet to deposit or withdraw.' : chain.error ? 'Data is not current (RPC unreachable).' : null
+  const writeBlock = !w.canSign
+    ? 'Connect a Stellar wallet on Testnet to deposit or withdraw.'
+    : chain.error
+      ? 'Data is not current (RPC unreachable).'
+      : chain.fromCache
+        ? 'Syncing with Testnet; writes resume when the data is current.'
+        : null
   const trustOk = acct?.trustline && acct.trustline.authorized
 
   return (

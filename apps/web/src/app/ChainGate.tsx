@@ -26,6 +26,13 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
 /** Shown over a page whose data is stale or being refreshed. */
 export function ReconnectNotice() {
   const c = useChain()
+  if (c.fromCache && c.data && c.health === 'ok')
+    return (
+      <Notice tone="info">
+        Data at ledger {c.data.latestLedger.toLocaleString('en-US')}, saved on this device at {new Date(c.data.syncedAt).toLocaleString()}. Syncing with
+        Testnet… Writes are paused until it is current.
+      </Notice>
+    )
   if (c.health !== 'reconnecting' || !c.data) return null
   return <Notice tone="info">Reconnecting to Testnet… Showing the last copy from {new Date(c.data.syncedAt).toLocaleTimeString()}. Writes are paused.</Notice>
 }

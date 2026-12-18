@@ -220,11 +220,13 @@ export default function PlanDetail({ hash }: { hash: string }) {
                 ? 'An invoice changed since the plan was made (stale version, lock or status). Cancel and recompute.'
                 : chain.error
                   ? 'Data is not current (RPC unreachable).'
-                  : vault && vault.available < debit
-                    ? `You need ${formatAmountShort(debit - vault.available)} ${code} more available in the vault. Deposit first.`
-                    : receives && acct && (!acct.trustline || !acct.trustline.authorized)
-                      ? `You receive ${code} but have no authorised trustline to ${DEPLOYMENT.asset.issuer.slice(0, 6)}…. Add the trustline in your wallet first.`
-                      : null
+                  : chain.fromCache
+                    ? 'Syncing with Testnet; writes resume when the data is current.'
+                    : vault && vault.available < debit
+                      ? `You need ${formatAmountShort(debit - vault.available)} ${code} more available in the vault. Deposit first.`
+                      : receives && acct && (!acct.trustline || !acct.trustline.authorized)
+                        ? `You receive ${code} but have no authorised trustline to ${DEPLOYMENT.asset.issuer.slice(0, 6)}…. Add the trustline in your wallet first.`
+                        : null
 
   const approve = () =>
     tx.run({
