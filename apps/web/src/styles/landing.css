@@ -3396,7 +3396,7 @@
 }
 
 .receipt-art__table-wrap {
-  overflow: hidden;
+  overflow-x: auto;
   border-radius: 18px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -3467,6 +3467,7 @@
 
 .receipt-table tfoot th,
 .receipt-table tfoot td {
+  white-space: normal;
   border-bottom: 0;
   font-weight: 600;
   background: #f7fbf9;
@@ -3999,6 +4000,10 @@
   .report-table tr.is-flownet {
     background: var(--primary-light);
     border-color: var(--border-hover);
+  }
+
+  .report-table caption {
+    display: block;
   }
 
   .report-table th,
