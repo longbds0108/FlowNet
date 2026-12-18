@@ -20,6 +20,18 @@
 
 html[data-app-theme='light'] {
   color-scheme: light;
+  /* Planner before/after diagram: a dark blueprint panel in both themes. */
+  --ds-diagram-bg: #0a0c0f;
+  --ds-diagram-node: #05070a;
+  --ds-diagram-border: #1d2229;
+  --ds-diagram-line: #2a313a;
+  --ds-diagram-edge: #8b96a5;
+  --ds-diagram-accent: #9ecbff;
+  --ds-diagram-dot: #e6edf3;
+  --ds-diagram-text: #eef2f6;
+  --ds-diagram-label: #cdd5df;
+  --ds-diagram-muted: #7d8590;
+  --ds-diagram-caption: #9aa4b1;
   --ds-bg: #e8eae4;
   --ds-card: #f5f6f3;
   --ds-card-2: #eceee9;
@@ -56,6 +68,18 @@ html[data-app-theme='light'] {
 
 html[data-app-theme='dark'] {
   color-scheme: dark;
+  /* Planner before/after diagram: a dark blueprint panel in both themes. */
+  --ds-diagram-bg: #0a0c0f;
+  --ds-diagram-node: #05070a;
+  --ds-diagram-border: #1d2229;
+  --ds-diagram-line: #2a313a;
+  --ds-diagram-edge: #8b96a5;
+  --ds-diagram-accent: #9ecbff;
+  --ds-diagram-dot: #e6edf3;
+  --ds-diagram-text: #eef2f6;
+  --ds-diagram-label: #cdd5df;
+  --ds-diagram-muted: #7d8590;
+  --ds-diagram-caption: #9aa4b1;
   --ds-bg: #0d0f0e;
   --ds-card: #161817;
   --ds-card-2: #1c1f1d;
@@ -120,6 +144,12 @@ html[data-app-theme] {
   --ds-radius: 14px;
   --ds-radius-card: 20px;
   --ds-radius-xl: 24px;
+  /* Nested radius: an element inside a padded container is rounded by the container's
+     radius minus the space between them (inner = outer - inset), never below --radius-min. */
+  --radius-outer: var(--ds-radius-card);
+  --inset: var(--ds-pad);
+  --radius-min: 8px;
+  --radius-inner: max(var(--radius-min), calc(var(--radius-outer) - var(--inset)));
   --ds-gap: 20px;
   --ds-pad: 24px;
   --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -364,8 +394,8 @@ html[data-theme-switch] *::after {
   display: grid;
   place-items: center;
   min-height: 100vh;
-  color: #5c5f59;
-  background: #e8eae4;
+  color: var(--app-boot-text);
+  background: var(--app-boot-bg);
 }
 
 /* ---------- 3. Shell ---------- */
@@ -1349,6 +1379,8 @@ html[data-theme-switch] *::after {
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   background: var(--ds-card-2);
+  /* The number sizes to the tile, not the window: a tile in a narrow column stays readable. */
+  container: stat / inline-size;
 }
 
 .stat__label {
@@ -1358,7 +1390,7 @@ html[data-theme-switch] *::after {
 }
 
 .stat__value {
-  font-size: clamp(22px, 1.1rem + 0.6vw, 28px);
+  font-size: clamp(20px, 13cqi, 28px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.025em;
@@ -1400,7 +1432,14 @@ html[data-theme-switch] *::after {
 }
 
 .stat--hero .stat__value {
-  font-size: clamp(30px, 1.5rem + 1.2vw, 40px);
+  font-size: clamp(28px, 16cqi, 40px);
+}
+
+@container stat (max-width: 160px) {
+  .stat__label,
+  .stat__hint {
+    font-size: 12px;
+  }
 }
 
 .stat__value.is-pos {
@@ -2669,13 +2708,13 @@ textarea.input {
   margin: 0;
   padding: 12px;
   overflow-x: auto;
-  border: 1px solid #1d2229;
+  border: 1px solid var(--ds-diagram-border);
   border-radius: 16px;
-  background: #0a0c0f;
+  background: var(--ds-diagram-bg);
 }
 
 .planner-graph figcaption {
-  color: #9aa4b1;
+  color: var(--ds-diagram-caption);
   font-size: 13px;
   font-weight: 600;
 }
@@ -3582,4 +3621,84 @@ textarea.input {
     width: 8px;
     height: 8px;
   }
+}
+
+/* ---------- Nested radius ----------
+   Each container names its own radius and inset and recomputes --radius-inner,
+   so the element inside follows the outer curve at the same distance. */
+.topnav__track,
+.tabs,
+.segmented,
+.seg,
+.pop__panel,
+.cmd,
+.topbar__inner,
+.card {
+  --radius-inner: max(var(--radius-min), calc(var(--radius-outer) - var(--inset)));
+  border-radius: var(--radius-outer);
+}
+
+.topnav__track {
+  --radius-outer: 14px;
+  --inset: 4px;
+  --radius-min: 4px;
+}
+
+.tabs,
+.segmented,
+.seg {
+  --radius-outer: 12px;
+  --inset: 4px;
+  --radius-min: 4px;
+}
+
+.pop__panel {
+  --radius-outer: 20px;
+  --inset: 14px;
+}
+
+.cmd {
+  --radius-outer: 24px;
+  --inset: 8px;
+}
+
+.topbar__inner {
+  --radius-outer: 20px;
+  --inset: calc((var(--ds-topbar) - 40px) / 2);
+}
+
+.card {
+  --radius-outer: var(--ds-radius-card);
+  --inset: var(--ds-pad);
+}
+
+.nav-link,
+.nav-link__bg,
+.tab,
+.segmented button,
+.seg__btn,
+.menu-item,
+.cmd__item,
+.topbar__inner :is(.tool-btn, .sync, .wallet-chip, .wallet-trigger),
+.card :is(.stat, .table-wrap) {
+  border-radius: var(--radius-inner);
+}
+
+/* ---------- Text ---------- */
+.app :is(h1, h2, h3, .page-head__title, .card__title, .pop__title) {
+  text-wrap: balance;
+}
+
+.app p {
+  text-wrap: pretty;
+}
+
+/* Digits line up in columns, lists and times. */
+.app :is(.num, time, .mcard__line, .sync, .plan-row__count) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A table wider than its card scrolls inside it and never drags the page sideways. */
+.table-wrap {
+  overscroll-behavior-x: contain;
 }
