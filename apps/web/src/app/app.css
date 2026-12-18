@@ -1297,7 +1297,6 @@ html[data-theme-switch] *::after {
   font-weight: 600;
 }
 
-
 /* Metrics */
 .stats {
   display: grid;
@@ -1488,6 +1487,36 @@ html[data-theme-switch] *::after {
 
 .trustline-cta p {
   margin: 0;
+}
+
+/* Faucet (Vault, /judge, Guided demo) */
+.faucet {
+  display: grid;
+  gap: 8px;
+}
+
+.faucet__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.faucet__out a {
+  white-space: nowrap;
+}
+
+.vault-faucet {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.vault-faucet h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* ---------- 5. Data ---------- */

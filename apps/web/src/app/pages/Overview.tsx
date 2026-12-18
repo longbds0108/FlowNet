@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import type { InvoiceStatusName } from '@flownet/schema'
 
 import { demoSteps, nextStep } from '../guide'
+import { FaucetButton } from '../Faucet'
 import { useInvoices, usePlans, useVault } from '../data'
 import { Link } from '../router'
 import { useChain, useWallet } from '../state'
@@ -147,6 +148,7 @@ export default function Overview() {
               ' Every step is done.'
             )}
           </p>
+          {next && ['connect', 'invoice', 'deposit'].includes(next.id) && <FaucetButton className="guide-faucet" />}
           <ol className="guide-steps">
             {steps.map((st, i) => (
               <li key={st.id} className={st.done ? 'guide-step guide-step--done' : st.id === next?.id ? 'guide-step guide-step--next' : 'guide-step'}>

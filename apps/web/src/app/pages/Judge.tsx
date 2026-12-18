@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import STATUS from '../../../../../docs/status.json'
 import { checkPlan, checkTx, type Row } from '../checks'
 import { DEPLOYMENT, explorerContract, explorerTx } from '../config'
+import { FaucetButton } from '../Faucet'
 import { Link } from '../router'
 import { useChain } from '../state'
 import { Card, Notice, PageHead } from '../ui'
@@ -100,6 +101,14 @@ export default function Judge() {
         lead="Everything needed to check this project in a few minutes. The checks run in your browser against Stellar Testnet, and every claim below points to something you can open or run."
       />
       <Notice tone="warn">Testnet prototype. It has not been audited, it uses no real money, and amounts are in FUSD, a simulated test asset.</Notice>
+
+      <Card title="Test funds for your wallet">
+        <p className="muted">
+          A round needs Testnet XLM for fees and some FUSD. The faucet asks Friendbot for XLM when the account is new and sends up to 50 FUSD once your wallet
+          has a FUSD trustline. Your wallet signs the trustline; the site never holds your key.
+        </p>
+        <FaucetButton />
+      </Card>
 
       <Card title="Live deployment">
         <dl className="stats judge-facts">

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Asset, Operation } from '@stellar/stellar-sdk'
 import { formatAmount, formatAmountShort, parseAmount, sc } from '@flownet/schema'
 
 import { accountInfo, getLiability, tokenBalance, type AccountInfo } from '../chain'
 import { DEPLOYMENT, explorerAccount } from '../config'
 import { nowSec, usePlans, useVault } from '../data'
+import { FaucetButton } from '../Faucet'
+import { trustlineRequest } from '../trustline'
 import { Link } from '../router'
 import { useChain, useWallet } from '../state'
 import { useTx } from '../tx'
@@ -92,6 +93,7 @@ export default function VaultPage() {
   const [acctErr, setAcctErr] = useState<string | null>(null)
   const [pool, setPool] = useState<{ liability: bigint; surplus: bigint } | null>(null)
   const synced = chain.data?.syncedAt
+  const [recheck, setRecheck] = useState(0)
 
   useEffect(() => {
     getLiability()
@@ -109,7 +111,7 @@ export default function VaultPage() {
     return () => {
       live = false
     }
-  }, [w.address, synced])
+  }, [w.address, synced, recheck])
 
   const locking = w.address
     ? plans.filter(
@@ -168,13 +170,7 @@ export default function VaultPage() {
                 )}
               </Stat>
             </dl>
-            {acct && !acct.exists && <Notice tone="warn">This account does not exist on Testnet yet. Fund it with Friendbot before any transaction.</Notice>}
-            {acct?.trustline?.authorized && Number(acct.trustline.balance) === 0 && (
-              <Notice tone="info">
-                <strong>Get test {code}.</strong> {code} is issued by the project's test issuer, and this site never holds that key. Ask the project maintainer
-                to send {code} to your address, or follow the funding step in docs/deploy.md. Your address: <span className="mono">{w.address}</span>
-              </Notice>
-            )}
+            {acct && !acct.exists && <Notice tone="warn">This account does not exist on Testnet yet. The faucet below asks Friendbot for Testnet XLM.</Notice>}
             {acct?.exists && !acct.trustline && (
               <div className="notice notice--warn trustline-cta" role="status">
                 <p>
@@ -184,29 +180,16 @@ export default function VaultPage() {
                 <button
                   className="btn btn--primary btn--sm"
                   title={w.canSign ? undefined : 'Connect a Stellar wallet on Testnet first.'}
-                  onClick={() =>
-                    !w.canSign
-                      ? void w.connect()
-                      : tx.run({
-                          title: `Add ${code} trustline`,
-                          method: 'changeTrust',
-                          args: [],
-                          operation: Operation.changeTrust({ asset: new Asset(code, DEPLOYMENT.asset.issuer) }),
-                          summary: [
-                            [
-                              'Asset',
-                              <>
-                                {code} · issuer <span className="mono break">{DEPLOYMENT.asset.issuer}</span>
-                              </>,
-                            ],
-                            ['Limit', 'Maximum (default)'],
-                          ],
-                          statement: `Lets this account hold ${code}, the simulated test asset FlowNet uses on Testnet. No ${code} moves in this transaction.`,
-                        })
-                  }
+                  onClick={() => (!w.canSign ? void w.connect() : tx.run(trustlineRequest(() => setRecheck((n) => n + 1))))}
                 >
                   Add {code} trustline
                 </button>
+              </div>
+            )}
+            {(!acct?.exists || (acct?.trustline?.authorized && Number(acct.trustline.balance) < 50)) && (
+              <div className="vault-faucet">
+                <h3>Test funds</h3>
+                <FaucetButton onFunded={() => setRecheck((n) => n + 1)} />
               </div>
             )}
             {acct?.trustline && !acct.trustline.authorized && (
