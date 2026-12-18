@@ -27,6 +27,9 @@ const DEPLOYMENT_READER: string = read('config/testnet.json').reader_account
 
 export const LATEST_LEDGER = 6265300
 const OLDEST_LEDGER = 6200000
+/** Set per page by mockTestnet. */
+let oldest = OLDEST_LEDGER
+let forget = false
 
 /** Canonical Testnet settlement, as recorded in the evidence bundle. */
 export const CANONICAL_PLAN_HASH = 'ef66b6f99b772f35c3ed5bf2400954dd29dfbf66acb984746acd6fafd84d1c27'
@@ -192,13 +195,24 @@ function contractView(fn: string, args: xdr.ScVal[]): Reply {
   if (fn === 'get_plan') {
     const hash = Buffer.from(scValToNative(args[0]) as Uint8Array).toString('hex')
     const p = PLANS.get(hash)
-    return p ? { ok: planScVal(p) } : { err: 156 }
+    if (!p) return { err: 156 }
+    // Some bundles record a plan without its nets (e.g. a refused proposal): the
+    // mock cannot rebuild its storage, so it answers like an unreadable entry.
+    if (!Array.isArray(p.nets) || p.nets.length !== p.members.length) return { err: 0 }
+    return { ok: planScVal(p) }
   }
   if (fn === 'get_invoice') {
     const id = Buffer.from(scValToNative(args[0]) as Uint8Array).toString('hex')
     const inv = INVOICES.get(id)
     return inv ? { ok: invoiceScVal(inv) } : { err: 114 }
   }
+  if (fn === 'get_config')
+    return {
+      ok: map([
+        ['network_id', xdr.ScVal.scvBytes(Buffer.from(read('config/testnet.json').network_id, 'hex'))],
+        ['token', new Address(read('config/testnet.json').expected_sac_id).toScVal()],
+      ]),
+    }
   if (fn === 'get_vault')
     return {
       ok: map([
@@ -270,13 +284,13 @@ function emptyMeta(): string {
 function answer(method: string, params: Record<string, unknown>): unknown {
   switch (method) {
     case 'getHealth':
-      return { status: 'healthy', latestLedger: LATEST_LEDGER, oldestLedger: OLDEST_LEDGER, ledgerRetentionWindow: 17280 }
+      return { status: 'healthy', latestLedger: LATEST_LEDGER, oldestLedger: oldest, ledgerRetentionWindow: 17280 }
     case 'getLatestLedger':
       return { id: 'mock', protocolVersion: 30, sequence: LATEST_LEDGER }
     case 'getNetwork':
       return { friendbotUrl: '', passphrase: DEPLOYMENT.network_passphrase, protocolVersion: 30 }
     case 'getEvents':
-      return { events: [], latestLedger: LATEST_LEDGER, latestLedgerCloseTime: '0', oldestLedger: OLDEST_LEDGER, oldestLedgerCloseTime: '0', cursor: '' }
+      return { events: [], latestLedger: LATEST_LEDGER, latestLedgerCloseTime: '0', oldestLedger: oldest, oldestLedgerCloseTime: '0', cursor: '' }
     case 'getLedgerEntries': {
       const entries = (params.keys as string[]).flatMap((k) => {
         // LedgerKey.account = [type 0][PublicKey ed25519 type 0][32-byte key]
@@ -288,8 +302,8 @@ function answer(method: string, params: Record<string, unknown>): unknown {
       return { entries, latestLedger: LATEST_LEDGER }
     }
     case 'getTransaction': {
-      const tx = TXS.get(params.hash)
-      const common = { latestLedger: LATEST_LEDGER, latestLedgerCloseTime: '0', oldestLedger: OLDEST_LEDGER, oldestLedgerCloseTime: '0' }
+      const tx = forget ? undefined : TXS.get(params.hash)
+      const common = { latestLedger: LATEST_LEDGER, latestLedgerCloseTime: '0', oldestLedger: oldest, oldestLedgerCloseTime: '0' }
       if (!tx) return { status: 'NOT_FOUND', ...common }
       const fee = tx.fee_charged ?? '0'
       return {
@@ -342,6 +356,12 @@ export interface MockOptions {
   failFirst?: number
   /** Answer HTTP 503 to every RPC request (RPC is down). */
   failAll?: boolean
+  /** Serve the committed event archive (public/archive). Off by default: the other suites predate it. */
+  archive?: boolean
+  /** Oldest ledger the mocked RPC still holds (default 6 200 000, before start_ledger). */
+  oldestLedger?: number
+  /** getTransaction answers NOT_FOUND for every hash, as after the retention window. */
+  forgetTransactions?: boolean
 }
 
 /** Route every Testnet RPC and Horizon call on the page to the offline answers above. */
@@ -349,6 +369,11 @@ export async function mockTestnet(page: Page, opts: MockOptions = {}): Promise<{
   const unmocked: string[] = []
   let rejected = 0
   const rpcHost = new URL(DEPLOYMENT.rpc_url).origin
+  oldest = opts.oldestLedger ?? OLDEST_LEDGER
+  forget = opts.forgetTransactions ?? false
+  // Like a static host without an archive: the SPA fallback answers with HTML.
+  if (!opts.archive)
+    await page.route('**/archive/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>FlowNet</title>' }))
   await page.route(`${rpcHost}/**`, async (route: Route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
     if (opts.failAll || rejected < (opts.failFirst ?? 0)) {
