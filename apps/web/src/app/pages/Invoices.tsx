@@ -27,7 +27,7 @@ import { DEPLOYMENT } from '../config'
 import { download, nowSec, referenceOf, useInvoices } from '../data'
 import { setLabel, useWallet } from '../state'
 import { useTx } from '../tx'
-import { ViewDemoA } from '../WalletActions'
+import { NoWalletPrimary, ViewDemoA, WriteButton } from '../WalletActions'
 import { Amount, Card, DateTime, Empty, Full, Notice, PageHead, Short, StatusBadge, time } from '../ui'
 
 type Tab = 'payables' | 'receivables' | 'pending' | 'disputed' | 'all'
@@ -180,19 +180,9 @@ function CreateInvoice({ onClose }: { onClose: () => void }) {
           <input type="checkbox" checked={partial} onChange={(e) => setPartial(e.target.checked)} /> Allow partial settlement
         </label>
         <div className="form-actions">
-          <button
-            className={`btn btn--primary ${w.canSign ? '' : 'is-locked'}`}
-            type={w.canSign ? 'submit' : 'button'}
-            onClick={w.canSign ? undefined : () => void w.connect()}
-            aria-describedby="create-hint"
-          >
+          <WriteButton type="submit" purpose="create invoices">
             Review and sign
-          </button>
-          {!w.canSign && (
-            <span id="create-hint" className="field-hint">
-              Connect a Testnet wallet to create invoices. The button opens Connect wallet.
-            </span>
-          )}
+          </WriteButton>
         </div>
       </form>
     </Card>
@@ -634,13 +624,10 @@ export default function Invoices() {
             <button className="btn btn--ghost" onClick={() => setPanel('import')}>
               Import CSV
             </button>
-            <button
-              className={`btn btn--primary ${w.canSign ? '' : 'is-locked'}`}
-              onClick={() => (w.canSign ? setPanel('create') : void w.connect())}
-              title={w.canSign ? undefined : 'Connect a Testnet wallet to create an invoice'}
-            >
+            <NoWalletPrimary />
+            <WriteButton purpose="create invoices" onClick={() => setPanel('create')}>
               Create invoice
-            </button>
+            </WriteButton>
           </>
         }
       />

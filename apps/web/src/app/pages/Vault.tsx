@@ -9,8 +9,9 @@ import { trustlineRequest } from '../trustline'
 import { Link } from '../router'
 import { useChain, useWallet } from '../state'
 import { useTx } from '../tx'
-import { ViewDemoA } from '../WalletActions'
+import { NoWalletPrimary, WriteButton } from '../WalletActions'
 import { Amount, Card, Empty, Notice, PageHead, Short, Stat, StatusBadge, relative } from '../ui'
+import { Wallet } from 'lucide-react'
 
 const code = DEPLOYMENT.asset.code
 
@@ -71,8 +72,8 @@ function AmountForm({
             Max
           </button>
         )}
-        <button className={`btn btn--primary ${needWallet ? 'is-locked' : ''}`} disabled={!needWallet && disabled} aria-describedby={`${id}-help`}>
-          {label}
+        <button className={needWallet ? 'btn btn--secondary is-locked' : 'btn btn--primary'} disabled={!needWallet && disabled} aria-describedby={`${id}-help`}>
+          {needWallet && <Wallet size={14} aria-hidden="true" />} {label}
         </button>
       </div>
       <p id={`${id}-help`} className={error ? 'field-error' : 'field-help'}>
@@ -120,7 +121,7 @@ export default function VaultPage() {
     : []
   const now = nowSec()
   const writeBlock = !w.canSign
-    ? 'Connect a Stellar wallet on Testnet to deposit or withdraw.'
+    ? 'Connect a wallet to deposit or withdraw. The button opens Connect wallet.'
     : chain.error
       ? 'Data is not current (RPC unreachable).'
       : chain.fromCache
@@ -133,6 +134,7 @@ export default function VaultPage() {
       <PageHead
         title="Vault"
         lead={`Deposit ${code} into the contract so approved plans can lock it. Locked money stays in the vault until the plan settles, is cancelled or expires.`}
+        actions={!w.canSign ? <NoWalletPrimary /> : undefined}
       />
 
       <Card title="Contract-wide">
@@ -146,7 +148,7 @@ export default function VaultPage() {
 
       {!w.address ? (
         <Card>
-          <Empty title="No wallet selected." action={<ViewDemoA />}>
+          <Empty title="No wallet selected.">
             Connect a wallet or view an address from the wallet menu at the top right. Deposits need a connected wallet.
           </Empty>
         </Card>
@@ -183,13 +185,14 @@ export default function VaultPage() {
                   This wallet has no trustline to {code} yet, so it cannot hold or receive {code}. Adding one is a normal Stellar transaction signed by your
                   wallet; it reserves 0.5 XLM of your balance while the trustline exists.
                 </p>
-                <button
-                  className="btn btn--primary btn--sm"
-                  title={w.canSign ? undefined : 'Connect a Stellar wallet on Testnet first.'}
-                  onClick={() => (!w.canSign ? void w.connect() : tx.run(trustlineRequest(() => setRecheck((n) => n + 1))))}
+                <WriteButton
+                  size="sm"
+                  hint={false}
+                  purpose={`add the ${code} trustline`}
+                  onClick={() => tx.run(trustlineRequest(() => setRecheck((n) => n + 1)))}
                 >
                   Add {code} trustline
-                </button>
+                </WriteButton>
               </div>
             )}
             {(!acct?.exists || (acct?.trustline?.authorized && Number(acct.trustline.balance) < 50)) && (

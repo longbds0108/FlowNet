@@ -11,6 +11,7 @@ import { useChain, useWallet } from '../state'
 import { useTx } from '../tx'
 import { alias, Amount, Card, DateTime, Full, Notice, PageHead, StatusBadge, relative, time } from '../ui'
 import { Approvals } from './Settlements'
+import { NoWalletPrimary, WriteButton } from '../WalletActions'
 
 const who = (a: string, me: string | null) => (a === me ? 'you' : (alias(a) ?? `${a.slice(0, 5)}…${a.slice(-3)}`))
 const code = DEPLOYMENT.asset.code
@@ -524,18 +525,14 @@ export default function PlanDetail({ hash }: { hash: string }) {
 
       {open && (
         <div className="action-bar">
-          <button
-            className="btn btn--primary"
-            disabled={!!approveBlock && w.canSign}
-            onClick={w.canSign ? (approveBlock ? undefined : approve) : () => void w.connect()}
-            title={approveBlock ?? undefined}
-          >
+          <NoWalletPrimary />
+          <WriteButton purpose="approve or settle this plan" disabled={!!approveBlock} onClick={approve} title={approveBlock ?? undefined}>
             Approve
-          </button>
+          </WriteButton>
           {plan.status === 'Ready' && !expired && (
-            <button className="btn btn--primary" disabled={!w.canSign || busy !== null} onClick={() => void settleNow()}>
+            <WriteButton purpose="settle this plan" hint={false} disabled={busy !== null} onClick={() => void settleNow()}>
               {busy === 'settle' ? 'Reading state…' : 'Settle'}
-            </button>
+            </WriteButton>
           )}
           {member && (
             <button

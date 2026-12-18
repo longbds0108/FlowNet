@@ -10,12 +10,37 @@ test('no wallet: demo wallet A can be viewed read-only from the page', async ({ 
   await expect(page.getByText('Watching (read-only)')).toBeVisible()
 })
 
-test('no wallet: wallet-gated buttons stay clickable and say what the wallet is for', async ({ page }) => {
+test('no wallet: the primary button is the read-only demo view, then Connect wallet', async ({ page }) => {
   await mockTestnet(page)
+  for (const path of ['/overview', '/invoices', '/vault', '/settlements']) {
+    await page.goto(path)
+    const head = page.locator('.page-head')
+    await expect(head.locator('.btn--primary')).toHaveText(['View as demo wallet A (read-only)'])
+  }
+  await page.goto('/invoices')
+  await page.locator('.page-head').getByRole('button', { name: 'View as demo wallet A (read-only)' }).click()
+  await expect(page.locator('.page-head .btn--primary')).toHaveText(['Connect wallet'])
+})
+
+test('no wallet: write buttons are secondary, say what the wallet is for, and open Connect wallet', async ({ page }) => {
+  await mockTestnet(page)
+  const kit: string[] = []
+  page.on('request', (r) => /\/walletKit-[\w-]+\.js$/.test(r.url()) && kit.push(r.url()))
   await page.goto('/invoices')
   const create = page.getByRole('button', { name: 'Create invoice' })
   await expect(create).toBeEnabled()
-  await expect(create).toHaveAttribute('title', 'Connect a Testnet wallet to create an invoice')
+  await expect(create).toHaveClass(/btn--secondary/)
+  await expect(create).toHaveAccessibleDescription('Connect a wallet to create invoices.')
+  // The wallet kit is not downloaded until a wallet action asks for it.
+  expect(kit).toEqual([])
+  const loaded = page.waitForRequest(/\/walletKit-[\w-]+\.js$/)
+  await create.click()
+  await loaded
+  await page.goto('/vault')
+  await page.locator('.page-head').getByRole('button', { name: 'View as demo wallet A (read-only)' }).click()
+  const deposit = page.getByRole('button', { name: 'Deposit' })
+  await expect(deposit).toHaveClass(/btn--secondary/)
+  await expect(page.getByText('Connect a wallet to deposit or withdraw.').first()).toBeVisible()
 })
 
 test('no wallet: the numbers on Overview are read from the contract, never shown as zero before the first read', async ({ page }) => {

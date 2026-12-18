@@ -7,7 +7,7 @@ import { FaucetButton } from '../Faucet'
 import { useInvoices, usePlans, useVault } from '../data'
 import { Link } from '../router'
 import { useChain, useWallet } from '../state'
-import { ViewDemoA } from '../WalletActions'
+import { NoWalletPrimary } from '../WalletActions'
 import { Amount, Card, Empty, Notice, PageHead, Short, Stat, StatusBadge } from '../ui'
 import { Bars, CountUp, type Bar } from '../charts'
 
@@ -54,7 +54,7 @@ export default function Overview() {
             ? 'Your wallet position next to the totals of every invoice this contract holds. Every number is read from the contract.'
             : 'Totals for every invoice this contract holds. Connect a wallet or enter an address to see one wallet.'
         }
-        actions={!w.address ? <ViewDemoA /> : undefined}
+        actions={!w.canSign ? <NoWalletPrimary /> : undefined}
       />
       {unknown.length > 0 && (
         <Notice tone="warn">{unknown.length} invoice(s) could not be read (archived or unreadable) and are shown as Unknown, not zero.</Notice>

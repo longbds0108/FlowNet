@@ -5,6 +5,7 @@ import { download, nowSec, usePlans } from '../data'
 import { Link } from '../router'
 import { useWallet } from '../state'
 import { alias, Card, Empty, PageHead, Short, StatusBadge, relative, time } from '../ui'
+import { NoWalletPrimary } from '../WalletActions'
 
 export function Approvals({ plan }: { plan: PlanView }) {
   return (
@@ -79,7 +80,8 @@ export default function Settlements() {
             <button className="btn btn--ghost" onClick={() => download('flownet-plans.json', toJson(plans))} disabled={plans.length === 0}>
               Export
             </button>
-            <Link to="/simulator" className="btn btn--primary">
+            <NoWalletPrimary />
+            <Link to="/simulator" className={w.canSign ? 'btn btn--primary' : 'btn btn--secondary'}>
               Create plan
             </Link>
           </>

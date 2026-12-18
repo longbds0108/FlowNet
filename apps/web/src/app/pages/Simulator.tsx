@@ -22,6 +22,7 @@ import { navigate } from '../router'
 import { useWallet } from '../state'
 import { useTx } from '../tx'
 import { alias, Amount, Card, Empty, Notice, PageHead, Short, StatusBadge, time } from '../ui'
+import { WriteButton } from '../WalletActions'
 
 /** Spec §2 fixture, labelled as a simulation: never touches the network. */
 const FIXTURE: InvoiceView[] = [
@@ -416,18 +417,16 @@ export default function Simulator() {
                 </select>
               </label>
               <div className="form-actions">
-                <button className="btn btn--primary" disabled={!canPropose} onClick={propose}>
+                <WriteButton purpose="propose a plan" disabled={!canPropose} onClick={propose}>
                   Propose this plan
-                </button>
-                {!canPropose && (
+                </WriteButton>
+                {!canPropose && w.canSign && (
                   <span className="field-hint">
-                    {!w.canSign
-                      ? 'Connect a Stellar wallet on Testnet.'
-                      : !members.includes(w.address ?? '')
-                        ? 'Only a wallet in this group can propose.'
-                        : !result || result.cleared === 0n
-                          ? 'Nothing to clear (G = 0): no plan is proposed.'
-                          : 'Group is larger than the MVP limits; choose a smaller subgroup.'}
+                    {!members.includes(w.address ?? '')
+                      ? 'Only a wallet in this group can propose.'
+                      : !result || result.cleared === 0n
+                        ? 'Nothing to clear (G = 0): no plan is proposed.'
+                        : 'Group is larger than the MVP limits; choose a smaller subgroup.'}
                   </span>
                 )}
               </div>

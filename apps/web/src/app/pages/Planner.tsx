@@ -26,6 +26,7 @@ import { navigate } from '../router'
 import { useWallet, useChain } from '../state'
 import { useTx } from '../tx'
 import { alias, Amount, Card, Empty, Notice, PageHead, Stat } from '../ui'
+import { WriteButton } from '../WalletActions'
 
 type Source = 'sample' | 'csv' | 'live'
 
@@ -552,14 +553,17 @@ export default function Planner() {
                                 .join(', ') || 'nothing (netting only)'}
                             </td>
                             <td>
-                              <button
-                                className="btn btn--primary btn--sm"
+                              <WriteButton
+                                size="sm"
+                                hint={false}
+                                purpose="propose this plan"
+                                unavailable={!liveMode}
                                 disabled={!!reason || !canSign}
                                 title={reason ?? undefined}
                                 onClick={() => propose(p)}
                               >
                                 Propose
-                              </button>
+                              </WriteButton>
                             </td>
                           </tr>
                         )
