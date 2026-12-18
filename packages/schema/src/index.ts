@@ -12,6 +12,7 @@ export * from './retry.ts'
 export * from './bound.ts'
 export * from './synthetic.ts'
 export * from './demoRound.ts'
+export * from './archive.ts'
 export {
   PRESETS,
   previewAccounting,
