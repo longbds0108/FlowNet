@@ -290,7 +290,7 @@ export default function Simulator() {
             {result ? (
               <>
                 <dl className="stats">
-                  <div className="stat">
+                  <div className="stat stat--hero">
                     <dt className="stat__label">Cleared (G)</dt>
                     <dd className="stat__value">
                       <Amount units={result.cleared} />

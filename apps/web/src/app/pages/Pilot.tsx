@@ -221,7 +221,7 @@ function LiquidityEstimate() {
           </p>
           {result && (
             <dl className="stats">
-              <Stat label="Cleared (G)">
+              <Stat label="Cleared (G)" hero>
                 <Amount units={result.cleared} />
               </Stat>
               <Stat label="Vault cash needed (L)">

@@ -465,7 +465,7 @@ export default function Planner() {
             <Card title="Result">
               <dl className="stats">
                 <Stat label="Plans, in order">{result.plans.length}</Stat>
-                <Stat label="Cleared (G)">
+                <Stat label="Cleared (G)" hero>
                   <Amount units={result.cleared} />
                 </Stat>
                 <Stat label="Vault cash needed (L)">
@@ -495,7 +495,9 @@ export default function Planner() {
                 <Graph title="Before" invoices={invoices} amounts={before} />
                 <Graph title="After all plans" invoices={invoices} amounts={result.leftover} />
               </div>
-              <p className="muted">Each box shows what the wallet owes and is owed. ■ pays, □ receives. Line width follows the amount, relative to the largest pair.</p>
+              <p className="muted">
+                Each box shows what the wallet owes and is owed. ■ pays, □ receives. Line width follows the amount, relative to the largest pair.
+              </p>
             </Card>
 
             <Card title="Plans in execution order">
@@ -528,9 +530,15 @@ export default function Planner() {
                                 : null
                         return (
                           <tr key={p.order}>
-                            <td data-label="Plan" className="num">{p.order}</td>
-                            <td data-label="Wallets" className="mono">{p.members.map(short).join(', ')}</td>
-                            <td data-label="Lines" className="num">{p.lines.length}</td>
+                            <td data-label="Plan" className="num">
+                              {p.order}
+                            </td>
+                            <td data-label="Wallets" className="mono">
+                              {p.members.map(short).join(', ')}
+                            </td>
+                            <td data-label="Lines" className="num">
+                              {p.lines.length}
+                            </td>
                             <td data-label="Cleared" className="num">
                               <Amount units={p.cleared} />
                             </td>
