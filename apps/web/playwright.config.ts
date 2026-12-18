@@ -17,7 +17,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
     launchOptions: process.env.PW_SYSTEM_CHROME ? { executablePath: process.env.PW_SYSTEM_CHROME } : undefined,
   },
-  projects: [{ name: live ? 'testnet-live' : 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: live ? 'testnet-live' : 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /perf\.spec\.ts/ },
+    // Timing budgets run alone, after every other spec, so parallel workers do not skew them.
+    ...(live ? [] : [{ name: 'perf', use: { ...devices['Desktop Chrome'] }, testMatch: /perf\.spec\.ts/, dependencies: ['chromium'], fullyParallel: false }]),
+  ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,

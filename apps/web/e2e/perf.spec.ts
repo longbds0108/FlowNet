@@ -11,6 +11,9 @@
 import { expect, test } from '@playwright/test'
 import { mockTestnet } from './support/rpc-mock'
 
+// One at a time: a second browser running beside it would skew the timing.
+test.describe.configure({ mode: 'serial' })
+
 declare global {
   interface Window {
     __dataAt?: number
