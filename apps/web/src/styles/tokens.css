@@ -15,6 +15,9 @@
   --primary-light: #ddf5ee;
   --accent: #32d6a0;
   --accent-mint: #a5f3d6;
+  /* Money-flow edges in the hero diagram (landing; the landing is light-only). */
+  --edge-gradient-start: #0a7d70;
+  --edge-gradient-end: #005048;
 
   /* Text */
   --text-primary: #102a35;
@@ -97,7 +100,18 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
+  /* App placeholder shown before the app sets its theme (matches the app's light background). */
+  --app-boot-bg: #e8eae4;
+  --app-boot-text: #5c5f59;
+
   color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --app-boot-bg: #0d0f0e;
+    --app-boot-text: #92958f;
+  }
 }
 
 @media (max-width: 1023px) {

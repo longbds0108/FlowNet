@@ -132,13 +132,13 @@ export function HeroSettlementGraph() {
         <svg className="hero-art__svg" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} aria-hidden="true">
           <defs>
             <radialGradient id="hero-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#32d6a0" stopOpacity="0.28" />
-              <stop offset="55%" stopColor="#32d6a0" stopOpacity="0.07" />
-              <stop offset="100%" stopColor="#32d6a0" stopOpacity="0" />
+              <stop offset="0%" style={{ stopColor: 'var(--accent)' }} stopOpacity="0.28" />
+              <stop offset="55%" style={{ stopColor: 'var(--accent)' }} stopOpacity="0.07" />
+              <stop offset="100%" style={{ stopColor: 'var(--accent)' }} stopOpacity="0" />
             </radialGradient>
             <linearGradient id="hero-edge" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#0a7d70" />
-              <stop offset="100%" stopColor="#005048" />
+              <stop offset="0%" style={{ stopColor: 'var(--edge-gradient-start)' }} />
+              <stop offset="100%" style={{ stopColor: 'var(--edge-gradient-end)' }} />
             </linearGradient>
           </defs>
 

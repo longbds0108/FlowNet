@@ -17,9 +17,9 @@ export function FlowNetMark({
   title?: string
 }) {
   const id = useId()
-  const stroke = tone === 'light' ? '#a5f3d6' : tone === 'mono' ? 'currentColor' : `url(#${id}-g)`
-  const node = tone === 'light' ? '#f2f7f5' : tone === 'mono' ? 'currentColor' : '#102a35'
-  const core = tone === 'light' ? '#32d6a0' : tone === 'mono' ? 'currentColor' : '#006b60'
+  const stroke = tone === 'light' ? 'var(--accent-mint)' : tone === 'mono' ? 'currentColor' : `url(#${id}-g)`
+  const node = tone === 'light' ? 'var(--dark-text)' : tone === 'mono' ? 'currentColor' : 'var(--text-primary)'
+  const core = tone === 'light' ? 'var(--accent)' : tone === 'mono' ? 'currentColor' : 'var(--primary)'
   return (
     <svg
       width={size}
@@ -33,18 +33,18 @@ export function FlowNetMark({
     >
       <defs>
         <linearGradient id={`${id}-g`} x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#32d6a0" />
-          <stop offset="1" stopColor="#006b60" />
+          <stop style={{ stopColor: 'var(--accent)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--primary)' }} />
         </linearGradient>
       </defs>
       {/* Ring of three arcs, each leaving one node and arriving at the next. */}
-      <path d="M19.6 6.7 A10.4 10.4 0 0 1 25.9 19.3" stroke={stroke} strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M22.6 24.9 A10.4 10.4 0 0 1 9.4 24.9" stroke={stroke} strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M6.1 19.3 A10.4 10.4 0 0 1 12.4 6.7" stroke={stroke} strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="16" cy="5.6" r="2.7" fill={node} />
-      <circle cx="25" cy="21.2" r="2.7" fill={node} />
-      <circle cx="7" cy="21.2" r="2.7" fill={node} />
-      <circle cx="16" cy="16.4" r="2.2" fill={core} />
+      <path d="M19.6 6.7 A10.4 10.4 0 0 1 25.9 19.3" style={{ stroke }} strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M22.6 24.9 A10.4 10.4 0 0 1 9.4 24.9" style={{ stroke }} strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M6.1 19.3 A10.4 10.4 0 0 1 12.4 6.7" style={{ stroke }} strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="16" cy="5.6" r="2.7" style={{ fill: node }} />
+      <circle cx="25" cy="21.2" r="2.7" style={{ fill: node }} />
+      <circle cx="7" cy="21.2" r="2.7" style={{ fill: node }} />
+      <circle cx="16" cy="16.4" r="2.2" style={{ fill: core }} />
     </svg>
   )
 }

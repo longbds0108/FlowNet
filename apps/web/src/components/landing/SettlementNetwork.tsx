@@ -21,8 +21,8 @@ export function SettlementNetwork({ result }: { result: ScenarioResult }) {
         <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="sim-net__svg" aria-hidden="true">
           <defs>
             <radialGradient id="sim-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#32d6a0" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#32d6a0" stopOpacity="0" />
+              <stop offset="0%" style={{ stopColor: 'var(--accent)' }} stopOpacity="0.22" />
+              <stop offset="100%" style={{ stopColor: 'var(--accent)' }} stopOpacity="0" />
             </radialGradient>
           </defs>
           <circle cx={enginePos[0]} cy={enginePos[1]} r="130" fill="url(#sim-glow)" />

@@ -37,6 +37,19 @@ const SOURCES: { id: Source; label: string }[] = [
   { id: 'live', label: 'Testnet invoices' },
 ]
 
+/** Diagram colours: theme tokens (app.css), a dark panel in both themes. */
+const D = {
+  bg: 'var(--ds-diagram-bg)',
+  node: 'var(--ds-diagram-node)',
+  line: 'var(--ds-diagram-line)',
+  edge: 'var(--ds-diagram-edge)',
+  accent: 'var(--ds-diagram-accent)',
+  dot: 'var(--ds-diagram-dot)',
+  text: 'var(--ds-diagram-text)',
+  label: 'var(--ds-diagram-label)',
+  muted: 'var(--ds-diagram-muted)',
+}
+
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 5)}…${a.slice(-4)}` : a)
 
 // Diagram in the style of the architecture sketch: dark boxes with a square marker,
@@ -151,11 +164,11 @@ function Graph({ title, invoices, amounts }: { title: string; invoices: PlannerI
         height={h}
         rx="6"
         fill={tone === 'blue' ? `url(#grid-${id})` : 'none'}
-        stroke={tone === 'blue' ? '#9ecbff' : '#2a313a'}
+        style={{ stroke: tone === 'blue' ? D.accent : D.line }}
         strokeOpacity={tone === 'blue' ? 0.55 : 1}
         strokeDasharray={tone === 'blue' ? '5 4' : undefined}
       />
-      <text x={x + 12} y={y + 18} fontSize="12" fill={tone === 'blue' ? '#9ecbff' : '#8b96a5'} fontFamily="inherit">
+      <text x={x + 12} y={y + 18} fontSize="12" style={{ fill: tone === 'blue' ? D.accent : D.edge }} fontFamily="inherit">
         {label}
       </text>
     </g>
@@ -167,7 +180,7 @@ function Graph({ title, invoices, amounts }: { title: string; invoices: PlannerI
       <svg viewBox={`0 0 ${VIEW_W} ${H}`} role="img" aria-label={`${title}: ${pairs.length} open debts between ${wallets.length} wallets`}>
         <defs>
           <pattern id={`grid-${id}`} width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M24 0H0V24" fill="none" stroke="#9ecbff" strokeOpacity="0.08" />
+            <path d="M24 0H0V24" fill="none" style={{ stroke: D.accent }} strokeOpacity="0.08" />
           </pattern>
         </defs>
         {owing.length > 0 && zoneBox(LEFT_X, 6, ZONE_W, mainH - 12, 'Owes more', 'gray')}
@@ -195,13 +208,13 @@ function Graph({ title, invoices, amounts }: { title: string; invoices: PlannerI
           const [ex, ey] = pts[pts.length - 1]
           return (
             <g key={`${p.debtor}>${p.creditor}`}>
-              <path d={d} fill="none" stroke="#8b96a5" strokeOpacity="0.75" strokeWidth={width.toFixed(2)} strokeLinejoin="round">
+              <path d={d} fill="none" style={{ stroke: D.edge }} strokeOpacity="0.75" strokeWidth={width.toFixed(2)} strokeLinejoin="round">
                 <title>{`${short(p.debtor)} → ${short(p.creditor)}: ${formatAmount(p.amount)} FUSD`}</title>
               </path>
-              <rect x={sx - 3} y={sy - 3} width="6" height="6" fill="#e6edf3" />
-              <rect x={ex - 3} y={ey - 3} width="6" height="6" fill="#0a0c0f" stroke="#e6edf3" strokeWidth="1.2" />
-              <rect x={labelX - lw / 2} y={mid[1] - 8} width={lw} height="16" rx="3" fill="#0a0c0f" stroke="#2a313a" />
-              <text x={labelX} y={mid[1] + 4} textAnchor="middle" fontSize="11" fill="#cdd5df" fontFamily="var(--font-mono)">
+              <rect x={sx - 3} y={sy - 3} width="6" height="6" style={{ fill: D.dot }} />
+              <rect x={ex - 3} y={ey - 3} width="6" height="6" style={{ fill: D.bg, stroke: D.dot }} strokeWidth="1.2" />
+              <rect x={labelX - lw / 2} y={mid[1] - 8} width={lw} height="16" rx="3" style={{ fill: D.bg, stroke: D.line }} />
+              <text x={labelX} y={mid[1] + 4} textAnchor="middle" fontSize="11" style={{ fill: D.label }} fontFamily="var(--font-mono)">
                 {label}
               </text>
             </g>
@@ -211,16 +224,16 @@ function Graph({ title, invoices, amounts }: { title: string; invoices: PlannerI
           const t = totals.get(w)!
           return (
             <g key={w}>
-              <rect x={p.x} y={p.y} width={BOX_W} height={BOX_H} rx="4" fill="#05070a" stroke="#2a313a" />
+              <rect x={p.x} y={p.y} width={BOX_W} height={BOX_H} rx="4" style={{ fill: D.node, stroke: D.line }} />
               {p.zone === 'owed' ? (
-                <rect x={p.x + 12} y={p.y + 12} width="7" height="7" fill="#9ecbff" />
+                <rect x={p.x + 12} y={p.y + 12} width="7" height="7" style={{ fill: D.accent }} />
               ) : (
-                <rect x={p.x + 12.5} y={p.y + 12.5} width="6" height="6" fill="none" stroke="#8b96a5" />
+                <rect x={p.x + 12.5} y={p.y + 12.5} width="6" height="6" fill="none" style={{ stroke: D.edge }} />
               )}
-              <text x={p.x + 26} y={p.y + 20} fontSize="13" fill="#eef2f6" fontFamily="inherit">
+              <text x={p.x + 26} y={p.y + 20} fontSize="13" style={{ fill: D.text }} fontFamily="inherit">
                 {short(w)}
               </text>
-              <text x={p.x + 26} y={p.y + 39} fontSize="11" fill="#7d8590" fontFamily="inherit">
+              <text x={p.x + 26} y={p.y + 39} fontSize="11" style={{ fill: D.muted }} fontFamily="inherit">
                 {`owes ${formatAmountShort(t.owes)} · owed ${formatAmountShort(t.owed)}`}
               </text>
             </g>

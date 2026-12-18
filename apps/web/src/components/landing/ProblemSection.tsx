@@ -128,7 +128,7 @@ function CircularWait() {
       <svg viewBox="0 0 220 200" className="wait-loop" aria-hidden="true">
         <defs>
           <marker id="wait-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M1 1 L8 5 L1 9" fill="none" stroke="#b76b00" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M1 1 L8 5 L1 9" fill="none" style={{ stroke: 'var(--warning)' }} strokeWidth="1.6" strokeLinecap="round" />
           </marker>
         </defs>
         <circle cx="110" cy="104" r="66" className="wait-loop__ring" />
