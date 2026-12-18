@@ -13,6 +13,7 @@ export * from './bound.ts'
 export * from './synthetic.ts'
 export * from './demoRound.ts'
 export * from './archive.ts'
+export * from './entries.ts'
 export {
   PRESETS,
   previewAccounting,

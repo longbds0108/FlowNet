@@ -10,7 +10,7 @@
     "./planner-entry": "./src/planner-entry.ts"
   },
   "scripts": {
-    "test": "node --test src/schema.test.ts src/solver.test.ts src/solver.exhaustive.test.ts src/errors.test.ts src/planner.test.ts src/retry.test.ts src/branding.test.ts src/submit.test.ts src/send-guards.test.ts src/bound.test.ts src/milp.test.ts src/accountingCsv.test.ts src/demoRound.test.ts src/archive.test.ts"
+    "test": "node --test src/schema.test.ts src/solver.test.ts src/solver.exhaustive.test.ts src/errors.test.ts src/planner.test.ts src/retry.test.ts src/branding.test.ts src/submit.test.ts src/send-guards.test.ts src/bound.test.ts src/milp.test.ts src/accountingCsv.test.ts src/demoRound.test.ts src/archive.test.ts src/entries.test.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0",

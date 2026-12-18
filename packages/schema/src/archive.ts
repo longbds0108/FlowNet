@@ -156,6 +156,7 @@ interface EventsPage<E> {
   events: E[]
   cursor: string
   latestLedger: number
+  oldestLedger?: number
 }
 
 /**
@@ -168,14 +169,15 @@ export async function readAllEvents<E>(
   page: (req: { startLedger: number } | { cursor: string }) => Promise<EventsPage<E>>,
   start: number | { cursor: string },
   maxPages = 500,
-): Promise<{ events: E[]; latestLedger: number; cursor: string }> {
+): Promise<{ events: E[]; latestLedger: number; oldestLedger: number | null; cursor: string }> {
   const events: E[] = []
   let r = await page(typeof start === 'number' ? { startLedger: start } : start)
+  const oldestLedger = r.oldestLedger ?? null
   for (let i = 0; ; i++) {
     events.push(...r.events)
     if (!r.cursor || cursorLedger(r.cursor) >= r.latestLedger) break
     if (i >= maxPages) throw new Error(`getEvents did not reach the latest ledger after ${maxPages} pages`)
     r = await page({ cursor: r.cursor })
   }
-  return { events, latestLedger: r.latestLedger, cursor: r.cursor }
+  return { events, latestLedger: r.latestLedger, oldestLedger, cursor: r.cursor }
 }
