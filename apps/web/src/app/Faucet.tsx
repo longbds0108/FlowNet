@@ -6,6 +6,7 @@
  * exists. The trustline itself is signed here, by the user's own wallet; the
  * site never holds a key for the user.
  */
+import { Wallet } from 'lucide-react'
 import { useState } from 'react'
 
 import { api, type FaucetReply } from './api'
@@ -41,8 +42,8 @@ export function FaucetButton({ onFunded, className = '' }: { onFunded?: () => vo
   if (!w.address) {
     return (
       <div className={`faucet ${className}`}>
-        <button className="btn btn--primary btn--sm" onClick={() => void w.connect()}>
-          Get test {code}
+        <button className="btn btn--secondary btn--sm is-locked" onClick={() => void w.connect()}>
+          <Wallet size={14} aria-hidden="true" /> Get test {code}
         </button>
         <p className="field-help">Connect a Testnet wallet first. The faucet sends Testnet XLM and up to 50 {code} (simulated test asset).</p>
       </div>
